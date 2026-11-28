@@ -264,6 +264,8 @@ POLAR_ACCESS_TOKEN = env('POLAR_ACCESS_TOKEN', default='')
 POLAR_WEBHOOK_SECRET = env('POLAR_WEBHOOK_SECRET', default='')
 LIVEBRIDGE_GATEWAY_SECRET = env('LIVEBRIDGE_GATEWAY_SECRET', default='')
 # Units: 6000 = one package minute; speech-to-text per second per lane; speech per character.
+# A just-rotated refresh token is still accepted this long (a lost refresh answer on a slow network).
+LIVEBRIDGE_REFRESH_GRACE_SECONDS = env.int('LIVEBRIDGE_REFRESH_GRACE_SECONDS', default=60)
 LIVEBRIDGE_TRIAL_UNITS = env.int('LIVEBRIDGE_TRIAL_UNITS', default=30000)
 LIVEBRIDGE_TRIALS_PER_DAY = env.int('LIVEBRIDGE_TRIALS_PER_DAY', default=50)
 LIVEBRIDGE_STT_UNITS_PER_SECOND = env.int('LIVEBRIDGE_STT_UNITS_PER_SECOND', default=12)

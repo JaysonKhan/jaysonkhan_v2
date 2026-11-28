@@ -13,6 +13,7 @@ import secrets
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -155,15 +156,33 @@ def _usable(device: Device) -> bool:
 
 
 def refresh(refresh_token: str, now: datetime | None = None) -> TokenPair | None:
-    """Rotates both tokens. Any earlier refresh token of the device used again signs it out (a copied store)."""
+    """Rotates both tokens.
+
+    The device's immediately previous refresh token is still accepted for LIVEBRIDGE_REFRESH_GRACE_SECONDS after
+    its rotation (the app never received the answer): the current token is retired too and a third pair is issued,
+    so each token works once. Any other retired token, or the previous one after the window, signs the device out
+    (a copied store).
+    """
     now = now or timezone.now()
     hashed = token_hash(refresh_token or '')
+    grace = timedelta(seconds=settings.LIVEBRIDGE_REFRESH_GRACE_SECONDS)
     with transaction.atomic():
         device = Device.objects.select_for_update().filter(refresh_hash=hashed).first()
         if device is None:
             retired = RetiredRefreshToken.objects.filter(token_hash=hashed).select_related('device').first()
-            if retired is not None and retired.device.revoked_at is None:
-                revoke(retired.device, now=now)
+            if retired is None:
+                return None
+            device = Device.objects.select_for_update().select_related('account').get(pk=retired.device_id)
+            if device.revoked_at is not None:
+                return None
+            latest = device.retired_tokens.order_by('-created_at', '-id').first()
+            if (latest.pk == retired.pk and now - retired.created_at <= grace
+                    and _usable(device) and device.refresh_expires_at > now):
+                RetiredRefreshToken.objects.create(device=device, token_hash=device.refresh_hash, created_at=now)
+                pair = _issue(device, now)
+                device.save(update_fields=['access_hash', 'access_expires_at', 'refresh_hash', 'refresh_expires_at'])
+                return pair
+            revoke(device, now=now)
             return None
         if not _usable(device) or device.refresh_expires_at <= now:
             return None

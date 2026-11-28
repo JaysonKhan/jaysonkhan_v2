@@ -107,22 +107,47 @@ class DevicesTest(TestCase):
         self.assertIsNone(devices.authenticate(old.access_token, now=at(610)))
         self.assertIsInstance(devices.refresh(new.refresh_token, now=at(700)), devices.TokenPair)
 
-    def test_refresh_reuse_revokes_the_device(self):
+    def test_refresh_reuse_within_grace_gets_a_fresh_pair(self):
         a = self.connect()
         b = devices.refresh(a.refresh_token, now=at(600))
-        self.assertIsNone(devices.refresh(a.refresh_token, now=at(601)))
+        c = devices.refresh(a.refresh_token, now=at(600 + 60 - 1))  # b's answer was lost
+        self.assertIsInstance(c, devices.TokenPair)
+        self.assertNotIn(c.refresh_token, (a.refresh_token, b.refresh_token))
+        self.assertIsNone(Device.objects.get().revoked_at)
+        self.assertIsNotNone(devices.authenticate(c.access_token, now=at(660)))
+        self.assertIsNone(devices.authenticate(b.access_token, now=at(660)))  # superseded
+        self.assertIsInstance(devices.refresh(c.refresh_token, now=at(700)), devices.TokenPair)
+
+    def test_refresh_grace_is_one_shot(self):
+        a = self.connect()
+        devices.refresh(a.refresh_token, now=at(600))
+        devices.refresh(a.refresh_token, now=at(610))
+        self.assertIsNone(devices.refresh(a.refresh_token, now=at(620)))  # a is no longer the previous token
         self.assertIsNotNone(Device.objects.get().revoked_at)
-        self.assertIsNone(devices.authenticate(b.access_token, now=at(602)))
-        self.assertIsNone(devices.refresh(b.refresh_token, now=at(603)))
+
+    def test_refresh_reuse_after_grace_revokes_the_device(self):
+        a = self.connect()
+        b = devices.refresh(a.refresh_token, now=at(600))
+        self.assertIsNone(devices.refresh(a.refresh_token, now=at(600 + 60 + 1)))
+        self.assertIsNotNone(Device.objects.get().revoked_at)
+        self.assertIsNone(devices.authenticate(b.access_token, now=at(700)))
+        self.assertIsNone(devices.refresh(b.refresh_token, now=at(703)))
+
+    def test_grace_window_is_a_setting(self):
+        a = self.connect()
+        devices.refresh(a.refresh_token, now=at(600))
+        with self.settings(LIVEBRIDGE_REFRESH_GRACE_SECONDS=5):
+            self.assertIsNone(devices.refresh(a.refresh_token, now=at(610)))
+        self.assertIsNotNone(Device.objects.get().revoked_at)
 
     def test_any_old_refresh_token_signs_the_device_out(self):
         a = self.connect()
         b = devices.refresh(a.refresh_token, now=at(600))
         c = devices.refresh(b.refresh_token, now=at(1200))  # a copied store rotated twice
-        self.assertIsNone(devices.refresh(a.refresh_token, now=at(1800)))
+        self.assertIsNone(devices.refresh(a.refresh_token, now=at(1201)))  # inside c's grace, but a is older
         self.assertIsNotNone(Device.objects.get().revoked_at)
-        self.assertIsNone(devices.authenticate(c.access_token, now=at(1801)))
-        self.assertIsNone(devices.refresh(c.refresh_token, now=at(1802)))
+        self.assertIsNone(devices.authenticate(c.access_token, now=at(1202)))
+        self.assertIsNone(devices.refresh(c.refresh_token, now=at(1203)))
 
     def test_refresh_refuses_expired_and_unknown(self):
         pair = self.connect()

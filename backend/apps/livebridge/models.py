@@ -46,7 +46,7 @@ class Device(models.Model):
 
 class RetiredRefreshToken(models.Model):
     """A refresh token that was rotated away. Presenting it again means a copied credential store: the device
-    is signed out. Kept for as long as a refresh token can live."""
+    is signed out (except the previous one inside the short grace window, see devices.refresh). Kept for as long as a refresh token can live."""
 
     device = models.ForeignKey(Device, models.CASCADE, related_name='retired_tokens')
     token_hash = models.CharField(max_length=64, unique=True)
