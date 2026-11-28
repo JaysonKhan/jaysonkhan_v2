@@ -10,12 +10,13 @@
 <ul>
     <li>Your Google account id, e-mail address and name, which Google gives us when you sign in. We never see your Google password.</li>
     <li>Your balance and its history: the free trial, purchases, usage, refunds and manual adjustments.</li>
-    <li>Usage counters for each call: seconds of audio and numbers of characters. Never what was said.</li>
+    <li>Usage counters for each call: seconds of audio and numbers of characters. Never what was said: no speech, no transcripts, no translations.</li>
     <li>The names of the computers you connect, and when each was connected and last used.</li>
 </ul>
 
 <h2 class="display-sm">Audio and text</h2>
-<p>During a call, audio and text pass through our hosted gateway to the speech recognition, translation and speech synthesis providers it uses (today ElevenLabs and Google Gemini) and back to your app. We do not store them.</p>
+<p>During a call, audio and text pass through our hosted gateway to the speech recognition, translation and speech synthesis providers it uses (today ElevenLabs and Google Gemini) and back to your app. The gateway passes them through and stores neither.</p>
+<p>If you use the app in "own keys" mode, your ElevenLabs and Gemini keys travel over an encrypted (TLS) connection to our hosted gateway and are held in its memory for that one session only. They are not written to disk, not logged and not kept after the session ends.</p>
 
 <h2 class="display-sm">Payments</h2>
 <p>Payments are handled by Polar, the merchant of record. We receive the order, its amount and the account it belongs to. Your card or other payment details stay with Polar and never reach us.</p>
@@ -23,8 +24,11 @@
 <h2 class="display-sm">Cookies</h2>
 <p>The website uses a session cookie to keep you signed in to your account. The app keeps its sign-in in your computer's secure credential store.</p>
 
-<h2 class="display-sm">Anonymous statistics</h2>
-<p>The app's optional anonymous statistics are separate from accounts and are not linked to them.</p>
+<h2 class="display-sm">Statistics from the app</h2>
+<p>The desktop app sends numbers-only statistics: counts and timings, never speech, translations, keys or tokens. They are on by default and you can switch them off in the app at any time; if an earlier version of the app had them off, they stay off. Statistics are separate from accounts and are not linked to them.</p>
+
+<h2 class="display-sm">Problem reports</h2>
+<p>If you send a problem report from the app, it contains your description, an e-mail address only if you type one, and a diagnostic log: app and operating system versions, device names, states, error codes and timings. It never contains speech, translations, keys or tokens. The owner reads reports on this website, and a short notice about each report is sent to a private chat of the owner without any e-mail address in it.</p>
 
 <h2 class="display-sm">Deleting your account</h2>
 <p>You can ask for your account to be deleted on the account page. It is deleted within 30 days. Records of purchases are kept, without your name or e-mail address, for as long as the law requires.</p>

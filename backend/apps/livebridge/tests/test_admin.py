@@ -120,10 +120,10 @@ class LegalPagesTest(TestCase):
                     html = response.content.decode()
                     self.assertIn(heading, html)  # the English text is the binding one
                     self.assertIn('name="robots" content="noindex"', html)
-                    if lang == 'en':
-                        self.assertIn('Draft — not yet approved', html)
-                    else:
-                        self.assertNotIn('Draft — not yet approved', html)
+                    self.assertNotIn('not yet approved', html)  # binding since 2026-11-28
+                    self.assertNotIn('Qoralama', html)
+                    self.assertNotIn('Черновик', html)
+                    if lang != 'en':
                         self.assertNotIn('The English text is the binding version.', html)
 
     def test_terms_and_account_page_show_the_current_prices(self):
