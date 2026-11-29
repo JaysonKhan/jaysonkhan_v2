@@ -1,8 +1,8 @@
 /* team-modal.js — jamoa a'zosi detail modali.
    Ochilish — "Tanos" effekti (dust.js): panel changdan yig'iladi, zarralar bosilgan
    kartadan uchib chiqadi. Yopilish — teskari FLIP (panel karta o'rniga qaytadi):
-   backdrop / × / Esc. Ichidagi anime portret bosilganda real portretga crossfade
-   bo'ladi (photo_real bo'lsa; "Tap to reveal" cue).
+   backdrop / × / Esc. Har a'zoda bitta portret; AI agentda «AI agent» nishoni
+   chiqadi va tajriba yili ko'rsatilmaydi.
    prefers-reduced-motion: effektsiz, darhol ochiladi/yopiladi.
    Ma'lumot: {{ team_payload|json_script }} → faqat textContent bilan DOMga
    (XSS yo'q); linklar http(s) validatsiyadan o'tadi.
@@ -25,7 +25,7 @@
   var overlay = null;
   var lastCard = null;
   var animating = false;
-  var openSeq = 0; // eskirgan real-portret preload'ini o'ldirish uchun
+  var openSeq = 0; // eskirgan yopilish callback'i yangi ochilgan modalni yopmasin
 
   function el(tag, cls) {
     var n = document.createElement(tag);
@@ -43,25 +43,21 @@
 
     var head = el("div", "tm-head");
     var photo = el("div", "tm-photo");
-    photo.setAttribute("role", "button");
-    photo.tabIndex = 0;
-    var imgA = el("img", "tm-img tm-img--anime");
-    imgA.alt = "";
-    imgA.decoding = "async";
-    var imgR = el("img", "tm-img tm-img--real");
-    imgR.alt = "";
-    imgR.decoding = "async";
+    var img = el("img", "tm-img");
+    img.alt = "";
+    img.decoding = "async";
     var initials = el("span", "tm-initials");
-    var cue = el("span", "tm-cue");
-    cue.textContent = L.labelReveal || "Tap to reveal";
-    cue.setAttribute("aria-hidden", "true");
-    photo.append(imgA, imgR, initials, cue);
+    photo.append(img, initials);
 
     var who = el("div", "tm-who");
+    var title = el("div", "tm-title");
     var name = el("h3", "tm-name");
+    var ai = el("span", "tag tag--ai"); // AI agent belgisi (TeamMember.is_ai_agent)
+    ai.textContent = L.labelAi || "AI agent";
+    title.append(name, ai);
     var role = el("span", "mono-label tm-role");
     var meta = el("span", "tm-meta");
-    who.append(name, role, meta);
+    who.append(title, role, meta);
     head.append(photo, who);
 
     var quote = el("p", "tm-quote");
@@ -82,28 +78,13 @@
     backdrop.addEventListener("click", closeModal);
     close.addEventListener("click", closeModal);
 
-    // Portret bosilganda anime ↔ real almashadi (real bo'lsagina)
-    function toggleReal(e) {
-      if (!photo.classList.contains("has-real")) return;
-      if (e) e.stopPropagation();
-      photo.classList.toggle("is-real");
-    }
-    photo.addEventListener("click", toggleReal);
-    photo.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggleReal(e);
-      }
-    });
-
     return {
       root: o,
       panel: panel,
-      photo: photo,
-      imgA: imgA,
-      imgR: imgR,
+      img: img,
       initials: initials,
       name: name,
+      ai: ai,
       role: role,
       meta: meta,
       quote: quote,
@@ -118,10 +99,13 @@
     return /^https?:\/\//i.test(u || "") ? u : "";
   }
 
-  function fill(lb, m, seq) {
+  function fill(lb, m) {
     lb.name.textContent = m.name || "";
+    lb.ai.hidden = !m.ai;
     lb.role.textContent = m.role || "";
-    lb.meta.textContent = m.years ? m.years + " " + (L.labelYears || "y") : "";
+    // tajriba yili faqat inson a'zoda
+    lb.meta.textContent = !m.ai && m.years ? m.years + " " + (L.labelYears || "y") : "";
+    lb.meta.hidden = !lb.meta.textContent;
     lb.quote.textContent = m.quote ? "“" + m.quote + "”" : "";
     lb.quote.hidden = !m.quote;
     lb.bio.textContent = m.bio || "";
@@ -149,27 +133,14 @@
     });
     lb.links.hidden = !lb.links.childNodes.length;
 
-    // Portret: anime bilan ochiladi (karta bilan seamless), real yuklangach
-    // avtomatik REAL'ga crossfade bo'ladi; bosilganda anime'ga qaytadi
-    lb.photo.classList.remove("is-real", "has-real");
-    lb.imgR.removeAttribute("src");
+    // Portret: kartadagi rasmning o'zi; rasm bo'lmasa — bosh harflar
     if (m.photo) {
-      lb.imgA.src = m.photo;
-      lb.imgA.hidden = false;
+      lb.img.src = m.photo;
+      lb.img.hidden = false;
       lb.initials.hidden = true;
-      var real = m.photo_real || "";
-      if (real) {
-        var pre = new Image();
-        pre.onload = function () {
-          if (seq !== openSeq) return; // boshqa a'zo ochilgan — eskirgan yuklash
-          lb.imgR.src = real;
-          lb.photo.classList.add("has-real", "is-real");
-        };
-        pre.src = real;
-      }
     } else {
-      lb.imgA.hidden = true;
-      lb.imgA.removeAttribute("src");
+      lb.img.hidden = true;
+      lb.img.removeAttribute("src");
       lb.initials.hidden = false;
       lb.initials.textContent = m.initials || "";
     }
@@ -183,8 +154,8 @@
 
     if (!overlay) overlay = buildOverlay();
     var lb = overlay;
-    var seq = ++openSeq;
-    fill(lb, m, seq);
+    openSeq++;
+    fill(lb, m);
 
     document.documentElement.classList.add("tm-open");
     lb.root.classList.add("is-visible");
@@ -204,7 +175,7 @@
     var started = window.XIVA_DUST.assemble(lb.panel, {
       from: card,
       layer: lb.root,
-      photo: lb.imgA,
+      photo: lb.img,
       done: function () {
         animating = false;
       },

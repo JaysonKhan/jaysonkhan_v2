@@ -193,11 +193,6 @@ class TeamMember(models.Model):
         upload_to='team/', blank=True, null=True,
         help_text="Square portrait (recommended 800x800)"
     )
-    photo_real = models.ImageField(
-        upload_to='team/real/', blank=True, null=True,
-        help_text="Realistik portret — modal'da anime rasm bosilganda ochiladi "
-                  "(bo'sh = faqat anime ko'rinadi)",
-    )
     quote = models.CharField(
         max_length=240, blank=True,
         help_text="Optional one-liner shown in the dossier modal"
@@ -213,6 +208,11 @@ class TeamMember(models.Model):
     telegram_url = models.URLField(blank=True)
     github_url = models.URLField(blank=True)
     linkedin_url = models.URLField(blank=True)
+    is_ai_agent = models.BooleanField(
+        'AI agent', default=True,
+        help_text="An AI agent, not a person: the card and the modal carry an 'AI agent' badge. "
+                  "Untick only for a human member.",
+    )
     is_visible = models.BooleanField(default=True)
     order = models.IntegerField(default=0, help_text="Lower = displayed first")
 

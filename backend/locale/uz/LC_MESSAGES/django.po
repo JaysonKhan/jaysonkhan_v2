@@ -1416,3 +1416,15 @@ msgstr "Muqova rasmini ko'rish"
 #, python-format
 msgid "This message will be linked to your account: %(name)s"
 msgstr "Bu xabar hisobingizga bog'lanadi: %(name)s"
+
+#: presentation/web/templates/web/team.html
+msgid "AI agent"
+msgstr "AI agent"
+
+#: presentation/web/templates/web/team.html
+msgid "— an artificial-intelligence agent on the team, not a person."
+msgstr "— jamoadagi sun'iy intellekt agenti, inson emas."
+
+#: presentation/web/views.py
+msgid "AI agents"
+msgstr "AI agentlar"

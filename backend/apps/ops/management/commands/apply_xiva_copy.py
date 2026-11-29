@@ -279,9 +279,9 @@ COPY = {
     },
     'team_intro': {
         'xo': "Kichik studio — full-stack quruvchilar. Muammoga qaysi qurol mos bo'lsa, o'shani ishlatamiz.",
-        'uz': 'Kichik studio — full-stack quruvchilar, dizaynerlar, operatorlar. Muammoga mos qurolni tanlaymiz.',
-        'ru': 'Небольшая студия — full-stack строители, дизайнеры, операторы.',
-        'en': 'A small studio of full-stack builders, designers and operators.',
+        'uz': "Bir asoschi va AI agentlar jamoasi. Har bir agent o'z yo'nalishini yuritadi, yo'nalish va yakuniy qaror esa inson zimmasida.",
+        'ru': 'Один основатель и команда ИИ-агентов. Каждый агент ведёт своё направление, а курс и итоговое решение остаются за человеком.',
+        'en': 'One founder and a crew of AI agents. Each agent runs its own lane; the direction and the final call stay with a human.',
     },
 }
 

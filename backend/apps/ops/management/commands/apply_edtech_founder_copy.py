@@ -238,7 +238,7 @@ COPY = {
             {"q": "EduStats nima?", "a": "EduStats (edustats.uz) — talabalar fikri va ta'lim analitikasi "
                                          "platformasi: universitetla reytingi, 54k+ Telegram "
                                          "foydalanuvchili auditoriyasi va 126 OTM o'tish ballari "
-                                         "(2020–2025)."},
+                                         "(2020–2026)."},
             {"q": "Bitta odam bularni qale eplaydi?", "a": "Arxitektura shunaqa: kod yozish, UI, QA, monitoring va tungi incident-response — 24/7 AI-agentlada. Strategiya, kontent sifati, mijozla va mas'uliyat — founderda. Shu tandem 3 oyda 54 modulli jonli platformani yolg'iz qurishga imkon berdi."},
             {"q": "Jayson Khan nimaga ixtisoslashgan?", "a": "Ta'limda AI, adaptiv test va imtihon platformala, ta'lim analitikasi, o'quvchi progressi, AI mentorla va mahsulot strategiyasi."},
             {"q": "Jayson Khan bilan qale bog'lansa bo'ladi?", "a": "jaysonkhan.com saytidagi kontakt sahifasi yo Telegram (@jaysonkhan) orqali — Telegram eng tez javob beradigan kanal."},

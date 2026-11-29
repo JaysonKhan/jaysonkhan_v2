@@ -232,20 +232,76 @@ class TeamModalTest(TestCase):
         from portfolio.models import TeamMember
         TeamMember.objects.create(
             name='Nova', role='Backend', bio='Bio matn', skills='Django, DRF',
-            photo='team/nova.png', photo_real='team/real/nova.jpg',
+            photo='team/nova.png',
             quote='Kod — she\'r', years_experience=3,
         )
         resp = self.client.get(reverse('team'))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'data-team-id')
         self.assertContains(resp, 'id="team-data"')
-        self.assertContains(resp, 'team/real/nova.jpg')
+        self.assertContains(resp, 'team/nova.png')
         self.assertContains(resp, 'team-modal.js')
         # the modal opens with the dust effect, so its script has to be loaded first
         html = resp.content.decode()
         self.assertLess(html.index('js/dust.js'), html.index('js/team-modal.js'))
 
-    def test_payload_photo_real_empty_when_missing(self):
+    def member(self, **fields):
+        from portfolio.models import TeamMember
+        defaults = {'name': 'Nova', 'role': 'Backend', 'bio': 'Bio matn'}
+        return TeamMember.objects.create(**{**defaults, **fields})
+
+    def team_page(self):
+        import json
+        import re
+
+        from core.models import SiteSettings
+        from django.urls import reverse
+        from django.utils import translation
+        with translation.override('en'):
+            site = SiteSettings.load()
+            site.team_intro = 'A small studio.'  # short, so the description goes on with the crew's roles
+            site.save()
+            resp = self.client.get(reverse('team'))
+        html = resp.content.decode()
+        payload = json.loads(re.search(r'<script id="team-data" type="application/json">(.*?)</script>', html, re.S).group(1))
+        return resp, html, payload
+
+    def test_a_member_is_an_ai_agent_unless_told_otherwise_and_the_page_says_so(self):
+        nova = self.member()
+        self.assertTrue(nova.is_ai_agent)
+        resp, html, payload = self.team_page()
+        self.assertIn('<span class="tag tag--ai">AI agent</span>', html)            # on the card
+        self.assertIn('aria-label="Nova — Backend (AI agent)"', html)
+        self.assertIn('class="team-legend"', html)                                  # and explained above the cards
+        self.assertIn('not a person', html)
+        self.assertIn('data-label-ai="AI agent"', html)                             # the modal's badge text
+        self.assertIs(payload[str(nova.pk)]['ai'], True)
+        self.assertIn('AI agents: Backend', resp.context['meta_description'])       # the search snippet too
+        self.assertNotIn('team-card__meta', html)                                   # no "years of experience" for an agent
+
+    def test_a_human_member_carries_no_ai_flag(self):
+        human = self.member(name='Ali', role='Designer', is_ai_agent=False, years_experience=4)
+        resp, html, payload = self.team_page()
+        self.assertNotIn('<span class="tag tag--ai">', html)
+        self.assertNotIn('team-legend', html)
+        self.assertIn('aria-label="Ali — Designer"', html)
+        self.assertIs(payload[str(human.pk)]['ai'], False)
+        self.assertNotIn('AI agents', resp.context['meta_description'])
+        self.assertIn('<span class="team-card__meta">4 y</span>', html)             # a person keeps their years
+
+    def test_the_page_lists_the_crew_only(self):
+        self.member()
+        _resp, html, _payload = self.team_page()
+        self.assertNotIn('open-card', html)  # the "open position" card was taken off (owner, 2026-11-30)
+
+    def test_a_mixed_team_flags_only_its_agents(self):
+        self.member()
+        self.member(name='Ali', role='Designer', is_ai_agent=False)
+        resp, html, _payload = self.team_page()
+        self.assertEqual(html.count('<span class="tag tag--ai">AI agent</span>'), 2)  # one card + the legend
+        self.assertNotIn('AI agents', resp.context['meta_description'])                # not a team of agents only
+
+    def test_a_member_has_one_portrait(self):
         import json
 
         from django.urls import reverse
@@ -259,8 +315,9 @@ class TeamModalTest(TestCase):
         payload = html[html.index('>', start) + 1:html.index('</script>', start)]
         data = json.loads(payload)
         member = list(data.values())[0]
-        self.assertEqual(member['photo_real'], '')
         self.assertEqual(member['photo'], '/media/team/aria.png')
+        self.assertNotIn('photo_real', member)  # the "real person" portrait is gone: the crew are agents
+        self.assertNotIn('Tap to reveal', html)
 
 
 class ProjectDiscoveryTest(TestCase):

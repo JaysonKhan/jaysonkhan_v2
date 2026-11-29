@@ -22,11 +22,17 @@
 
     {# ========================== TEAM CARDS ========================== #}
     <section class="section" style="padding-top: 56px;">
+        {% if team_has_ai %}
+        {# The crew are AI agents (TeamMember.is_ai_agent), and the page says so before the first card #}
+        <div class="container">
+            <p class="team-legend"><span class="tag tag--ai">{% trans "AI agent" %}</span> <span>{% trans "— an artificial-intelligence agent on the team, not a person." %}</span></p>
+        </div>
+        {% endif %}
         <div class="container team-grid">
             {% for m in team_members %}
             <div class="card team-card reveal team-card--trigger" style="transition-delay: {{ forloop.counter0 }}70ms;"
                  data-team-id="{{ m.pk }}" tabindex="0" role="button"
-                 aria-haspopup="dialog" aria-label="{{ m.name }} — {{ m.role }}">
+                 aria-haspopup="dialog" aria-label="{{ m.name }} — {{ m.role }}{% if m.is_ai_agent %} ({% trans 'AI agent' %}){% endif %}">
                 <div class="team-card__head">
                     {% if m.photo %}
                     <img src="{{ m.photo.url }}" alt="{{ m.name }}" class="team-card__photo" loading="lazy">
@@ -34,9 +40,12 @@
                     <span class="team-card__photo team-card__photo--initials">{{ m.initials }}</span>
                     {% endif %}
                     <div class="team-card__who">
-                        <h3 class="team-card__name">{{ m.name }}</h3>
+                        <div class="team-card__title">
+                            <h3 class="team-card__name">{{ m.name }}</h3>
+                            {% if m.is_ai_agent %}<span class="tag tag--ai">{% trans "AI agent" %}</span>{% endif %}
+                        </div>
                         <span class="mono-label team-card__role">{{ m.role }}</span>
-                        <span class="team-card__meta">{{ m.years_experience }} {% trans "y" %}</span>
+                        {% if not m.is_ai_agent %}<span class="team-card__meta">{{ m.years_experience }} {% trans "y" %}</span>{% endif %}
                     </div>
                 </div>
                 {% if m.quote %}
@@ -48,23 +57,14 @@
                 </div>
             </div>
             {% endfor %}
-
-            <div class="open-card reveal" style="transition-delay: 0.1s;">
-                <span class="open-card__plus">+</span>
-                <h3 class="open-card__title">{% trans "Open position" %}</h3>
-                <p>{% trans "Looking for a strong full-stack or bot developer. Introduce yourself." %}</p>
-                <a href="{% url 'contact' %}" class="btn btn-sm">{% trans "Contact" %}
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-            </div>
         </div>
     </section>
 
     {# Modal ma'lumoti (json_script — xavfsiz escape) + UI matnlari #}
     {{ team_payload|json_script:"team-data" }}
     <div id="team-modal-cfg" hidden
-         data-label-reveal="{% trans 'Tap to reveal' %}"
          data-label-close="{% trans 'Close' %}"
+         data-label-ai="{% trans 'AI agent' %}"
          data-label-years="{% trans 'y' %}"></div>
 </main>
 {% endblock %}

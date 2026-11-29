@@ -1357,35 +1357,35 @@ msgstr "Saqlab qolmoqchi bo'lsangiz, <a href=\"%(contact_url)s\">aloqa sahifasi<
 
 #: presentation/web/templates/web/services_index.html
 msgid "Open-source apps and live services I run. Each one shows real figures from real use."
-msgstr "Ochiq kodli ilovala va man yuritadigan jonli servisla. Har birinda haqiqiy ishlatishdan olingan haqiqiy raqamla ko'rinadi."
+msgstr "Ochiq kodli ilovala va man yuritadovn jonli servisla. Har birinda haqiqiy raqamla go'rinadi."
 
 #: presentation/web/templates/web/services_index.html
 msgid "A real-time voice agent you can call from your browser. It listens, answers out loud and stops the moment you interrupt. Every answer shows how fast it came."
-msgstr "Brauzerdan qo'ng'iroq qilsa bo'ladigan real vaqtdagi ovozli agent. U eshitadi, ovoz chiqarib javob beradi, gapini bo'lsangiz darrov jim bo'ladi. Har javob qancha tez kelgani ko'rinib turadi."
+msgstr "Brauzerdan qo'ng'iroq atsa bo'lado'g'in real vaqtdagi ovozli agent. Vu eshitadi, ovoz chiqarib javob baradi, gapini bo'lsangiz darruv jim bo'ladi. Har javob qancha tez galgani go'rinib duradi."
 
 #: presentation/web/views.py
 msgid "Open-source apps and live services I build and run: LiveBridge, a real-time call interpreter, and LiveVoice, a voice agent you can talk to in the browser."
-msgstr "Man quradigan va yuritadigan ochiq kodli ilovala va jonli servisla: LiveBridge — qo'ng'iroqla uchun real vaqtdagi tarjimon, LiveVoice — brauzerda gaplashsa bo'ladigan ovozli agent."
+msgstr "Man qurado'g'in va yuritado'g'in ochiq kodli ilovala va jonli servisla: LiveBridge — qo'ng'iroqla uchun real vaqtdagi tarjimon, LiveVoice — brauzerda gaplashsa bo'lado'g'in ovozli agent."
 
 #: presentation/web/templates/web/signin.html
 msgid "Sign in to comment, react and see the photo gallery. Your name and profile picture appear next to what you post."
-msgstr "Komment yozish, reaksiya qoldirish va fotogalereyani ko'rish uchun giring. Ismingiz va profil rasmingiz yozganlaringiz yoninda ko'rinadi."
+msgstr "Komment yozish, reaksiya qoldirish va fotogalereyani go'rish uchun giring. Ismingiz va profil rasmingiz yozganlaringiz yoninda go'rinadi."
 
 #: presentation/web/templates/web/signin.html
 msgid "Continue with Google"
-msgstr "Google bilan davom etish"
+msgstr "Google bilan davom atish"
 
 #: presentation/web/templates/web/signin.html
 msgid "Sign-in failed. Please try again."
-msgstr "Girib bo'lmadi. Qayta urinib ko'ring."
+msgstr "Girib bo'lmadi. Qayta urinib go'ring."
 
 #: presentation/web/templates/web/partials/interactions.html
 msgid "Sign in with Google or Telegram to leave a comment."
-msgstr "Komment qoldirish uchun Google yo Telegram orqali giring."
+msgstr "Komment qoldirish uchun Google yo Telegram bilan giring."
 
 #: apps/interactions/presentation.py
 msgid "Sign in to join the discussion."
-msgstr "Suhbatga qo'shilish uchun giring."
+msgstr "Suhbata qo'shilish uchun giring."
 
 #: apps/interactions/views.py
 msgid "Sign in first"
@@ -1393,7 +1393,7 @@ msgstr "Avval giring"
 
 #: presentation/web/templates/web/home.html
 msgid "These frames are for signed-in guests. Sign in with Google or Telegram to see them."
-msgstr "Bu kadrla saytga girgan mehmonla uchun. Ko'rish uchun Google yo Telegram orqali giring."
+msgstr "Bu kadrla sayta girgan memonla uchun. Go'rish uchun Google yo Telegram orqali giring."
 
 #: presentation/web/templates/web/account/index.html
 msgid "One account for the whole site: comments, the photo gallery and my services."
@@ -1405,13 +1405,25 @@ msgstr "Kommentlarim, balansim va tarixim o'chirilishini tushunaman."
 
 #: presentation/web/templates/web/base.html
 msgid "Language"
-msgstr "Til"
+msgstr "Dil"
 
 #: presentation/web/templates/web/partials/hero_cover_view.html
 msgid "View the cover image"
-msgstr "Muqova rasmini ko'rish"
+msgstr "Muqova rasmini go'rish"
 
 #: presentation/web/templates/web/contact.html
 #, python-format
 msgid "This message will be linked to your account: %(name)s"
-msgstr "Bu xabar hisobingizga bog'lanadi: %(name)s"
+msgstr "Bu xabar hisobingiza bog'lanadi: %(name)s"
+
+#: presentation/web/templates/web/team.html
+msgid "AI agent"
+msgstr "AI agent"
+
+#: presentation/web/templates/web/team.html
+msgid "— an artificial-intelligence agent on the team, not a person."
+msgstr "— jamoadagi sun'iy intellekt agenti, odam amas."
+
+#: presentation/web/views.py
+msgid "AI agents"
+msgstr "AI agentla"

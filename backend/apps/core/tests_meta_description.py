@@ -229,22 +229,22 @@ class MetaDescriptionSweepTest(TestCase):
         self.assertGreaterEqual(len(teaser), META_DESC_MIN)
         self.assertEqual(self._description('/en/projects/uzexam/'), teaser)
 
-    def test_team_page_adds_the_roles_in_the_page_language(self):
-        expected = {
-            'ru': ('Небольшая студия — full-stack строители, дизайнеры, операторы. '
-                   'SEO / Специалист по росту, Backend / Django Разработчик'),
-            'en': ('A small studio of full-stack builders, designers and operators. '
-                   'SEO / Growth Specialist, Backend / Django Developer'),
-        }
-        for lang, text in expected.items():
+    def test_team_page_intro_that_is_long_enough_stands_alone(self):
+        # The uz / ru / en intro says who the crew are (a founder and AI agents) and needs nothing appended.
+        for lang in ('uz', 'ru', 'en'):
             with self.subTest(lang=lang):
-                self.assertEqual(self._description(f'/{lang}/team/'), text)
+                with translation.override(lang):
+                    intro = SiteSettings.load().team_intro
+                self.assertGreaterEqual(len(intro), META_DESC_MIN)
+                self.assertEqual(self._description(f'/{lang}/team/'), intro)
 
     def test_xo_intro_keeps_its_wording(self):
-        """The xo copy is the owner's voice — only ever appended to."""
+        """The xo copy is the owner's voice — only ever appended to: here with the crew's roles,
+        and "AI agentla" before them because the crew are AI agents (TeamMember.is_ai_agent)."""
         with translation.override('xo'):
             intro = SiteSettings.load().team_intro
-        self.assertEqual(self._description('/xo/team/'), f'{intro} SEO / Growth, Backend / Django Developer')
+        self.assertEqual(self._description('/xo/team/'),
+                         f'{intro} AI agentla: SEO / Growth, Backend / Django Developer')
 
     def test_translated_ignores_a_copy_of_the_xo_text(self):
         with translation.override('en'):

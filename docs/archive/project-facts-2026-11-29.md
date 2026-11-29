@@ -14,4 +14,4 @@ Read-only production aggregates, queried 2026-11-29. Same definitions and source
 | EduStats admission coverage | 126 | 126 |
 
 EduStats admission history now also holds 2026 rows (MIN/MAX year 2020/2026); the public
-copy still says 2020–2025 until the owner confirms the 2026 data is complete.
+copy said 2020–2025 until the owner confirmed the 2026 data on 2026-11-30; it now says 2020–2026.

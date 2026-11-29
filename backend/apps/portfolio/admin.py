@@ -128,22 +128,17 @@ class ExperienceAdmin(TranslationAdmin, UnfoldModelAdmin):
 @admin.register(TeamMember)
 class TeamMemberAdmin(TranslationAdmin, UnfoldModelAdmin):
     list_per_page = 20
-    list_display = ('thumbnail', 'name', 'role', 'years_experience', 'order', 'is_visible')
+    list_display = ('thumbnail', 'name', 'role', 'is_ai_agent', 'years_experience', 'order', 'is_visible')
     list_display_links = ('thumbnail', 'name')
-    list_editable = ('order', 'is_visible')
-    list_filter = ('is_visible',)
+    list_editable = ('is_ai_agent', 'order', 'is_visible')
+    list_filter = ('is_ai_agent', 'is_visible')
     search_fields = ('name', 'role', 'bio')
 
-    readonly_fields = ('real_prompt_help',)
     fieldsets = (
         ('Identity', {
-            'fields': ('name', 'role', 'photo', 'photo_real', 'years_experience',
+            'fields': ('name', 'role', 'is_ai_agent', 'photo', 'years_experience',
                        'is_visible', 'order'),
-            'description': (
-                "<b>Photo</b> — anime portret (saytda ko'rinadi). "
-                "<b>Photo real</b> — realistik portret: modal'da anime rasm "
-                "bosilganda ochiladi (bo'sh = faqat anime)."
-            ),
+            'description': "<b>AI agent</b> — saytda «AI agent» nishoni chiqadi va tajriba yili ko'rsatilmaydi.",
         }),
         ('Bio', {
             'fields': ('bio', 'quote', 'skills'),
@@ -153,29 +148,7 @@ class TeamMemberAdmin(TranslationAdmin, UnfoldModelAdmin):
             'fields': ('telegram_url', 'github_url', 'linkedin_url'),
             'classes': ('collapse',),
         }),
-        ("📷 Real portret yasash (ixtiyoriy)", {
-            'classes': ('collapse',),
-            'fields': ('real_prompt_help',),
-        }),
     )
-
-    @admin.display(description='Realistik portret prompti')
-    def real_prompt_help(self, obj=None):
-        prompt = (
-            "Transform this anime character portrait into a photorealistic "
-            "photograph of a real person. Keep the EXACT same composition, framing, "
-            "pose, hairstyle, clothing, colors and background from the reference — "
-            "only convert the rendering style: natural skin texture, realistic eyes, "
-            "soft studio lighting, DSLR portrait with shallow depth of field. The "
-            "person must look like a plausible real human matching the character's "
-            "apparent age, style and mood. No text, no watermark."
-        )
-        return render_prompt_box(
-            prompt, 'team-real-prompt',
-            "1) Promptni nusxalang. 2) nano_banana_pro (Higgsfield) yoki ChatGPT'da "
-            "anime portretni referens qilib generatsiya qiling. 3) Natijani "
-            "yuqoridagi 'Photo real' maydoniga yuklang."
-        )
 
     def thumbnail(self, obj):
         if obj.photo:

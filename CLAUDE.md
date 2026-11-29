@@ -114,6 +114,15 @@ jaysonkhan_v2/
   post has its own starfield: `Post.star_motifs` (comma-separated motif keys or short words, picked with chips in the
   admin; empty = guessed from category, tags and title) → `blog/star_motifs.py` (the only home of the drawings) →
   `XIVA_STARFIELD.shapes` in `starfield.js` (docs/starfield-implementation.md §12).
+- **The team are AI agents (owner, 2026-11-30)** — `TeamMember.is_ai_agent` (default True; untick only for a human
+  member) puts an "AI agent" badge (`.tag--ai`) on the card and in the modal, a legend above the cards, hides the
+  "years of experience" line, and writes "AI agents:" before the roles in the page's meta description when the whole
+  crew are agents. One portrait per member (the "real person" portrait and the "open position" card were removed the
+  same day). The page must never read as a hired human team.
+- **One balance for every service (owner, 2026-11-30)** — `livebridge.Account.balance` is the site account's single
+  wallet: packages are bought in LiveBridge (Polar) and top it up, and a future paid service debits the same balance
+  through `livebridge/wallet.py` with its own ledger `kind` — never a second balance. When that service appears, the
+  balance / top-up / history move from the LiveBridge block of `/account/` into the page's shell.
 - **"Thanos" opening (2026-11-30)** — `static/js/dust.js` (`XIVA_DUST.assemble(el, {from, layer, photo, duration, done})`):
   an element assembles from dust — a CSS mask on the element (a left-to-right wave + grain) under one canvas of
   particles. Opening only, by the owner's decision: the team modal opens with it (closing is the old reverse FLIP) and the
@@ -183,6 +192,9 @@ jaysonkhan_v2/
   → "LiveBridge hisoblari" (balance only via "Balansni tuzatish" with a reason), "Hisob-kitob (ledger)" read-only,
   "Paketlar (Polar)" (paste Polar product ids per environment). Empty secret = feature off. Never log tokens, codes,
   e-mails or webhook bodies. Tests: `backend/venv/bin/python backend/manage.py test livebridge --settings=config.settings.dev`.
+- **Résumé links (2026-11-30)** — nginx (`security/nginx/jaysonkhan.conf`, "Résumé files"): the current résumé under its
+  plain name is cached for 1 h; a résumé file that no longer exists (an older name or a stale hash) is redirected to it.
+  After renaming the résumé files, update both rules — `portfolio/test_career_refresh.py` checks them.
 - **Meta descriptions** — blog/project/team pages build theirs with `presentation/web/seo.py` (`meta_description`: teaser → same-language body / crew roles → site description; extends anything under 100 chars, never past 160). `translated()` keeps an xo-fallback body out of ru/en/uz descriptions. List pages use the seeded `*_page_subtitle` copy — `core/tests_meta_description.py` sweeps every sitemap URL × 4 locales for ≥ 70 chars.
 
 ## 5. How to run

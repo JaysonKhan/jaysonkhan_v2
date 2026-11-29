@@ -1221,3 +1221,15 @@ msgstr ""
 #, python-format
 msgid "This message will be linked to your account: %(name)s"
 msgstr ""
+
+#: presentation/web/templates/web/team.html
+msgid "AI agent"
+msgstr ""
+
+#: presentation/web/templates/web/team.html
+msgid "— an artificial-intelligence agent on the team, not a person."
+msgstr ""
+
+#: presentation/web/views.py
+msgid "AI agents"
+msgstr ""

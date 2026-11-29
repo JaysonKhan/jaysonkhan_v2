@@ -70,6 +70,29 @@ class CareerRefreshTest(TestCase):
                         with open(finders.find(path), "rb") as pdf:
                             self.assertEqual(pdf.read(5), b"%PDF-")
 
+    def test_old_resume_links_go_to_the_current_file(self):
+        """nginx: a résumé file that is gone redirects to the current one, which itself never redirects."""
+        import re
+        from pathlib import Path
+
+        conf = (Path(__file__).resolve().parents[3] / "security/nginx/jaysonkhan.conf").read_text()
+        current, other = re.findall(r"location ~ (\^/static/resumes/\S+) \{", conf)
+        target = re.search(r"return 301 (/static/resumes/\S+)\$1\.pdf;", conf).group(1)
+        self.assertLess(conf.index(current), conf.index(other))  # nginx takes the first regex that matches
+        for lang in ("en", "ru"):
+            name = f"/static/resumes/jahongir-kuziboev-voice-ai-engineer-{lang}.pdf"
+            self.assertTrue(re.search(current, name))  # served as it is, by the first rule
+            self.assertEqual(f"{target}{lang}.pdf", name)  # ...and it is where the old ones are sent
+            self.assertIsNotNone(finders.find(name.removeprefix("/static/")))
+            for old in (
+                f"jahongir-kuziboev-software-engineer-{lang}.d48c6bd6fa67.pdf",
+                f"jahongir-kuziboev-mobile-developer-{lang}.pdf",
+                f"jahongir-kuziboev-voice-ai-engineer-{lang}.4936a36911e9.pdf",
+            ):
+                with self.subTest(old=old):
+                    self.assertIsNone(re.search(current, f"/static/resumes/{old}"))
+                    self.assertEqual(re.search(other, f"/static/resumes/{old}").group(1), lang)
+
     def test_xo_fact_refresh_changes_only_the_figures(self):
         settings = SiteSettings.load()
         settings.about_description_xo = "Man quraman. 85k+ ochiq savol va 21k+ foydalanuvchi, 53k+ auditoriya."

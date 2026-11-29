@@ -149,6 +149,7 @@ Classes (use these, don't restyle):
 | Company logo tile (`partials/company_logo.html`, `.exp-logo`) | home experience rows, about work story | `Experience.company_logo` or the company's initial; the row/link opens `company_url` |
 | Post cover hero (`.post-hero--cover`, `.case-hero--cover` + `--hero-cover`, `.hero-view`) | blog post, project page | the cover as the hero's backdrop under a token-derived scrim; a CSS background on purpose, so the post starfield paints over it |
 | Language switch (`.lang-switch`, `site_languages` context var) | base.html | collapsed to the current language; the others slide out to the left on hover/focus (wide screens, nothing else moves) or drop down with their own names on tap (≤ 900px) |
+| AI agent badge (`.tag.tag--ai`) | team cards, team modal, the legend above the cards | marks a team member that is an AI agent, not a person (`TeamMember.is_ai_agent`); turquoise = information, not an action |
 | Header visitor (`.user-chip`, `viewer` context var) | base.html | who is signed in (picture + first name + menu); a guest sees `.btn-primary.btn-sm` "Sign in". The header controls (language switch, visitor chip, "Sign in") share one height, `--header-control` (40px; 44px ≤ 900px) |
 | `.section-head` | site.css | every web section header (eyebrow + display-md + side action) |
 | `.page-hero` | site.css | every inner page top |

@@ -75,7 +75,7 @@ PROJECTS = [{'slug': 'uzexam',
             'en': 'EduStats — student voice & education analytics'},
   'short_description': {'xo': "O'zbekiston talabalar fikri platformasi: universitetla haqida tasdiqlangan"
                               " fikrla va reytingla, 54k+ Telegram auditoriya, 126 OTM "
-                              "o'tish ballari (2020–2025).",
+                              "o'tish ballari (2020–2026).",
                         'uz': "54k+ Telegram foydalanuvchi, katalogda 208 faol OTM va 126 OTM bo'yicha "
                               "o'tish ballari. Talabalar fikri, reytinglar va manbali ta'lim statistikasi "
                               'bir joyda.',
@@ -92,23 +92,23 @@ PROJECTS = [{'slug': 'uzexam',
                              "<strong>@TalabaOvvoziBot</strong>'dan iborat — 54k+ Telegram "
                              "foydalanuvchili auditoriya. Haftalik TOP fikrla kanalga avtomatik chiqadi, "
                              "AI sentiment tahlili fikrlarni signalga aylantiradi, 126 OTM o'tish ballari"
-                             " (2020–2025) esa qabul mavsumida trafik magniti.</p>",
+                             " (2020–2026) esa qabul mavsumida trafik magniti.</p>",
                        'uz': '<p><strong>EduStats</strong> — 54k+ Telegram foydalanuvchi, katalogda 208 faol '
                              "OTM va 126 OTM bo'yicha o'tish ballari. Talabalar fikri, reytinglar va manbali "
                              "ta'lim statistikasi bir joyda.</p><p>Web va @TalabaOvvoziBot: universitetlar "
-                             "va o'qituvchilar haqidagi fikrlar, qabul analitikasi, 2020–2025 o'tish ballari "
+                             "va o'qituvchilar haqidagi fikrlar, qabul analitikasi, 2020–2026 o'tish ballari "
                              'va ulashiladigan statistika sahifalari. Auditoriya soni jami bot '
                              'foydalanuvchilarini bildiradi, telefon orqali tasdiqlanganlarni emas.</p>',
                        'ru': '<p><strong>EduStats</strong> — 54k+ пользователей Telegram, 208 активных вузов '
                              'в каталоге и проходные баллы для 126 вузов. Отзывы студентов, рейтинги и '
                              'статистика образования с указанием источников.</p><p>Веб и @TalabaOvvoziBot: '
                              'отзывы о вузах и преподавателях, аналитика поступления, проходные баллы за '
-                             '2020–2025 годы и страницы статистики для обмена. Аудитория — все пользователи '
+                             '2020–2026 годы и страницы статистики для обмена. Аудитория — все пользователи '
                              'бота, а не число подтверждённых телефонов.</p>',
                        'en': '<p><strong>EduStats</strong> — 54k+ Telegram users, 208 active university '
                              'listings and admission scores for 126 universities. Student reviews, rankings '
                              'and source-backed education statistics.</p><p>Web and @TalabaOvvoziBot combine '
-                             'university and faculty reviews, admissions analytics, 2020–2025 cut-off scores '
+                             'university and faculty reviews, admissions analytics, 2020–2026 cut-off scores '
                              'and shareable statistics pages. Audience means registered bot users, not '
                              'phone-verified accounts.</p>'},
   'skills': ['Django', 'aiogram', 'Education Analytics', 'AI Sentiment']},

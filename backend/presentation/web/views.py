@@ -334,8 +334,9 @@ class TeamView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        members = PortfolioRepository.get_visible_team()
+        members = list(PortfolioRepository.get_visible_team())
         context['team_members'] = members
+        context['team_has_ai'] = any(m.is_ai_agent for m in members)  # → the legend that explains the badge
         context['team_payload'] = {
             str(m.pk): {
                 'id': m.pk,
@@ -344,10 +345,9 @@ class TeamView(TemplateView):
                 'bio': m.bio,
                 'quote': m.quote or '',
                 'years': m.years_experience,
+                'ai': m.is_ai_agent,
                 'initials': m.initials,
                 'photo': m.photo.url if m.photo else '',
-                # real portret — modal'da anime bosilganda ochiladi (lightbox patterni)
-                'photo_real': m.photo_real.url if m.photo_real else '',
                 'skills': m.skills_list,
                 'telegram': m.telegram_url or '',
                 'github': m.github_url or '',
@@ -357,8 +357,10 @@ class TeamView(TemplateView):
         }
         # The ru/en intro is a 62-character one-liner — the crew's roles finish it.
         site = SiteSettingsService.get()
-        context['meta_description'] = meta_description(
-            site.team_intro, ', '.join(m.role for m in members if m.role), site.meta_description)
+        roles = ', '.join(m.role for m in members if m.role)
+        if roles and all(m.is_ai_agent for m in members):
+            roles = f"{_('AI agents')}: {roles}"  # a search snippet must not read like a hired team either
+        context['meta_description'] = meta_description(site.team_intro, roles, site.meta_description)
         return context
 
 

@@ -102,7 +102,7 @@ BIO = {
                     "tenant tizimi va Click/Stars to'lovla.",
                     "EduStats (edustats.uz) — talabalar fikri va ta'lim analitikasi platformasi: "
                     "universitetla reytingi, 54k+ Telegram auditoriyasi va 126 OTM o'tish"
-                    " ballari (2020–2025).",
+                    " ballari (2020–2026).",
                     "Ikkalasi ham jonli production'da ishlayapti. President Tech Award 2026 "
                     "ishtirokchisiman.",
                 ],

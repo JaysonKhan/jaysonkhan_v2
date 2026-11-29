@@ -1416,3 +1416,15 @@ msgstr "Посмотреть обложку"
 #, python-format
 msgid "This message will be linked to your account: %(name)s"
 msgstr "Сообщение будет привязано к вашему аккаунту: %(name)s"
+
+#: presentation/web/templates/web/team.html
+msgid "AI agent"
+msgstr "ИИ-агент"
+
+#: presentation/web/templates/web/team.html
+msgid "— an artificial-intelligence agent on the team, not a person."
+msgstr "— ИИ-агент в команде, а не человек."
+
+#: presentation/web/views.py
+msgid "AI agents"
+msgstr "ИИ-агенты"

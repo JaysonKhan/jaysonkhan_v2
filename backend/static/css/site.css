@@ -1527,16 +1527,35 @@
   display: flex;
   align-items: flex-end;
   min-height: clamp(440px, 64vh, 680px);
+  /* Two scrims over the picture. From the left, where the text sits: a cover often carries its own logo
+     or lettering there, and it must not show through the back link and the title — so the left third is
+     closed (even 97% left a ghost of a bright logo) and the picture opens towards the right. And towards
+     the bottom, into the page. On a narrow screen the picture is cropped to its middle anyway, so only
+     the second one is kept. */
+  --hero-scrim-down: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--bg-0) 47%, transparent) 0%,
+    color-mix(in oklab, var(--bg-0) 73%, transparent) 55%,
+    var(--bg-0) 100%
+  );
   background-image:
     linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--bg-0) 47%, transparent) 0%,
-      color-mix(in oklab, var(--bg-0) 73%, transparent) 55%,
-      var(--bg-0) 100%
+      to right,
+      var(--bg-0) 0%,
+      var(--bg-0) 36%,
+      color-mix(in oklab, var(--bg-0) 60%, transparent) 60%,
+      transparent 90%
     ),
+    var(--hero-scrim-down),
     var(--hero-cover);
   background-size: cover;
   background-position: center;
+}
+@media (max-width: 900px) {
+  .post-hero--cover,
+  .case-hero--cover {
+    background-image: var(--hero-scrim-down), var(--hero-cover);
+  }
 }
 .post-hero--cover .back-link,
 .post-hero--cover .post-hero__date,
@@ -1966,6 +1985,35 @@
   flex-direction: column;
   gap: 6px;
 }
+/* "AI agent" flag (TeamMember.is_ai_agent): the crew are agents, not hired people — on the card,
+   in the modal and in the legend above the cards */
+.tag--ai {
+  padding: 4px 10px;
+  border-color: color-mix(in oklab, var(--accent-2) 40%, transparent);
+  background: var(--accent-2-soft);
+  color: var(--accent-2);
+  font-style: normal;
+  white-space: nowrap;
+}
+.tag--ai[hidden] {
+  display: none;
+}
+.team-card__title,
+.tm-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.team-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 28px;
+  font-size: 14px;
+  color: var(--fg-3);
+}
 .team-card__name {
   font-family: var(--font-display);
   font-style: italic;
@@ -2004,39 +2052,6 @@
 }
 .team-card__skills .tag {
   font-size: 9.5px;
-}
-.open-card {
-  border: 1px dashed var(--line-2);
-  border-radius: var(--r-lg);
-  padding: clamp(26px, 3vw, 38px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  text-align: center;
-  min-height: 320px;
-}
-.open-card__plus {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 700;
-  font-size: 50px;
-  color: var(--fg-4);
-  line-height: 1;
-}
-.open-card__title {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 700;
-  font-size: 26px;
-  color: var(--fg-0);
-}
-.open-card p {
-  color: var(--fg-2);
-  font-size: 15px;
-  max-width: 320px;
-  line-height: 1.6;
 }
 
 /* ════════════════════════ ERROR / EMPTY PAGES ════════════════════════ */
@@ -3039,9 +3054,6 @@ html.dust-on [data-dust-in] .fade-up {
   flex-shrink: 0;
   background: var(--bg-3);
 }
-.tm-photo.has-real {
-  cursor: zoom-in;
-}
 .tm-img {
   position: absolute;
   inset: 0;
@@ -3049,13 +3061,6 @@ html.dust-on [data-dust-in] .fade-up {
   height: 100%;
   object-fit: cover;
   display: block;
-}
-.tm-img--real {
-  opacity: 0;
-  transition: opacity 0.5s var(--ease-out);
-}
-.tm-photo.is-real .tm-img--real {
-  opacity: 1;
 }
 .tm-initials {
   position: absolute;
@@ -3068,38 +3073,6 @@ html.dust-on [data-dust-in] .fade-up {
   font-weight: 700;
   font-size: 44px;
   color: var(--accent);
-}
-.tm-cue {
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  transform: translateX(-50%) translateY(6px);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fg-1);
-  background: color-mix(in oklab, var(--bg-0) 82%, transparent);
-  border: 1px solid var(--line-2);
-  padding: 4px 10px;
-  border-radius: 9999px;
-  opacity: 0;
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-  pointer-events: none;
-  white-space: nowrap;
-}
-.tm-photo.has-real:hover .tm-cue,
-.tm-photo.has-real:focus-visible .tm-cue {
-  opacity: 1;
-  transform: translateX(-50%);
-}
-@media (hover: none) {
-  .tm-photo.has-real .tm-cue {
-    opacity: 0.9;
-    transform: translateX(-50%);
-  }
 }
 .tm-who {
   display: flex;
