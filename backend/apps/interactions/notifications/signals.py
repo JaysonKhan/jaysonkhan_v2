@@ -12,6 +12,7 @@ from typing import Optional
 
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
+from interactions.identity import actor_of
 from interactions.models import Comment, CommentReaction, Like
 from telegram.models import EntitySource
 
@@ -62,9 +63,11 @@ def on_reaction_saved(sender, instance, created, **kwargs):
 
 @receiver(post_delete, sender=CommentReaction)
 def on_reaction_deleted(sender, instance, **kwargs):
-    # Guard: comment or author may have been cascade-deleted already
+    # Guard: the comment, or whoever reacted, may have been cascade-deleted already
     try:
-        _ = instance.comment.author
+        _ = instance.comment
+        if actor_of(instance) is None:
+            return
     except Exception:
         return
     svc = _get_service()

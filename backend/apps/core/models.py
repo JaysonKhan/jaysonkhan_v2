@@ -290,6 +290,10 @@ class ContactSocialsMixin(models.Model):
         blank=True, default="",
         help_text="Telegram profile URL (optional)"
     )
+    instagram_url = models.URLField(
+        default="https://www.instagram.com/jahongirkuziboyev/", blank=True,
+        help_text="Instagram profile URL (optional)"
+    )
 
     class Meta:
         abstract = True

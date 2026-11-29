@@ -9,7 +9,7 @@ resume, and rewrites any legacy "VibeCoder" Experience-timeline title.
 
 Facts source (2026-07): resume + UzExam PTA-2026 docs — 3+ yrs experience,
 Career facts: 25+ apps shipped (UIC 20+, freelance 5+). Product facts refreshed
-2026-11-15; see docs/archive/project-facts-2026-11.md for counts and definitions.
+2026-11-29; see docs/archive/project-facts-2026-11-29.md for counts and definitions.
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ COPY = {
     # the seeder raises on save. Legal name + role terms come first.
     "meta_description": {
         "xo": "Jayson Khan (Jahongir Qo'ziboyev) — O'zbekistonda Voice AI Engineer, UzExam va "
-              "EduStats asoschisi. 25+ ilova, 167k+ savol.",
+              "EduStats asoschisi. 25+ ilova, 198k+ savol.",
         "uz": "Jayson Khan (Jahongir Qo'ziboyev) — Voice AI Engineer: real vaqtda ishlaydigan ovozli AI "
               "yordamchilar. UzExam va EduStats asoschisi.",
         "ru": "Jayson Khan (Жахонгир Кузибоев) — Voice AI Engineer: голосовые AI-ассистенты в реальном "
@@ -77,7 +77,7 @@ COPY = {
     "hero_subtitle": {
         "xo": "Man Jayson Khan (Jahongir Qo'ziboyev) — Voice AI Engineer, UzExam va EduStats "
               "asoschisiman. Bitta odam + 24/7 AI-agentla bilan test platformala, AI mentorla va ta'lim "
-              "analitikasi quraman. 167k+ ochiq savol va 39k+ ro'yxatdan o'tgan foydalanuvchi — UzExam'da.",
+              "analitikasi quraman. 198k+ ochiq savol va 46k+ ro'yxatdan o'tgan foydalanuvchi — UzExam'da.",
         "uz": ('Consort Group’da Voice AI Engineer sifatida Growz ilovasining real vaqtda ishlaydigan ovozli AI '
                'agronomini qurganman. UzExam asoschisiman: Django platformasi, yettita mobil ilova va LLM asosidagi '
                'AI quvurlarini rivojlantiraman. EduStats ham o‘z loyiham.'),
@@ -105,7 +105,7 @@ COPY = {
               "EdTech founder. Mobil davrda 3+ yilda 25+ ilova yetkazganman (UIC Group'da korporativ ilovala, "
               "TaxPay fintech). Endi studio davri: kod, QA, monitoring va incident-response — 24/7 "
               "AI-agentlada; strategiya, kontent sifati va mas'uliyat — manda. Natija: 3 oyda yolg'iz qurilgan "
-              "UzExam (167k+ ochiq savol, 7 mobil ilova) va 54k+ Telegram auditoriyali EduStats. President Tech "
+              "UzExam (198k+ ochiq savol, 7 mobil ilova) va 54k+ Telegram auditoriyali EduStats. President Tech "
               "Award 2026 ishtirokchisiman.",
         "uz": ('Consort Group’da Voice AI Engineer sifatida Growz ilovasining real vaqtda ishlaydigan ovozli AI '
                'agronomini qurganman. UzExam asoschisiman: Django platformasi, yettita mobil ilova va LLM asosidagi '
@@ -231,7 +231,7 @@ COPY = {
             {"q": "Jahongir Qo'ziboyev kim?", "a": "Jahongir Qo'ziboyev (internetda Jayson Khan) — O'zbekistonda ishlaydigan Voice AI Engineer, UzExam va EduStats asoschisi. Kirilda Жаҳонгир Қўзибоев, ruschada Жахонгир Кузибоев deb yoziladi."},
             {"q": "Jayson Khan kim?", "a": "Jayson Khan (Jahongir Qo'ziboyev) — O'zbekistonda AI EdTech mutaxassisi, UzExam va EduStats asoschisi. Test platformala, ta'lim analitikasi va AI mentor tizimlarini quradi. President Tech Award 2026 ishtirokchisi."},
             {"q": "UzExam nima?", "a": "UzExam (uzexam.uz) — O'zbekiston uchun universal, adaptiv imtihon"
-                                       " platformasi: 167k+ ochiq savol, imtihon yo‘nalishla (DTM, IELTS, "
+                                       " platformasi: 198k+ ochiq savol, imtihon yo‘nalishla (DTM, IELTS, "
                                        "SAT, Avtotest va boshqala), takrorlanmas savolla (Uniqueness "
                                        "Engine), SM-2 va antifraud reyting. Telegram bilan chambarchas "
                                        "ishlaydi."},
@@ -246,7 +246,7 @@ COPY = {
         "uz": [
             {"q": "Jahongir Qo'ziboyev kim?", "a": "Jahongir Qo'ziboyev (internetda Jayson Khan) — O'zbekistonda ishlaydigan Voice AI Engineer, UzExam va EduStats asoschisi. Kirilda Жаҳонгир Қўзибоев, ruschada Жахонгир Кузибоев deb yoziladi."},
             {"q": "Jayson Khan kim?", "a": "Jayson Khan (Jahongir Qo'ziboyev) — O'zbekistonda AI EdTech mutaxassisi, UzExam va EduStats asoschisi. Test platformalari, ta'lim analitikasi va AI mentor tizimlarini quradi. President Tech Award 2026 ishtirokchisi."},
-            {"q": "UzExam nima?", "a": "UzExam — 167k+ ochiq savol, 39k+ ro'yxatdan o'tgan foydalanuvchi va 7 "
+            {"q": "UzExam nima?", "a": "UzExam — 198k+ ochiq savol, 46k+ ro'yxatdan o'tgan foydalanuvchi va 7 "
                                        "mobil ilova. IELTS, Multilevel, SAT, DTM, Milliy sertifikat, Avtotest "
                                        "va Intervyu — web, Telegram va Flutter'da."},
             {"q": "EduStats nima?", "a": "EduStats — 54k+ Telegram foydalanuvchi, katalogda 208 faol OTM va 126"
@@ -259,7 +259,7 @@ COPY = {
         "ru": [
             {"q": "Кто такой Жахонгир Кузибоев?", "a": "Жахонгир Кузибоев (в интернете — Jayson Khan) — Voice AI Engineer из Узбекистана, основатель UzExam и EduStats. По-узбекски Jahongir Qo'ziboyev, узбекской кириллицей Жаҳонгир Қўзибоев."},
             {"q": "Кто такой Jayson Khan?", "a": "Jayson Khan (Жахонгир Кузибоев) — AI EdTech специалист, основатель UzExam и EduStats из Ташкента, Узбекистан. Строит тестовые платформы, образовательную аналитику и системы AI-менторов. Участник President Tech Award 2026."},
-            {"q": "Что такое UzExam?", "a": "UzExam — 167k+ опубликованных вопросов, 39k+ "
+            {"q": "Что такое UzExam?", "a": "UzExam — 198k+ опубликованных вопросов, 46k+ "
                                                     "зарегистрированных пользователей и 7 мобильных приложений: "
                                                     "IELTS, Multilevel, SAT, DTM, национальный сертификат, "
                                                     "автотест и интервью."},
@@ -273,7 +273,7 @@ COPY = {
         "en": [
             {"q": "Who is Jahongir Qo'ziboyev?", "a": "Jahongir Qo'ziboyev (known online as Jayson Khan) is a Voice AI Engineer based in Uzbekistan and the founder of UzExam and EduStats. Also spelled Жаҳонгир Қўзибоев (Uzbek Cyrillic) and Жахонгир Кузибоев (Russian)."},
             {"q": "Who is Jayson Khan?", "a": "Jayson Khan (Jahongir Qo'ziboyev) is an AI EdTech specialist and founder of UzExam and EduStats, based in Tashkent, Uzbekistan. He builds testing platforms, education analytics and AI mentor systems. President Tech Award 2026 participant."},
-            {"q": "What is UzExam?", "a": "UzExam — 167k+ published questions, 39k+ registered users and 7 "
+            {"q": "What is UzExam?", "a": "UzExam — 198k+ published questions, 46k+ registered users and 7 "
                                           "mobile apps: IELTS, Multilevel, SAT, DTM, national certification, "
                                           "driving tests and interviews."},
             {"q": "What is EduStats?", "a": "EduStats — 54k+ Telegram users, 208 active university listings and"
@@ -294,14 +294,14 @@ PLAIN = {
     "nav_cta_url": "/contact/",
     "hero_location": "Tashkent · Uzbekistan",
     # Stats bar counts — keep in sync with the stat_N_label entries in COPY:
-    # 3+ years · 25+ apps · 167k+ published questions · 39k+ UzExam registered users
+    # 3+ years · 25+ apps · 198k+ published questions · 46k+ UzExam registered users
     "stat_1_count": 3,
     "stat_1_suffix": "+",
     "stat_2_count": 25,
     "stat_2_suffix": "+",
-    "stat_3_count": 167,
+    "stat_3_count": 198,
     "stat_3_suffix": "k+",
-    "stat_4_count": 39,
+    "stat_4_count": 46,
     "stat_4_suffix": "k+",
 }
 
@@ -333,7 +333,7 @@ EXPERIENCE = [{'match': 'Consort',
                             'uz': 'Asoschi va AI Engineer',
                             'ru': 'Основатель и AI Engineer',
                             'en': 'Founder & AI Engineer'},
-               'description': {'xo': "167k+ ochiq savol, 39k+ ro'yxatdan o'tgan foydalanuvchi va 7 mobil ilova. "
+               'description': {'xo': "198k+ ochiq savol, 46k+ ro'yxatdan o'tgan foydalanuvchi va 7 mobil ilova. "
                                      'IELTS, Multilevel, SAT, DTM, Milliy sertifikat, Avtotest va Intervyu — web, '
                                      "Telegram va Flutter'da.",
                                'uz': 'UzExam’ga asos solganman va uni yolg‘iz quraman: Django, PostgreSQL va Redis’dagi '

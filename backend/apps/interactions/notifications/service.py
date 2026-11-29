@@ -23,6 +23,7 @@ from core.bot_i18n import t
 from core.emoji import ce
 from core.services import SiteSettingsService
 from django.conf import settings
+from interactions.identity import actor_of
 
 from .lang import owner_lang, resolve_lang
 from .telegram_api import TelegramBotAPI
@@ -85,9 +86,10 @@ class NotificationService:
 
     def notify_reply(self, comment) -> None:
         """Notify the parent-comment author that someone replied."""
-        if not comment.author or not comment.is_approved or comment.deleted_at:
+        if not comment.is_approved or comment.deleted_at:
             return
         parent = comment.reply_to or comment.parent
+        # Only a Telegram author can be messaged by the bot; a Google author gets no DM.
         if not parent or not parent.author or parent.deleted_at or not parent.is_approved:
             return
         if comment.author_id == parent.author_id:
@@ -97,7 +99,7 @@ class NotificationService:
         if not self._should_notify(recipient, 'replies_enabled', site=site):
             return
 
-        replier = escape(comment.author.display_name)
+        replier = escape(actor_of(comment).display_name)
         snippet = escape(comment.text[:200]) if comment.text else ''
         user_lang = resolve_lang(chat_id=recipient.telegram_id)
 
@@ -119,16 +121,16 @@ class NotificationService:
         *action*: ``'added'`` or ``'removed'``.
         """
         comment = reaction.comment
-        if not comment or not comment.author or not reaction.author:
+        if not comment or not comment.author:  # a Google author gets no DM
             return
-        if reaction.author_id == comment.author_id:
+        if reaction.author_id and reaction.author_id == comment.author_id:
             return
         recipient = comment.author
         site = SiteSettingsService.get()
         if not self._should_notify(recipient, 'reactions_enabled', site=site):
             return
 
-        reactor = escape(reaction.author.display_name)
+        reactor = escape(actor_of(reaction).display_name)
         sign = '+1' if action == 'added' else '-1'
         text = f'{sign} {reaction.emoji} — <b>{reactor}</b>'
         self.api.send_message(recipient.telegram_id, text)
@@ -139,9 +141,7 @@ class NotificationService:
         site = SiteSettingsService.get()
         if not getattr(site, 'admin_notify_comments', True):
             return
-        if not comment.author:
-            return
-        author = escape(comment.author.display_name)
+        author = escape(actor_of(comment).display_name)
         snippet = escape(comment.text[:200]) if comment.text else ''
         lang = owner_lang()
         text = t('adm.comment', lang, icon=ce('comment', '💬'), name=author)
@@ -153,7 +153,7 @@ class NotificationService:
         )
         photo_url = self._comment_image_url(comment)
         self._send_to_admin_group(
-            text, comment.author, 'comment',
+            text, actor_of(comment), 'comment',
             reply_markup=button, photo_url=photo_url, site=site,
         )
 
@@ -162,10 +162,10 @@ class NotificationService:
         if not getattr(site, 'admin_notify_replies', True):
             return
         parent = comment.reply_to or comment.parent
-        if not parent or not parent.author:
+        if not parent:
             return
-        author = escape(comment.author.display_name)
-        parent_author = escape(parent.author.display_name)
+        author = escape(actor_of(comment).display_name)
+        parent_author = escape(actor_of(parent).display_name)
         snippet = escape(comment.text[:200]) if comment.text else ''
         text = f'{ce("reply", "↩️")} <b>{author}</b> → <b>{parent_author}</b>:\n{snippet}' if snippet else f'{ce("reply", "↩️")} <b>{author}</b> → <b>{parent_author}</b>'
         fallback_url = f'{self._full_url(comment)}#comment-{comment.id}'
@@ -174,7 +174,7 @@ class NotificationService:
         )
         photo_url = self._comment_image_url(comment)
         self._send_to_admin_group(
-            text, comment.author, 'reply',
+            text, actor_of(comment), 'reply',
             reply_markup=button, photo_url=photo_url, site=site,
         )
 
@@ -182,8 +182,8 @@ class NotificationService:
         site = SiteSettingsService.get()
         if not getattr(site, 'admin_notify_reactions', True):
             return
-        actor = escape(reaction.author.display_name)
-        comment_author = escape(reaction.comment.author.display_name)
+        actor = escape(actor_of(reaction).display_name)
+        comment_author = escape(actor_of(reaction.comment).display_name)
         lang = owner_lang()
         key = 'adm.reaction_added' if action == 'added' else 'adm.reaction_removed'
         text = t(key, lang, emoji=reaction.emoji, actor=actor, author=comment_author)
@@ -192,7 +192,7 @@ class NotificationService:
         button = self._deep_link_button(
             t('adm.view_comment', lang), f'c-{comment.id}', fallback_url, site=site,
         )
-        self._send_to_admin_group(text, reaction.author, 'reaction', reply_markup=button, site=site)
+        self._send_to_admin_group(text, actor_of(reaction), 'reaction', reply_markup=button, site=site)
 
     def log_like(self, like, action: str) -> None:
         site = SiteSettingsService.get()
@@ -201,7 +201,7 @@ class NotificationService:
         obj = like.content_object
         if not obj:
             return
-        actor = escape(like.author.display_name)
+        actor = escape(actor_of(like).display_name)
         title = self._content_title(obj)
         emoji = ce('like', '👍') if action == 'liked' else ce('unlike', '👎')
         lang = owner_lang()
@@ -214,7 +214,7 @@ class NotificationService:
         button = self._deep_link_button(
             t('adm.view', lang), startapp, fallback_url, site=site,
         ) if (startapp or fallback_url) else None
-        self._send_to_admin_group(text, like.author, 'like', reply_markup=button, site=site)
+        self._send_to_admin_group(text, actor_of(like), 'like', reply_markup=button, site=site)
 
     def log_new_user(self, profile) -> None:
         site = SiteSettingsService.get()
@@ -459,8 +459,17 @@ class NotificationService:
         photo_url: Optional[str] = None,
         site=None,
     ) -> Optional[int]:
-        """Send message to admin group.  Saves AdminLogMessage for /ban lookup."""
+        """Send message to admin group.  Saves AdminLogMessage for /ban lookup.
+
+        *profile* is who triggered the event: a TelegramEntity, an
+        interactions.identity.Actor (Telegram visitor or Google account) or None.
+        """
+        from interactions.identity import Actor
         from interactions.models import AdminLogMessage
+
+        account = None
+        if isinstance(profile, Actor):
+            profile, account = profile.telegram, profile.account
 
         if site is None:
             site = SiteSettingsService.get()
@@ -488,6 +497,7 @@ class NotificationService:
             AdminLogMessage.objects.create(
                 message_id=msg_id,
                 profile=profile,
+                account=account,
                 event_type=event_type,
             )
             return msg_id

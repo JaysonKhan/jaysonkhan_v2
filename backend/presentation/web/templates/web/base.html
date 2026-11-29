@@ -177,8 +177,8 @@
             "@type": "ImageObject",
             "url": "{{ request.scheme }}://{{ request.get_host }}{% if site_settings.about_image %}{{ site_settings.about_image.url }}{% else %}{{ site_settings.og_image.url }}{% endif %}",
             "caption": "Jahongir Qo'ziboyev (Jayson Khan) — Voice AI Engineer, Tashkent, Uzbekistan"
-          }{% endif %}{% if site_settings.github_url or site_settings.linkedin_url or site_settings.twitter_url or site_settings.telegram_url %},
-          "sameAs": [{% if site_settings.github_url %}"{{ site_settings.github_url }}"{% endif %}{% if site_settings.github_url and site_settings.linkedin_url %}, {% endif %}{% if site_settings.linkedin_url %}"{{ site_settings.linkedin_url }}"{% endif %}{% if site_settings.twitter_url and site_settings.linkedin_url %}, {% elif site_settings.twitter_url and site_settings.github_url %}, {% endif %}{% if site_settings.twitter_url %}"{{ site_settings.twitter_url }}"{% endif %}{% if site_settings.telegram_url %}{% if site_settings.github_url or site_settings.linkedin_url or site_settings.twitter_url %}, {% endif %}"{{ site_settings.telegram_url }}"{% endif %}]{% endif %}
+          }{% endif %}{% if site_settings.github_url or site_settings.linkedin_url or site_settings.twitter_url or site_settings.telegram_url or site_settings.instagram_url %},
+          "sameAs": [{% if site_settings.github_url %}"{{ site_settings.github_url }}"{% endif %}{% if site_settings.github_url and site_settings.linkedin_url %}, {% endif %}{% if site_settings.linkedin_url %}"{{ site_settings.linkedin_url }}"{% endif %}{% if site_settings.twitter_url and site_settings.linkedin_url %}, {% elif site_settings.twitter_url and site_settings.github_url %}, {% endif %}{% if site_settings.twitter_url %}"{{ site_settings.twitter_url }}"{% endif %}{% if site_settings.telegram_url %}{% if site_settings.github_url or site_settings.linkedin_url or site_settings.twitter_url %}, {% endif %}"{{ site_settings.telegram_url }}"{% endif %}{% if site_settings.instagram_url %}{% if site_settings.github_url or site_settings.linkedin_url or site_settings.twitter_url or site_settings.telegram_url %}, {% endif %}"{{ site_settings.instagram_url }}"{% endif %}]{% endif %}
         },
         {
           "@type": "Organization",
@@ -279,8 +279,7 @@
                     {% if site_settings.apps_section_visible %}
                     <a href="{% url 'projects' %}" class="nav-link {% if request.resolver_match.url_name == 'projects' or request.resolver_match.url_name == 'project_detail' %}active{% endif %}">{% trans "Work" %}</a>
                     {% endif %}
-                    <a href="{% url 'voice_agent_demo' %}" class="nav-link {% if request.resolver_match.url_name == 'voice_agent_demo' %}active{% endif %}">{% trans "Demo" %}</a>
-                    <a href="{% url 'services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'services_livebridge' %}active{% endif %}">{% trans "My Services" %}</a>
+                    <a href="{% url 'services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'services_livebridge' or request.resolver_match.url_name == 'services_livevoice' %}active{% endif %}">{% trans "My Services" %}</a>
                     <a href="{% url 'blog_list' %}" class="nav-link {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' or request.resolver_match.url_name == 'blog_search' %}active{% endif %}">{% trans "Journal" %}</a>
                     <a href="{% url 'team' %}" class="nav-link {% if request.resolver_match.url_name == 'team' %}active{% endif %}">{% trans "Team" %}</a>
                     <a href="{% url 'contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">{% trans "Contact" %}</a>
@@ -295,7 +294,31 @@
                            aria-label="{{ name }}">{{ code|upper }}</a>
                         {% endfor %}
                     </div>
-                    <a href="{% if site_settings.nav_cta_url %}{{ site_settings.nav_cta_url }}{% else %}{% url 'contact' %}{% endif %}" class="btn btn-primary btn-sm hide-m">{{ site_settings.nav_cta_text|default:_("Hire the studio") }}</a>
+                    {% comment %}Who is here: a signed-in visitor (Telegram or Google) sees their picture and
+                    name with a small menu; a guest sees "Sign in". This replaced the "Hire the studio" CTA.{% endcomment %}
+                    {% if viewer %}
+                    <details class="user-chip" id="user-chip">
+                        <summary aria-label="{{ viewer.display_name }}">
+                            {% if viewer.photo_url %}
+                            <img src="{{ viewer.photo_url }}" alt="" class="user-chip__avatar" width="32" height="32" referrerpolicy="no-referrer">
+                            {% else %}
+                            <span class="user-chip__avatar" aria-hidden="true">{{ viewer.initial }}</span>
+                            {% endif %}
+                            <span class="user-chip__name">{{ viewer.first_name }}</span>
+                        </summary>
+                        <div class="user-chip__menu">
+                            <span class="user-chip__who">{{ viewer.display_name }}</span>
+                            {% if viewer.account %}<a href="{% url 'account' %}">{% trans "Your account" %}</a>{% endif %}
+                            <form method="post" action="{% url 'sign_out' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit">{% trans "Log out" %}</button>
+                            </form>
+                        </div>
+                    </details>
+                    {% else %}
+                    <a href="{% url 'sign_in' %}?next={{ request.get_full_path|urlencode:'' }}" class="btn btn-primary btn-sm" id="sign-in-link">{% trans "Sign in" %}</a>
+                    {% endif %}
                     <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" type="button">
                         <svg id="menu-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                             <path d="M4 6h16M4 12h16M4 18h16"/>
@@ -318,8 +341,7 @@
                 {% if site_settings.apps_section_visible %}
                 <a href="{% url 'projects' %}" class="nav-link {% if request.resolver_match.url_name == 'projects' or request.resolver_match.url_name == 'project_detail' %}active{% endif %}">{% trans "Work" %}</a>
                 {% endif %}
-                <a href="{% url 'voice_agent_demo' %}" class="nav-link {% if request.resolver_match.url_name == 'voice_agent_demo' %}active{% endif %}">{% trans "Demo" %}</a>
-                <a href="{% url 'services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'services_livebridge' %}active{% endif %}">{% trans "My Services" %}</a>
+                <a href="{% url 'services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'services_livebridge' or request.resolver_match.url_name == 'services_livevoice' %}active{% endif %}">{% trans "My Services" %}</a>
                 <a href="{% url 'blog_list' %}" class="nav-link {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' or request.resolver_match.url_name == 'blog_search' %}active{% endif %}">{% trans "Journal" %}</a>
                 <a href="{% url 'team' %}" class="nav-link {% if request.resolver_match.url_name == 'team' %}active{% endif %}">{% trans "Team" %}</a>
                 <a href="{% url 'contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">{% trans "Contact" %}</a>
@@ -355,6 +377,11 @@
                         {% if site_settings.footer_display_linkedin %}
                         <a href="{{ site_settings.footer_display_linkedin }}" class="social-circle" target="_blank" rel="noopener" aria-label="LinkedIn">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 20.4h-3.6v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.4H3.5V9h3.6v11.4z"/></svg>
+                        </a>
+                        {% endif %}
+                        {% if site_settings.instagram_url %}
+                        <a href="{{ site_settings.instagram_url }}" class="social-circle" target="_blank" rel="noopener" aria-label="Instagram">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/></svg>
                         </a>
                         {% endif %}
                         {% if site_settings.email %}
@@ -507,6 +534,51 @@
     </script>
 
     {% block extra_js %}{% endblock %}
+
+    {% if viewer %}
+    <script>
+    /* Header profile menu: close on an outside click or Escape */
+    (function() {
+        var chip = document.getElementById("user-chip");
+        if (!chip) return;
+        document.addEventListener("click", function(e) {
+            if (chip.open && !chip.contains(e.target)) chip.open = false;
+        });
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape" && chip.open) {
+                chip.open = false;
+                chip.querySelector("summary").focus();
+            }
+        });
+    })();
+    </script>
+    {% elif google_client_id %}
+    {% comment %}Google One Tap: a guest is offered to continue with their Google account. Google
+    calls window.onGoogleLibraryLoad once its script is in; the ID token goes to the server, which
+    verifies it and signs the visitor in (presentation/web/signin_views.py). Inside Telegram's
+    webview the visitor is signed in from initData instead, so no prompt there.{% endcomment %}
+    <script>
+    window.onGoogleLibraryLoad = function() {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) return;
+        google.accounts.id.initialize({
+            client_id: "{{ google_client_id }}",
+            itp_support: true,
+            callback: function(response) {
+                fetch("{% url 'google_one_tap' %}", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ credential: response.credential })
+                })
+                .then(function(r) { if (r.ok) window.location.reload(); })
+                .catch(function() {});
+            }
+        });
+        google.accounts.id.prompt();
+    };
+    </script>
+    <script src="https://accounts.google.com/gsi/client" async></script>
+    {% endif %}
 
     {% comment %}Sync on purpose, and directly above the auto-login script that
     reads window.Telegram: scripts execute in document order, so it is ready by

@@ -50,6 +50,119 @@
   color: var(--accent);
 }
 
+/* Header: the signed-in visitor (picture + first name) and their small menu */
+.user-chip {
+  position: relative;
+}
+.user-chip > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 3px 14px 3px 3px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  color: var(--fg-0);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+  transition: border-color 0.3s var(--ease-out);
+}
+.user-chip > summary::-webkit-details-marker {
+  display: none;
+}
+.user-chip > summary:hover,
+.user-chip > summary:focus-visible,
+.user-chip[open] > summary {
+  border-color: var(--accent);
+  outline: none;
+}
+.user-chip__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.user-chip__name {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-chip__menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+}
+.user-chip__who {
+  padding: 8px 12px 12px;
+  border-bottom: 1px solid var(--line-1);
+  color: var(--fg-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.user-chip__menu a,
+.user-chip__menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--fg-1);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+.user-chip__menu a:hover,
+.user-chip__menu a:focus-visible,
+.user-chip__menu button:hover,
+.user-chip__menu button:focus-visible {
+  background: var(--bg-3);
+  color: var(--fg-0);
+  outline: none;
+}
+
+/* Sign-in page: the two ways in, side by side */
+.signin__ways {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 36px;
+}
+.signin__telegram {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.signin__status {
+  margin-top: 20px;
+  color: var(--bad);
+  font-size: 14.5px;
+}
+
 .site-nav {
   display: flex;
   align-items: center;
@@ -1239,10 +1352,33 @@
   overflow: hidden;
   border-bottom: 1px solid var(--line-1);
 }
+/* With a cover: the image is the hero's backdrop, under a scrim that fades into the page.
+   Both are this block's own background and the hero is NOT positioned, so they paint under the
+   post starfield canvas (fixed, z-0) while the text (.sf-wrap, z-1) stays above it. An <img>,
+   opacity, mask or filter here would lift the picture over the stars (each paints at z-0 or
+   makes a stacking context). The URL comes from the template as --post-cover. */
+.post-hero--cover {
+  position: static;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(440px, 64vh, 680px);
+  background-image:
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--bg-0) 47%, transparent) 0%,
+      color-mix(in oklab, var(--bg-0) 73%, transparent) 55%,
+      var(--bg-0) 100%
+    ),
+    var(--post-cover);
+  background-size: cover;
+  background-position: center;
+}
+.post-hero--cover .back-link,
+.post-hero--cover .post-hero__date {
+  color: var(--fg-1);
+}
 .post-hero__inner {
   position: relative;
-  max-width: 880px;
-  margin: 0 auto;
   padding-top: clamp(56px, 7vw, 88px);
   padding-bottom: clamp(56px, 7vw, 88px);
 }
@@ -1252,6 +1388,11 @@
   align-items: center;
   margin-top: 30px;
   flex-wrap: wrap;
+}
+.post-hero__date {
+  font-size: 11.5px;
+  color: var(--fg-3);
+  letter-spacing: 0.08em;
 }
 .post-hero__title {
   margin-top: 20px;
@@ -1293,8 +1434,13 @@
   max-width: 760px;
   margin: 0 auto;
 }
+/* Blog article column: wide, so big screens are used rather than left as margins. */
+.post-wide {
+  max-width: 1200px;
+  margin: 0 auto;
+}
 .post-body {
-  font-size: 17.5px;
+  font-size: clamp(17.5px, 0.3vw + 14px, 19px);
   line-height: 1.85;
   color: var(--fg-1);
 }
@@ -2371,6 +2517,21 @@
   }
 }
 /* Load-more: joy doim band — oxirgi sahifada UI sakramaydi */
+/* The wall for a guest: no frames, an invitation to sign in */
+.gw-locked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 28px 32px;
+}
+.gw-locked p {
+  max-width: 560px;
+  color: var(--fg-2);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
 .gw-more-wrap {
   display: flex;
   justify-content: center;
@@ -3403,6 +3564,15 @@ html.tm-open {
   color: var(--accent);
 }
 @media (max-width: 900px) {
+  .user-chip > summary {
+    padding: 3px;
+  }
+  .user-chip__name {
+    display: none;
+  }
+  .gw-locked {
+    padding: 22px 20px;
+  }
   .lb-account .btn {
     min-height: 44px;
   }

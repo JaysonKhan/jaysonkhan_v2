@@ -65,6 +65,16 @@ class ProjectApiPermissionsTest(TestCase):
         self.assertNotIn('hidden-app', slugs)
 
 
+def sign_in_visitor(client):
+    """The gallery wall is for signed-in visitors: give the test client a Telegram visitor."""
+    from telegram.models import TelegramEntity
+    visitor = TelegramEntity.objects.create(telegram_id=777001, first_name='Guest')
+    session = client.session
+    session['tg_profile_id'] = visitor.pk
+    session.save()
+    return visitor
+
+
 class GalleryWallTest(TestCase):
     def setUp(self):
         from portfolio.models import GalleryImage
@@ -80,6 +90,7 @@ class GalleryWallTest(TestCase):
 
     def test_feed_returns_visible_images_with_aspect(self):
         from django.urls import reverse
+        sign_in_visitor(self.client)
         resp = self.client.get(reverse('gallery_feed'))
         data = resp.json()
         self.assertEqual(resp.status_code, 200)
@@ -91,9 +102,37 @@ class GalleryWallTest(TestCase):
 
     def test_home_renders_gallery_section(self):
         from django.urls import reverse
+        sign_in_visitor(self.client)
         resp = self.client.get(reverse('home'))
         self.assertContains(resp, 'gallery-wall')
         self.assertContains(resp, 'data-feed-url')
+
+    def test_a_guest_gets_no_frame_only_the_invitation_to_sign_in(self):
+        from django.urls import reverse
+        home = self.client.get(reverse('home'))
+        self.assertNotContains(home, 'gallery/test-')
+        self.assertNotContains(home, 'id="gallery-wall"')
+        self.assertContains(home, 'gw-locked')
+        self.assertContains(home, reverse('sign_in'))
+        feed = self.client.get(reverse('gallery_feed'))
+        self.assertEqual(feed.status_code, 401)
+        self.assertNotIn('images', feed.json())
+
+    def test_a_google_account_and_the_owner_see_the_wall_too(self):
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+        from livebridge.models import Account
+        from livebridge.session import SESSION_KEY
+
+        account = Account.objects.create(google_sub='g-1', email='person@example.com', name='A Person')
+        session = self.client.session
+        session[SESSION_KEY] = account.pk
+        session.save()
+        self.assertEqual(len(self.client.get(reverse('gallery_feed')).json()['images']), 3)
+
+        owner = self.client_class()
+        owner.force_login(get_user_model().objects.create(email='owner@example.com', is_staff=True))
+        self.assertContains(owner.get(reverse('home')), 'id="gallery-wall"')
 
 
 class GalleryCoverTest(TestCase):
@@ -107,6 +146,7 @@ class GalleryCoverTest(TestCase):
             hint='Kadr', width=1000, height=500,
             cover_width=800, cover_height=800, order=0,
         )
+        sign_in_visitor(self.client)
         data = self.client.get(reverse('gallery_feed')).json()
         item = data['images'][0]
         # Devorda cover ko'rinadi (kvadrat), lightbox asosiy rasmni (2:1) ochadi
@@ -122,6 +162,7 @@ class GalleryCoverTest(TestCase):
             image='gallery/plain.jpg', hint='Oddiy',
             width=600, height=400, order=0,
         )
+        sign_in_visitor(self.client)
         item = self.client.get(reverse('gallery_feed')).json()['images'][0]
         self.assertIn('plain.jpg', item['url'])
         self.assertIn('plain.jpg', item['full'])
@@ -177,6 +218,7 @@ class GalleryDimensionRefreshTest(TestCase):
         GalleryImage.objects.create(
             image='gallery/x.jpg', hint='K', width=600, height=400,
         )
+        sign_in_visitor(self.client)
         for bad in ('abc', '-3', '', '9999'):
             resp = self.client.get(reverse('gallery_feed'), {'page': bad})
             self.assertEqual(resp.status_code, 200)
@@ -294,11 +336,11 @@ class ProjectFactsRefreshTest(TestCase):
         edustats = Project.objects.get(slug='edustats')
         self.assertEqual([s['v'] for s in edustats.stats], ['54k+', '208', '126'])
         uzexam = Project.objects.get(slug='uzexam')
-        self.assertEqual([s['v'] for s in uzexam.stats], ['167k+', '39k+', '7'])
+        self.assertEqual([s['v'] for s in uzexam.stats], ['198k+', '46k+', '7'])
         self.assertIn('Flutter', list(uzexam.technologies.values_list('name', flat=True)))
         self.assertNotIn('Flutter', list(edustats.technologies.values_list('name', flat=True)))
         settings = SiteSettings.load()
-        self.assertEqual((settings.stat_3_count, settings.stat_4_count), (167, 39))
+        self.assertEqual((settings.stat_3_count, settings.stat_4_count), (198, 46))
         for lang in ('xo','uz','ru','en'):
             with override(lang):
                 self.assertNotIn('52k+', edustats.short_description)

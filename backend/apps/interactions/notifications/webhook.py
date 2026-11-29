@@ -27,6 +27,7 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
+from interactions.identity import Actor
 from interactions.models import (
     AdminLogMessage,
     NotificationPreference,
@@ -276,7 +277,7 @@ class TelegramWebhookView(View):
 
         # Look up the user from the admin log
         try:
-            log_entry = AdminLogMessage.objects.select_related('profile').get(
+            log_entry = AdminLogMessage.objects.select_related('profile', 'account').get(
                 message_id=reply_msg_id,
             )
         except AdminLogMessage.DoesNotExist:
@@ -285,41 +286,44 @@ class TelegramWebhookView(View):
             )
             return
 
-        if not log_entry.profile:
+        if not log_entry.profile and not log_entry.account:
             self.api.send_message(
                 chat_id, t('group.no_profile', lang, icon=ce('scam_warn', '⚠️')),
             )
             return
 
-        profile = log_entry.profile
+        # Who gets banned: a Telegram visitor or a Google account (interactions.identity).
+        actor = Actor(telegram=log_entry.profile) if log_entry.profile else Actor(account=log_entry.account)
+        profile = actor.telegram  # None for a Google account: the bot has nobody to DM
         # The banned user gets the DM in THEIR language, not the admin's.
-        user_lang = resolve_lang(chat_id=profile.telegram_id)
+        user_lang = resolve_lang(chat_id=profile.telegram_id) if profile else lang
         # Parse optional reason after the command
         parts = message.get('text', '').split(maxsplit=1)
         reason = parts[1] if len(parts) > 1 else ''
 
         # Deactivate any existing bans
-        UserBan.objects.filter(profile=profile, is_active=True).update(is_active=False)
+        UserBan.objects.filter(**actor.ban_fields, is_active=True).update(is_active=False)
 
         if permanent:
             UserBan.objects.create(
-                profile=profile,
+                **actor.ban_fields,
                 ban_type=UserBan.BAN,
                 reason=reason,
                 is_active=True,
             )
             self.api.send_message(
                 chat_id,
-                t('group.banned', lang, icon=ce('ban', '🚫'), name=profile.display_name),
+                t('group.banned', lang, icon=ce('ban', '🚫'), name=actor.display_name),
             )
-            self.api.send_message(
-                profile.telegram_id,
-                t('group.ban_dm', user_lang, icon=ce('ban', '🚫')),
-            )
+            if profile:
+                self.api.send_message(
+                    profile.telegram_id,
+                    t('group.ban_dm', user_lang, icon=ce('ban', '🚫')),
+                )
         else:
             expires = timezone.now() + timedelta(days=MUTE_DAYS)
             UserBan.objects.create(
-                profile=profile,
+                **actor.ban_fields,
                 ban_type=UserBan.MUTE,
                 reason=reason,
                 expires_at=expires,
@@ -329,13 +333,14 @@ class TelegramWebhookView(View):
             self.api.send_message(
                 chat_id,
                 t('group.muted', lang, icon=ce('mute', '🔇'),
-                  name=profile.display_name, days=MUTE_DAYS, until=until),
+                  name=actor.display_name, days=MUTE_DAYS, until=until),
             )
-            self.api.send_message(
-                profile.telegram_id,
-                t('group.mute_dm', user_lang, icon=ce('mute', '🔇'),
-                  days=MUTE_DAYS, until=until),
-            )
+            if profile:
+                self.api.send_message(
+                    profile.telegram_id,
+                    t('group.mute_dm', user_lang, icon=ce('mute', '🔇'),
+                      days=MUTE_DAYS, until=until),
+                )
 
     @staticmethod
     def _build_config_keyboard(lang: str = 'uz') -> dict:

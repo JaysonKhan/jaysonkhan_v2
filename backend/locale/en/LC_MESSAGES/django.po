@@ -1160,3 +1160,43 @@ msgstr ""
 #, python-format
 msgid "To keep it, write to us through the <a href=\"%(contact_url)s\">contact page</a>."
 msgstr ""
+
+#: presentation/web/templates/web/services_index.html
+msgid "Open-source apps and live services I run. Each one shows real figures from real use."
+msgstr ""
+
+#: presentation/web/templates/web/services_index.html
+msgid "A real-time voice agent you can call from your browser. It listens, answers out loud and stops the moment you interrupt. Every answer shows how fast it came."
+msgstr ""
+
+#: presentation/web/views.py
+msgid "Open-source apps and live services I build and run: LiveBridge, a real-time call interpreter, and LiveVoice, a voice agent you can talk to in the browser."
+msgstr ""
+
+#: presentation/web/templates/web/signin.html
+msgid "Sign in to comment, react and see the photo gallery. Your name and profile picture appear next to what you post."
+msgstr ""
+
+#: presentation/web/templates/web/signin.html
+msgid "Continue with Google"
+msgstr ""
+
+#: presentation/web/templates/web/signin.html
+msgid "Sign-in failed. Please try again."
+msgstr ""
+
+#: presentation/web/templates/web/partials/interactions.html
+msgid "Sign in with Google or Telegram to leave a comment."
+msgstr ""
+
+#: apps/interactions/presentation.py
+msgid "Sign in to join the discussion."
+msgstr ""
+
+#: apps/interactions/views.py
+msgid "Sign in first"
+msgstr ""
+
+#: presentation/web/templates/web/home.html
+msgid "These frames are for signed-in guests. Sign in with Google or Telegram to see them."
+msgstr ""

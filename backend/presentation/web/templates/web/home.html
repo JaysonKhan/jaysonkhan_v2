@@ -364,7 +364,7 @@
 
     {# ========================== GALLERY WALL (footer tepasida) ========================== #}
     {% if gallery_images %}
-    <section class="section" style="padding-top: 0;">
+    <section class="section" id="gallery" style="padding-top: 0;">
         <div class="container">
             <div class="section-head reveal">
                 <div class="section-head__titles">
@@ -399,6 +399,26 @@
                     {{ t_gw_more }}
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
                 </button>
+            </div>
+        </div>
+    </section>
+    {% elif gallery_locked %}
+    {% comment %}A guest gets no frame — the wall is for signed-in visitors (views.can_see_gallery).{% endcomment %}
+    <section class="section" id="gallery" style="padding-top: 0;">
+        <div class="container">
+            <div class="section-head reveal">
+                <div class="section-head__titles">
+                    <span class="eyebrow">{% translate "Gallery · Frames" %}</span>
+                    <h2 class="display-md">{% translate "Wall of moments." %}</h2>
+                </div>
+                <span class="mono-label gw-counter">{{ gallery_total }}</span>
+            </div>
+            <div class="card gw-locked reveal">
+                <p>{% translate "These frames are for signed-in guests. Sign in with Google or Telegram to see them." %}</p>
+                <a href="{% url 'sign_in' %}?next={{ request.path|urlencode:'' }}%23gallery" class="btn btn-primary">
+                    {% translate "Sign in" %}
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
             </div>
         </div>
     </section>

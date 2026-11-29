@@ -6,6 +6,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.utils.translation import gettext as _
 
+from .identity import actor_key_of, actor_of
 from .models import Comment
 
 
@@ -26,7 +27,7 @@ def public_target(app_label, model_name, object_id):
 
 
 def public_comment(comment_id, allow_deleted=False):
-    comment = Comment.objects.select_related('content_type', 'parent', 'author').filter(
+    comment = Comment.objects.select_related('content_type', 'parent', 'author', 'account').filter(
         pk=comment_id, is_approved=True,
     ).first()
     if not comment or (comment.deleted_at and not allow_deleted) or (comment.parent_id and not comment.parent.is_approved):
@@ -37,12 +38,13 @@ def public_comment(comment_id, allow_deleted=False):
 def comment_queryset(ct, object_id):
     return Comment.objects.filter(content_type=ct, object_id=object_id, is_approved=True).filter(
         Q(parent__isnull=True) | Q(parent__is_approved=True)
-    ).select_related('author', 'reply_to__author').prefetch_related('reactions').annotate(
+    ).select_related('author', 'account', 'reply_to__author', 'reply_to__account').prefetch_related('reactions').annotate(
         reply_count=Count('replies', filter=Q(replies__is_approved=True, replies__deleted_at__isnull=True), distinct=True)
     ).filter(Q(deleted_at__isnull=True) | Q(parent__isnull=True, reply_count__gt=0))
 
 
-def discussion_page(ct, object_id, profile_id=None, page=1, sort='top'):
+def discussion_page(ct, object_id, viewer_key=None, page=1, sort='top'):
+    """One page of a discussion. `viewer_key` is the reader's `Actor.key` (None for a guest)."""
     qs = comment_queryset(ct, object_id)
     roots = qs.filter(parent__isnull=True)
     if sort == 'top':
@@ -51,7 +53,7 @@ def discussion_page(ct, object_id, profile_id=None, page=1, sort='top'):
         roots = roots.order_by('-created_at', '-pk')
     result = Paginator(roots, 10).get_page(page)
     return {
-        'comments': [serialize_comment(c, profile_id) for c in result.object_list],
+        'comments': [serialize_comment(c, viewer_key) for c in result.object_list],
         'has_next': result.has_next(),
         'page': result.number,
         'total_count': result.paginator.count,
@@ -59,15 +61,16 @@ def discussion_page(ct, object_id, profile_id=None, page=1, sort='top'):
     }
 
 
-def serialize_comment(comment, tg_profile_id=None):
+def serialize_comment(comment, viewer_key=None):
+    """`viewer_key` is the reader's `Actor.key`: it marks their own comments and their reaction."""
     # Cache reactions once (avoids duplicate iteration over prefetch cache)
     reactions = [] if comment.deleted_at else list(comment.reactions.all())
 
     # Determine the requester's reaction if logged in
     user_reaction = None
-    if tg_profile_id:
+    if viewer_key:
         for r in reactions:
-            if r.author_id == tg_profile_id:
+            if actor_key_of(r) == viewer_key:
                 user_reaction = r.emoji
                 break
 
@@ -78,18 +81,19 @@ def serialize_comment(comment, tg_profile_id=None):
 
     deleted = bool(comment.deleted_at)
     target = comment.reply_to
-    reply_to = {"id": target.pk, "name": target.author.safe_display_name} if target and not target.deleted_at and target.is_approved else None
+    reply_to = {"id": target.pk, "name": actor_of(target).display_name} if target and not target.deleted_at and target.is_approved else None
+    author = actor_of(comment)
     return {
         "id": comment.id,
         "is_deleted": deleted,
         "reply_to": reply_to,
         "author": {
-            "id": None if deleted else comment.author.id,
-            # safe_display_name: tofu/format chars stripped, length-capped —
+            "id": None if deleted else author.key,
+            # display_name: tofu/format chars stripped, length-capped —
             # the client renders it via textContent, never innerHTML.
-            "display_name": _('Deleted comment') if deleted else comment.author.safe_display_name,
-            "photo_url": None if deleted else comment.author.photo_url,
-            "initial": "" if deleted else comment.author.safe_initial,
+            "display_name": _('Deleted comment') if deleted else author.display_name,
+            "photo_url": None if deleted else author.photo_url,
+            "initial": "" if deleted else author.initial,
         },
         # Legacy rows carry bleach entity-encoding (&lt; &amp;) — unescape to
         # plain text; the client textContent-renders it.
@@ -97,7 +101,7 @@ def serialize_comment(comment, tg_profile_id=None):
         "image_url": comment.image.url if comment.image and not deleted else None,
         "created_at": comment.created_at.isoformat(),
         "is_reviewed": comment.is_reviewed,
-        "is_own": not deleted and tg_profile_id == comment.author.id,
+        "is_own": not deleted and viewer_key is not None and viewer_key == author.key,
         "reaction_counts": reaction_counts,
         "user_reaction": user_reaction,
         "reply_count": comment.reply_count if hasattr(comment, "reply_count") else comment.replies.filter(is_approved=True, deleted_at__isnull=True).count(),

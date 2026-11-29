@@ -16,10 +16,10 @@
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
         <div class="container page-hero__inner">
-            <span class="eyebrow page-hero__eyebrow fade-up">{% trans "Open source" %}</span>
+            <span class="eyebrow page-hero__eyebrow fade-up">{% trans "My Services" %}</span>
             {% trans 'Apps I build and <span class="serif-i">share</span>.' as headline %}
             <h1 class="display-xl fade-up" style="animation-delay: .1s;">{{ headline|safe }}</h1>
-            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "Free, open-source tools. Each one shows live figures from the people who chose to share anonymous statistics." %}</p>
+            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "Open-source apps and live services I run. Each one shows real figures from real use." %}</p>
         </div>
     </section>
 
@@ -43,6 +43,24 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                         </a>
                         <a href="{{ livebridge_github_url }}" class="btn" target="_blank" rel="noopener">GitHub</a>
+                    </div>
+                </div>
+            </article>
+            <article class="svc-row reveal">
+                <div class="svc-row__head">
+                    <h2 class="display-sm">LiveVoice</h2>
+                    <div class="svc-tags">
+                        <span class="tag">Web</span>
+                        <span class="tag">{% trans "Live demo" %}</span>
+                    </div>
+                </div>
+                <div class="svc-row__body">
+                    <p>{% trans "A real-time voice agent you can call from your browser. It listens, answers out loud and stops the moment you interrupt. Every answer shows how fast it came." %}</p>
+                    <div class="svc-actions">
+                        <a href="{% url 'services_livevoice' %}" class="btn btn-primary">
+                            {% trans "Start call" %}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
                     </div>
                 </div>
             </article>

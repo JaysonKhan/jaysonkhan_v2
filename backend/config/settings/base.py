@@ -246,7 +246,7 @@ TELEGRAM_WEBHOOK_DOMAIN = env('TELEGRAM_WEBHOOK_DOMAIN', default='https://jayson
 # The key is NOT a secret: it is published at /<key>.txt and only proves ownership.
 INDEXNOW_KEY = env('INDEXNOW_KEY', default='afc6d61ad91aed8e811f1e4d377e38e2')
 
-# ── Voice agent demo (apps/demos, page /<lang>/demos/voice-agent/) ───────────
+# ── LiveVoice, the voice agent (apps/demos, page /<lang>/services/livevoice/) ──
 # The WebSocket is served by the separate ASGI relay (systemd jaysonkhan-voice),
 # which reads OPENAI_API_KEY and VOICE_* from the same .env (the page view reads the
 # same VOICE_* via demos.voice_agent.config). '' = same origin

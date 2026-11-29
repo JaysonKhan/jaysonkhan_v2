@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="{% static 'css/comments.css' %}">
 <section class="discussion" id="comments-section" aria-labelledby="discussion-title"
     data-app="{{ app_label }}" data-model="{{ model_name }}" data-oid="{{ object_id }}"
-    data-user="{{ tg_profile.pk|default:'' }}" data-lang="{{ LANGUAGE_CODE }}"
+    data-user="{{ viewer.key|default:'' }}" data-lang="{{ LANGUAGE_CODE }}"
     data-list-url="{% url 'interactions:list_comments' %}"
     data-replies-url="{% url 'interactions:list_replies' 0 %}"
     data-delete-url="{% url 'interactions:delete_comment' 0 %}"
@@ -22,10 +22,10 @@
         </button>
     </header>
 
-    {% if tg_profile %}
+    {% if viewer %}
     <div class="discussion-composer card" id="discussion-composer" data-enhanced hidden>
-        <div class="discussion-identity"><span>{% trans "Signed in as" %} <strong>{{ tg_profile.safe_display_name }}</strong></span>
-            <form method="post" action="{% url 'interactions:telegram_logout' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}#comments-section"><button type="submit" class="discussion-text-btn">{% trans "Log out" %}</button></form>
+        <div class="discussion-identity"><span>{% trans "Signed in as" %} <strong>{{ viewer.display_name }}</strong></span>
+            <form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}#comments-section"><button type="submit" class="discussion-text-btn">{% trans "Log out" %}</button></form>
         </div>
         <form id="discussion-form" action="{% url 'interactions:add_comment' app_label model_name object_id %}" method="post" enctype="multipart/form-data">
             {% csrf_token %}
@@ -47,8 +47,11 @@
     </div>
     {% else %}
     <div class="discussion-login card" id="discussion-login" tabindex="-1">
-        <div><h3>{% trans "Join the discussion" %}</h3><p>{% trans "Sign in with Telegram to leave a comment." %}</p></div>
-        <div class="discussion-widget" id="discussion-widget" data-bot="{{ telegram_bot_username }}"><span class="discussion-help">{% trans "Loading…" %}</span></div>
+        <div><h3>{% trans "Join the discussion" %}</h3><p>{% trans "Sign in with Google or Telegram to leave a comment." %}</p></div>
+        <div class="discussion-ways">
+            {% if google_client_id %}<a class="btn" href="{% url 'livebridge_google_start' %}?next={{ request.path|urlencode:'' }}%23comments-section">{% trans "Continue with Google" %}</a>{% endif %}
+            <div class="discussion-widget" id="discussion-widget" data-bot="{{ telegram_bot_username }}"><span class="discussion-help">{% trans "Loading…" %}</span></div>
+        </div>
     </div>
     {% endif %}
     <p class="discussion-status" id="discussion-status" role="status" aria-live="polite" hidden></p>

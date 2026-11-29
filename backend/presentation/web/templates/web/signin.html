@@ -1,0 +1,75 @@
+{% extends 'web/base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Sign in" %} | {{ site_settings.site_author }}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+{% get_current_language as LANGUAGE_CODE %}
+<main class="signin">
+    <section class="page-hero">
+        <div class="aurora aurora--page" aria-hidden="true">
+            <div class="blob"></div><div class="blob"></div><div class="blob"></div>
+        </div>
+        <div class="container page-hero__inner">
+            <span class="eyebrow page-hero__eyebrow fade-up">{{ site_settings.site_author }}</span>
+            <h1 class="display-lg fade-up" style="animation-delay: .1s;">{% trans "Sign in" %}</h1>
+            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "Sign in to comment, react and see the photo gallery. Your name and profile picture appear next to what you post." %}</p>
+            <div class="signin__ways fade-up" style="animation-delay: .3s;">
+                {% if google_ready %}
+                <a href="{% url 'livebridge_google_start' %}?next={{ next_url|urlencode:'' }}" class="btn btn-primary">
+                    {% trans "Continue with Google" %}
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+                {% endif %}
+                {% if telegram_bot_username %}
+                <div class="signin__telegram" id="signin-telegram"
+                     data-bot="{{ telegram_bot_username }}"
+                     data-login-url="{% url 'interactions:telegram_login' %}"
+                     data-next="{{ next_url }}"
+                     data-lang="{{ LANGUAGE_CODE }}"
+                     data-failed="{% trans 'Sign-in failed. Please try again.' %}"></div>
+                {% endif %}
+            </div>
+            <p class="signin__status" id="signin-status" role="alert" hidden></p>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* Telegram Login Widget: Telegram calls onTelegramSignIn with the signed user; the server checks it. */
+(function() {
+    var box = document.getElementById("signin-telegram");
+    if (!box) return;
+    var status = document.getElementById("signin-status");
+    function failed() {
+        status.textContent = box.dataset.failed;
+        status.hidden = false;
+    }
+    window.onTelegramSignIn = function(user) {
+        fetch(box.dataset.loginUrl, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ telegram_payload: user })
+        }).then(function(response) {
+            if (response.ok) window.location.assign(box.dataset.next);
+            else failed();
+        }).catch(failed);
+    };
+    var lang = box.dataset.lang;
+    var script = document.createElement("script");
+    script.src = "https://telegram.org/js/telegram-widget.js?22";
+    script.async = true;
+    script.dataset.telegramLogin = box.dataset.bot;
+    script.dataset.size = "large";
+    script.dataset.radius = "20";
+    script.dataset.lang = lang === "ru" ? "ru" : lang === "en" ? "en" : "uz";
+    script.dataset.onauth = "onTelegramSignIn(user)";
+    script.dataset.requestAccess = "write";
+    box.appendChild(script);
+})();
+</script>
+{% endblock %}

@@ -21,6 +21,7 @@ from django.views.decorators.csrf import csrf_exempt
 from PIL import Image
 from telegram.models import TelegramEntity
 
+from .identity import TG_SESSION_KEY, current_actor, forget_actor, telegram_profile
 from .models import Comment, Like
 from .services import (public_target, public_comment,
                        comment_queryset, discussion_page, serialize_comment)
@@ -76,19 +77,17 @@ REACTION_EMOJIS = frozenset(['👍', '❤', '🔥', '😂', '👏', '😱', '�
 
 # ── Session helpers ────────────────────────────────────────────────────────────
 
-SESSION_KEY = 'tg_profile_id'
+SESSION_KEY = TG_SESSION_KEY
 
 
 def get_tg_profile(request):
     """Return the TelegramEntity for the current session, or None."""
-    profile_id = request.session.get(SESSION_KEY)
-    if not profile_id:
-        return None
-    try:
-        return TelegramEntity.objects.get(pk=profile_id)
-    except TelegramEntity.DoesNotExist:
-        request.session.pop(SESSION_KEY, None)
-        return None
+    return telegram_profile(request)
+
+
+def _viewer_key(request):
+    actor = current_actor(request)
+    return actor.key if actor else None
 
 
 # ── Telegram Login Widget callback ─────────────────────────────────────────────
@@ -131,6 +130,7 @@ class TelegramAuthView(View):
         entity = TelegramEntity.get_or_create_with_source(flat)
         request.session[SESSION_KEY] = entity.pk
         request.session.modified = True
+        forget_actor(request)
         return redirect(next_url)
 
 
@@ -195,6 +195,7 @@ class TelegramLogoutView(View):
 
     def post(self, request):
         request.session.pop(SESSION_KEY, None)
+        forget_actor(request)
         raw_next = request.POST.get('next', request.META.get('HTTP_REFERER', '/'))
         return redirect(_safe_redirect_url(raw_next, request))
 
@@ -260,12 +261,12 @@ class AddCommentView(View):
         if not _is_same_origin(request):
             return JsonResponse({'error': 'Forbidden'}, status=403)
 
-        profile = get_tg_profile(request)
-        if not profile:
-            return JsonResponse({'error': _('Login with Telegram first')}, status=401)
+        actor = current_actor(request)
+        if not actor:
+            return JsonResponse({'error': _('Sign in first')}, status=401)
 
         # ── 0. Ban / Mute Check ──
-        ban_result = check_ban(profile)
+        ban_result = check_ban(actor)
         if ban_result.is_banned:
             return JsonResponse({'error': ban_result.message}, status=403)
 
@@ -317,16 +318,16 @@ class AddCommentView(View):
                 detected_format = Image.open(image).format
                 image.seek(0)
             except Exception as e:
-                logger.warning(f'[Upload] Invalid image from {profile.telegram_id}: {e}')
+                logger.warning(f'[Upload] Invalid image from {actor.log_id}: {e}')
                 return JsonResponse({'error': _('Uploaded file is corrupted or not a valid image')}, status=400)
 
             if detected_format not in allowed_formats:
-                logger.warning(f'[Upload] Spoofed MIME from {profile.telegram_id}: format={detected_format}')
+                logger.warning(f'[Upload] Spoofed MIME from {actor.log_id}: format={detected_format}')
                 return JsonResponse({'error': _('Invalid image format (must be JPG, PNG, GIF, WEBP)')}, status=400)
 
         # ── 4. Rate Limiting logic ──
         now = timezone.now()
-        is_new_user = (now - profile.created_at) < timedelta(hours=getattr(settings, 'COMMENT_NEW_USER_HOURS', 24))
+        is_new_user = (now - actor.created_at) < timedelta(hours=getattr(settings, 'COMMENT_NEW_USER_HOURS', 24))
 
         if is_new_user:
             limit_mins = getattr(settings, 'COMMENT_NEW_USER_RATE_MINS', 10)
@@ -362,7 +363,7 @@ class AddCommentView(View):
             for kw in spam_keywords:
                 if re.search(kw, text, re.IGNORECASE):
                     is_approved = False
-                    logger.warning(f'[Moderation] Auto-quarantined comment from {profile.telegram_id}')
+                    logger.warning(f'[Moderation] Auto-quarantined comment from {actor.log_id}')
                     break
 
         if is_new_user and is_approved:
@@ -372,30 +373,30 @@ class AddCommentView(View):
         with transaction.atomic():
             # Lock the author even when they have no comments yet. COUNT itself
             # does not lock matching rows in PostgreSQL.
-            TelegramEntity.objects.select_for_update().get(pk=profile.pk)
+            actor.lock()
             recent_count = (
                 Comment.objects
-                .filter(author=profile, created_at__gte=now - timedelta(minutes=limit_mins))
+                .filter(**actor.fields, created_at__gte=now - timedelta(minutes=limit_mins))
                 .count()
             )
             if recent_count >= limit_count:
-                logger.warning(f'[RateLimit] User {profile.telegram_id} blocked')
+                logger.warning(f'[RateLimit] User {actor.log_id} blocked')
                 return JsonResponse({'error': _('You are posting too fast. Please wait a moment.')}, status=429)
 
             # ── 5. Duplicate Detection ──
             dup_window = getattr(settings, 'COMMENT_DUP_WINDOW_MINUTES', 5)
             last_comment = (
-                Comment.objects.filter(author=profile, created_at__gte=now - timedelta(minutes=dup_window))
+                Comment.objects.filter(**actor.fields, created_at__gte=now - timedelta(minutes=dup_window))
                 .order_by('-created_at')
                 .first()
             )
             if last_comment and text and last_comment.text == text:
-                logger.warning(f'[Spam] Duplicate text from {profile.telegram_id}')
+                logger.warning(f'[Spam] Duplicate text from {actor.log_id}')
                 return JsonResponse({'error': _('Duplicate comment detected.')}, status=400)
 
             # ── Save comment ──
             comment = Comment.objects.create(
-                author=profile,
+                **actor.fields,
                 content_type=ct,
                 object_id=object_id,
                 text=text,
@@ -408,7 +409,7 @@ class AddCommentView(View):
         
         return JsonResponse({
             'status': 'pending' if not is_approved else 'ok',
-            'comment': serialize_comment(comment, profile.pk) if is_approved else None,
+            'comment': serialize_comment(comment, actor.key) if is_approved else None,
             'message': _('Your comment is pending admin review.') if not is_approved else _('Your comment has been posted successfully.'),
         }, status=201)
 
@@ -422,11 +423,11 @@ class ToggleCommentReactionView(View):
         if not _is_same_origin(request):
             return JsonResponse({'error': 'Forbidden'}, status=403)
 
-        profile = get_tg_profile(request)
-        if not profile:
-            return JsonResponse({'error': _('Login with Telegram first')}, status=401)
+        actor = current_actor(request)
+        if not actor:
+            return JsonResponse({'error': _('Sign in first')}, status=401)
 
-        ban_result = check_ban(profile)
+        ban_result = check_ban(actor)
         if ban_result.is_banned:
             return JsonResponse({'error': ban_result.message}, status=403)
         try:
@@ -451,8 +452,8 @@ class ToggleCommentReactionView(View):
             return JsonResponse({'error': _('This discussion is unavailable.')}, status=404)
         from .models import CommentReaction
         with transaction.atomic():
-            TelegramEntity.objects.select_for_update().get(pk=profile.pk)
-            reaction = CommentReaction.objects.filter(author=profile, comment=comment).first()
+            actor.lock()
+            reaction = CommentReaction.objects.filter(**actor.fields, comment=comment).first()
             if reaction and reaction.emoji == emoji:
                 reaction.delete()
                 action = 'removed'
@@ -461,7 +462,7 @@ class ToggleCommentReactionView(View):
                 reaction.save(update_fields=['emoji'])
                 action = 'updated'
             else:
-                CommentReaction.objects.create(author=profile, comment=comment, emoji=emoji)
+                CommentReaction.objects.create(**actor.fields, comment=comment, emoji=emoji)
                 action = 'added'
 
         # Count reactions for this comment
@@ -485,14 +486,14 @@ class ToggleLikeView(View):
         if not _is_same_origin(request):
             return JsonResponse({'error': 'Forbidden'}, status=403)
 
-        profile = get_tg_profile(request)
-        if not profile:
-            return JsonResponse({'error': _('Login with Telegram first')}, status=401)
+        actor = current_actor(request)
+        if not actor:
+            return JsonResponse({'error': _('Sign in first')}, status=401)
 
         ct = public_target(app_label, model_name, object_id)
         if not ct:
             return JsonResponse({'error': _('This discussion is unavailable.')}, status=404)
-        ban_result = check_ban(profile)
+        ban_result = check_ban(actor)
         if ban_result.is_banned:
             return JsonResponse({'error': ban_result.message}, status=403)
 
@@ -501,9 +502,9 @@ class ToggleLikeView(View):
         # IntegrityError on the unique_together constraint).
         try:
             with transaction.atomic():
-                TelegramEntity.objects.select_for_update().get(pk=profile.pk)
+                actor.lock()
                 like, created = Like.objects.select_for_update().get_or_create(
-                    author=profile,
+                    **actor.fields,
                     content_type=ct,
                     object_id=object_id,
                 )
@@ -527,14 +528,14 @@ class ListCommentsView(View):
         ct = public_target(app_label, model, object_id)
         if not ct:
             return JsonResponse({'error': _('This discussion is unavailable.')}, status=404)
-        profile_id = request.session.get(SESSION_KEY)
-        data = discussion_page(ct, object_id, profile_id, request.GET.get('page', 1), request.GET.get('sort', 'top'))
+        viewer_key = _viewer_key(request)
+        data = discussion_page(ct, object_id, viewer_key, request.GET.get('page', 1), request.GET.get('sort', 'top'))
         focus = request.GET.get('focus', '')
         if focus.isdigit():
             target = comment_queryset(ct, object_id).filter(pk=int(focus)).first()
             if target:
                 root_id = target.parent_id or target.pk
-                data['focus_thread'] = serialize_comment(comment_queryset(ct, object_id).get(pk=root_id), profile_id)
+                data['focus_thread'] = serialize_comment(comment_queryset(ct, object_id).get(pk=root_id), viewer_key)
         return JsonResponse(data)
 
 
@@ -553,7 +554,7 @@ class ListRepliesView(View):
                 page = before // 10 + 1
         result = Paginator(qs, 10).get_page(page)
         return JsonResponse({
-            'replies': [serialize_comment(c, request.session.get(SESSION_KEY)) for c in result.object_list],
+            'replies': [serialize_comment(c, _viewer_key(request)) for c in result.object_list],
             'has_next': result.has_next(),
             'page': result.number,
             'total_count': result.paginator.count,
@@ -566,12 +567,12 @@ class DeleteCommentView(View):
     def post(self, request, comment_id, action='delete'):
         if not _is_same_origin(request):
             return JsonResponse({'error': 'Forbidden'}, status=403)
-        profile = get_tg_profile(request)
-        if not profile:
-            return JsonResponse({'error': _('Login with Telegram first')}, status=401)
+        actor = current_actor(request)
+        if not actor:
+            return JsonResponse({'error': _('Sign in first')}, status=401)
         with transaction.atomic():
-            TelegramEntity.objects.select_for_update().get(pk=profile.pk)
-            comment = Comment.objects.select_for_update().filter(pk=comment_id, author=profile).first()
+            actor.lock()
+            comment = Comment.objects.select_for_update().filter(pk=comment_id, **actor.fields).first()
             if not comment or not public_target(comment.content_type.app_label, comment.content_type.model, comment.object_id):
                 return JsonResponse({'error': _('This discussion is unavailable.')}, status=404)
             now = timezone.now()
@@ -587,7 +588,7 @@ class DeleteCommentView(View):
             return JsonResponse({
                 'status': 'ok', 'id': comment.pk, 'parent_id': comment.parent_id,
                 'undo_seconds': max(0, 60 - int((now - comment.deleted_at).total_seconds())) if comment.deleted_at else 0,
-                'comment': serialize_comment(qs.get(pk=comment.pk), profile.pk) if action == 'restore' and qs.filter(pk=comment.pk).exists() else None,
-                'thread': serialize_comment(root, profile.pk) if root else None,
+                'comment': serialize_comment(qs.get(pk=comment.pk), actor.key) if action == 'restore' and qs.filter(pk=comment.pk).exists() else None,
+                'thread': serialize_comment(root, actor.key) if root else None,
                 'discussion_count': qs.filter(deleted_at__isnull=True).count(),
             })

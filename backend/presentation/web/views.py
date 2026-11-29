@@ -6,6 +6,7 @@ from apptelemetry.models import APP_LIVEBRIDGE
 from apptelemetry.services import MIN_INSTALLS, WINDOW_DAYS, StatsService
 from blog.models import Post
 from blog.services import BlogRepository, BlogService
+from blog.star_motifs import shapes_for
 from contact.services import ContactRepository, ContactService
 from contact.spam_protection import (
     is_honeypot_filled, is_rate_limited, is_spam_content, is_valid_contact,
@@ -29,6 +30,7 @@ from django.utils.translation import get_language, get_language_info
 from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import DetailView, ListView, TemplateView
+from interactions.identity import current_actor
 from interactions.models import Comment, Like
 from interactions.views import get_tg_profile  # session helper
 from livebridge.session import current_account as livebridge_account
@@ -57,6 +59,11 @@ _VISITOR_COUNT_TTL = 60 * 60  # 1 hour
 
 # Gallery wall: bir sahifadagi kadrlar soni (server-render ham, JSON feed ham)
 GALLERY_PAGE_SIZE = 20
+
+
+def can_see_gallery(request) -> bool:
+    """The gallery wall is for signed-in visitors (Telegram or Google); the owner's staff login counts."""
+    return current_actor(request) is not None or request.user.is_staff
 
 
 def custom_404_view(request, exception=None):
@@ -88,25 +95,20 @@ def _interactions_context(request, obj):
     Returns like/comment data for a given model instance.
     Passed to template context for BlogDetailView and ProjectDetailView.
 
-    Uses request.tg_profile if already set by the context processor to avoid
-    a second TelegramEntity DB lookup on the same request.
+    The reader is whoever is signed in — a Telegram visitor or a Google account
+    (interactions.identity; looked up once per request).
     """
     ct = ContentType.objects.get_for_model(obj)
     like_count = Like.objects.filter(content_type=ct, object_id=obj.pk).count()
 
-    # Re-use profile already fetched by the context processor (avoids duplicate PK lookup).
-    profile = getattr(request, '_cached_tg_profile', _SENTINEL)
-    if profile is _SENTINEL:
-        profile = get_tg_profile(request)
-        request._cached_tg_profile = profile
-
+    viewer = current_actor(request)
     user_liked = (
-        Like.objects.filter(author=profile, content_type=ct, object_id=obj.pk).exists()
-        if profile else False
+        Like.objects.filter(**viewer.fields, content_type=ct, object_id=obj.pk).exists()
+        if viewer else False
     )
     from interactions.services import discussion_page
     from interactions.presentation import discussion_labels, discussion_limits
-    discussion = discussion_page(ct, obj.pk, profile.pk if profile else None)
+    discussion = discussion_page(ct, obj.pk, viewer.key if viewer else None)
     return {
         'discussion': discussion,
         'discussion_labels': discussion_labels(),
@@ -116,12 +118,7 @@ def _interactions_context(request, obj):
         'app_label': ct.app_label,
         'model_name': ct.model,
         'object_id': obj.pk,
-        'tg_profile': profile,
     }
-
-
-# Sentinel object used to distinguish "not yet cached" from None (not logged in).
-_SENTINEL = object()
 
 
 def _apps_visible():
@@ -177,7 +174,12 @@ class HomeView(TemplateView):
 
         gallery_qs = GalleryImage.objects.filter(is_visible=True)
         context['gallery_total'] = gallery_qs.count()
-        context['gallery_images'] = list(gallery_qs[:GALLERY_PAGE_SIZE])
+        if can_see_gallery(self.request):
+            context['gallery_images'] = list(gallery_qs[:GALLERY_PAGE_SIZE])
+        else:
+            # A guest gets no frame at all — only the invitation to sign in.
+            context['gallery_images'] = []
+            context['gallery_locked'] = context['gallery_total'] > 0
         return context
 
 
@@ -297,6 +299,7 @@ class BlogDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         context.update(_interactions_context(self.request, self.object))
         context['meta_description'] = _detail_description(self.object, self.object.excerpt, 'content_rich')
+        context['star_shapes'] = shapes_for(self.object)  # the post's own starfield (blog.star_motifs)
         # Related posts by shared tags
         blog_service = BlogService(BlogRepository())
         context['related_posts'] = blog_service.get_related_posts(self.object)
@@ -439,6 +442,9 @@ class GalleryFeedView(View):
     def get(self, request):
         from portfolio.models import GalleryImage
 
+        if not can_see_gallery(request):
+            return JsonResponse({'error': 'sign_in_required'}, status=401)
+
         try:
             page = max(1, int(request.GET.get('page', 1)))
         except (TypeError, ValueError):
@@ -580,7 +586,7 @@ class TgAppRouterView(View):
 
 
 class VoiceAgentDemoView(TemplateView):
-    """Live voice agent demo. Django renders the page; the WebSocket is the ASGI relay's
+    """LiveVoice, the live voice agent (a My Services page). Django renders the page; the WebSocket is the ASGI relay's
     (presentation/realtime/voice_agent.py). The page carries a short-lived call token."""
 
     template_name = 'web/voice_agent_demo.html'
@@ -648,7 +654,7 @@ LIVEBRIDGE_GITHUB_URL = 'https://github.com/JaysonKhan/livebridge'
 
 
 class ServicesIndexView(TemplateView):
-    """"My Services": the owner's open-source apps (today: LiveBridge)."""
+    """"My Services": the owner's open-source apps and live services (LiveBridge, LiveVoice)."""
 
     template_name = 'web/services_index.html'
 
@@ -656,8 +662,8 @@ class ServicesIndexView(TemplateView):
         context = super().get_context_data(**kwargs)
         context['livebridge_github_url'] = LIVEBRIDGE_GITHUB_URL
         context['meta_description'] = _(
-            'Open-source apps I build and maintain, with live, anonymous usage figures: '
-            'how many people use them and how fast they work.'
+            'Open-source apps and live services I build and run: LiveBridge, a real-time call '
+            'interpreter, and LiveVoice, a voice agent you can talk to in the browser.'
         )
         return context
 

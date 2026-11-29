@@ -41,9 +41,10 @@ class BanCheckResult:
         return 'You are currently banned from commenting.'
 
 
-def check_ban(profile) -> BanCheckResult:
+def check_ban(actor) -> BanCheckResult:
     """
-    Check whether *profile* is currently banned or muted.
+    Check whether *actor* (interactions.identity.Actor: a Telegram visitor or a
+    Google account) is currently banned or muted.
 
     Expired mutes are auto-deactivated on every check so that
     subsequent requests don't need a cron job.
@@ -55,7 +56,7 @@ def check_ban(profile) -> BanCheckResult:
     # Fetch the most recent active ban/mute first; if none, skip the write path
     active = (
         UserBan.objects
-        .filter(profile=profile, is_active=True)
+        .filter(**actor.ban_fields, is_active=True)
         .order_by('-created_at')
         .first()
     )

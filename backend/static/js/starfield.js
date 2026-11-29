@@ -8,6 +8,10 @@
      opacity — init'da o'qiladi: canvas qatlamining CSS shaffofligi. Additiv
      ("lighter") qalashuvdan KEYIN qo'llanadi, shu sabab zich turkumlar ham
      matn ostida to'liq oq (255) ga yetolmaydi — intensity buni qilolmaydi.
+     shapes — ixtiyoriy: obidalar o'rniga o'z shakllari (blog postlari). Har biri
+       { d: "24x24 qutidagi SVG path" } yoki { text: "qisqa so'z" }, ixtiyoriy name
+       (o'ng-pastdagi sarlavha). Manba: apps/blog/star_motifs.py.
+     cx — ixtiyoriy: keng ekranda shakl markazi (0..1, default 0.6).
 */
 (function () {
   var SF_GRID = 640;
@@ -318,6 +322,30 @@
     return sortByAngle(pts, count);
   }
 
+  /* ── O'z shakli: 24x24 qutidagi SVG path yoki qisqa so'z (kontur) ── */
+  function drawCustom(g, shape) {
+    var cx = SF_GRID * 0.5,
+      cy = SF_GRID * 0.55; // proj() shu nuqtani ekran markaziga qo'yadi
+    if (shape.d) {
+      var k = (SF_GRID * 0.66) / 24;
+      g.save();
+      g.translate(cx - 12 * k, cy - 12 * k);
+      g.scale(k, k);
+      g.lineWidth = 3.4 / k;
+      g.stroke(new Path2D(shape.d));
+      g.restore();
+      return;
+    }
+    var word = String(shape.text || "");
+    if (!word) return;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = "700 200px 'Schibsted Grotesk', system-ui, sans-serif";
+    var size = Math.min(300, (200 * SF_GRID * 0.82) / Math.max(1, g.measureText(word).width));
+    g.font = "700 " + size + "px 'Schibsted Grotesk', system-ui, sans-serif";
+    g.strokeText(word, cx, cy);
+  }
+
   var SF_NAMES = [
     "KALTA MINOR · ICHAN QAL’A",
     "MADRASA PESHTOG‘I · XIVA",
@@ -361,24 +389,39 @@
     var mobile = window.innerWidth < 768;
     var N = mobile ? 560 : 1800;
 
-    var SHAPES = [
-      sampleShape(drawKalta, N),
-      sampleShape(drawPortal, N),
-      sampleShape(drawIslomXoja, N),
-      sampleShape(drawSkyline, N),
-      galaxyPoints(N), // portret yuklangunicha fallback
-    ];
+    var custom = Array.isArray(cfg0.shapes) && cfg0.shapes.length ? cfg0.shapes : null;
+    var SHAPES, names;
+    if (custom) {
+      // Sahifa o'z shakllarini bergan (blog posti motivlari)
+      SHAPES = custom.map(function (shape) {
+        return sampleShape(function (g) {
+          drawCustom(g, shape);
+        }, N);
+      });
+      names = custom.map(function (shape) {
+        return shape.name || "";
+      });
+    } else {
+      SHAPES = [
+        sampleShape(drawKalta, N),
+        sampleShape(drawPortal, N),
+        sampleShape(drawIslomXoja, N),
+        sampleShape(drawSkyline, N),
+        galaxyPoints(N), // portret yuklangunicha fallback
+      ];
+      names = SF_NAMES;
 
-    // Yakuniy shakl: egasining yulduz-portreti (oldindan tayyorlangan
-    // nuqta-PNG). URL konfigdan keladi (manifest-hash'langan {% static %}),
-    // fallback — xom yo'l. Yuklanmasa galaktika qoladi.
-    var portraitImg = new Image();
-    portraitImg.onload = function () {
-      SHAPES[4] = sampleShape(function (g) {
-        g.drawImage(portraitImg, 0, 0, SF_GRID, SF_GRID);
-      }, N);
-    };
-    portraitImg.src = cfg0.portraitUrl || "/static/images/sf-portrait.png";
+      // Yakuniy shakl: egasining yulduz-portreti (oldindan tayyorlangan
+      // nuqta-PNG). URL konfigdan keladi (manifest-hash'langan {% static %}),
+      // fallback — xom yo'l. Yuklanmasa galaktika qoladi.
+      var portraitImg = new Image();
+      portraitImg.onload = function () {
+        SHAPES[4] = sampleShape(function (g) {
+          g.drawImage(portraitImg, 0, 0, SF_GRID, SF_GRID);
+        }, N);
+      };
+      portraitImg.src = cfg0.portraitUrl || "/static/images/sf-portrait.png";
+    }
 
     // ranglar: krem (asosiy), feruza, terrakota
     var sprites = [
@@ -484,7 +527,7 @@
 
     function proj(nx, ny) {
       var s = shapeS;
-      var cx = vw > 1024 ? vw * 0.6 : vw * 0.5;
+      var cx = vw > 1024 ? vw * (cfg0.cx == null ? 0.6 : cfg0.cx) : vw * 0.5;
       var cy = vh * 0.52;
       return [cx + (nx - 0.5) * s, cy + (ny - 0.55) * s];
     }
@@ -695,7 +738,7 @@
       var near = Math.round(sp.cur);
       var capA =
         sfClamp(1 - Math.abs(sp.cur - near) * 2.4, 0, 1) * 0.5 * inten * settle;
-      if (capA > 0.03) {
+      if (capA > 0.03 && names[near]) {
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = capA;
         ctx.fillStyle = "#a89f8a";
@@ -704,7 +747,7 @@
           ctx.letterSpacing = "3px";
         } catch (e) {}
         ctx.textAlign = "right";
-        ctx.fillText(SF_NAMES[near], vw - 26, vh - 26);
+        ctx.fillText(names[near], vw - 26, vh - 26);
         try {
           ctx.letterSpacing = "0px";
         } catch (e) {}

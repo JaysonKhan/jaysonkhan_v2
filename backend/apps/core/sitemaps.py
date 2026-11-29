@@ -29,19 +29,13 @@ from django.contrib.sitemaps import Sitemap
 from django.contrib.sitemaps import views as sitemap_views
 from django.urls import reverse
 from django.utils import translation
-from portfolio.models import GalleryImage, Project
+from portfolio.models import Project
 
 # ── Constants ─────────────────────────────────────────────────────────────
 
 LANGUAGES = ("xo", "uz", "ru", "en")
 DEFAULT_LANG = "xo"
 SITE_BASE = "https://jaysonkhan.com"
-
-# Appended to every gallery caption so Google Images ties the frames to the
-# person entity. Deliberately NOT copied into each <img alt>: the wall also
-# holds photos of friends, family and places, and an alt claiming the owner is
-# in all 52 of them would simply be wrong.
-GALLERY_OWNER = "Jahongir Qo'ziboyev (Jayson Khan)"
 
 
 def _to_aware(dt):
@@ -110,8 +104,8 @@ class ImageSitemapMixin:
     """Adds `<image:image>` extension data per URL.
 
     Subclasses override `images(item)` and return `[(url, caption), ...]` —
-    a LIST, because the homepage carries the whole gallery wall (Google allows
-    up to 1000 images per <url>). `templates/sitemap.xml` renders the block.
+    a LIST (Google allows up to 1000 images per <url>). `templates/sitemap.xml`
+    renders the block.
 
     Only `image:loc` and `image:caption` are emitted: Google dropped support
     for image:title / image:license / image:geo_location in 2022.
@@ -146,10 +140,9 @@ class StaticSitemap(ImageSitemapMixin, Sitemap):
     Every locale is its own <url> (/xo/, /uz/, /ru/, /en/); hreflang
     alternates on each point to the uz/ru/en siblings + x-default → /xo/.
 
-    The homepage entries also carry the whole gallery wall. Without it those
-    photos are effectively invisible to Google Images: only the first
-    GALLERY_PAGE_SIZE frames are server-rendered and the rest arrive through
-    the JS `gallery_feed` endpoint, which a crawler never fetches.
+    These pages list no images. The homepage used to publish the whole gallery
+    wall here; since 2026-11-29 the wall is shown to signed-in visitors only
+    (owner's decision), so its frames are not handed to search engines either.
     """
 
     protocol = "https"
@@ -169,11 +162,11 @@ class StaticSitemap(ImageSitemapMixin, Sitemap):
         ("team", 0.7, "monthly"),
         ("blog_list", 0.9, "daily"),
         ("contact", 0.6, "monthly"),
-        # Live voice agent demo (apps/demos) — the Voice AI proof page.
-        ("voice_agent_demo", 0.8, "monthly"),
         # My Services (apps/apptelemetry) — open-source apps + their live aggregate figures.
         ("services", 0.6, "monthly"),
         ("services_livebridge", 0.7, "weekly"),
+        # LiveVoice (apps/demos) — the live voice agent, the Voice AI proof page.
+        ("services_livevoice", 0.8, "monthly"),
     ]
 
     def items(self):
@@ -192,22 +185,6 @@ class StaticSitemap(ImageSitemapMixin, Sitemap):
 
     def lastmod(self, item):
         return _now()
-
-    def images(self, item):
-        if item[0] != "home":
-            return []
-        entries = []
-        for frame in GalleryImage.objects.filter(is_visible=True):
-            hint = (frame.hint or "").strip()
-            # Both variants belong to the page: the cover is what the wall
-            # renders, the original is what the lightbox opens. Submitting only
-            # the original would offer Google an image no <img> tag points at.
-            caption = f"{hint} — {GALLERY_OWNER}".strip(" —") or GALLERY_OWNER
-            if frame.cover:
-                entries.append((frame.cover.url, caption))
-            if frame.image and (not frame.cover or frame.image.name != frame.cover.name):
-                entries.append((frame.image.url, caption))
-        return entries
 
 
 # ── Projects ──────────────────────────────────────────────────────────────

@@ -1,11 +1,11 @@
 {% extends 'web/base.html' %}
 {% load static i18n %}
 
-{% block title %}{% trans "Voice agent demo" %} | {{ site_settings.site_author }}{% endblock %}
+{% block title %}LiveVoice — {% trans "Voice agent demo" %} | {{ site_settings.site_author }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
-{% block og_title %}{% trans "Voice agent demo" %} | {{ site_settings.site_author }}{% endblock %}
+{% block og_title %}LiveVoice — {% trans "Voice agent demo" %} | {{ site_settings.site_author }}{% endblock %}
 {% block og_description %}{{ meta_description }}{% endblock %}
-{% block twitter_title %}{% trans "Voice agent demo" %} | {{ site_settings.site_author }}{% endblock %}
+{% block twitter_title %}LiveVoice — {% trans "Voice agent demo" %} | {{ site_settings.site_author }}{% endblock %}
 {% block twitter_description %}{{ meta_description }}{% endblock %}
 
 {% block content %}
@@ -16,7 +16,7 @@
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
         <div class="container page-hero__inner">
-            <span class="eyebrow page-hero__eyebrow fade-up">{% trans "Live demo" %}</span>
+            <a href="{% url 'services' %}" class="eyebrow page-hero__eyebrow fade-up">{% trans "My Services" %} · LiveVoice</a>
             {% trans 'Talk to my <span class="serif-i">voice</span> agent.' as headline %}
             <h1 class="display-xl fade-up" style="animation-delay: .1s;">{{ headline|safe }}</h1>
             <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "It listens, answers out loud and stops the moment you interrupt. Every answer shows how fast it came." %}</p>

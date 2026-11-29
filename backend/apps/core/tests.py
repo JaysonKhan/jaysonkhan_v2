@@ -286,12 +286,11 @@ class BioPageSeoTest(TestCase):
 
 @override_settings(MEDIA_ROOT=_TEST_MEDIA_ROOT)
 class GallerySitemapTest(TestCase):
-    """Gallery wall frames must reach Google Images.
+    """Gallery wall frames must NOT be handed to search engines.
 
-    Only the first page of frames is server-rendered; the rest arrive over the
-    JS feed, which crawlers never call. The homepage sitemap entry is therefore
-    the only discovery path — if it regresses, the wall silently drops out of
-    image search.
+    Since 2026-11-29 the wall is shown to signed-in visitors only, so the
+    homepage sitemap entry — which used to publish every frame for Google
+    Images — lists none. Projects and posts keep their one cover image.
     """
 
     NS = {
@@ -336,42 +335,18 @@ class GallerySitemapTest(TestCase):
             is_visible=False,
         )
 
-    def _home_entry(self):
+    def test_no_static_page_lists_a_gallery_frame(self):
+        """The homepage included: its wall is for signed-in visitors, not for image search."""
         import xml.etree.ElementTree as ET
 
-        root = ET.fromstring(self.client.get('/sitemap-static.xml').content)
-        for url in root.findall('s:url', self.NS):
-            if url.find('s:loc', self.NS).text.rstrip('/').endswith('/xo'):
-                return url
-        self.fail('homepage entry missing from sitemap-static.xml')
-
-    def test_visible_frames_are_listed_on_the_homepage_entry(self):
-        locs = [e.text for e in self._home_entry().findall('.//image:loc', self.NS)]
-        self.assertIn(f'https://jaysonkhan.com{self.frame.image.url}', locs)
-        self.assertIn(f'https://jaysonkhan.com{self.frame.cover.url}', locs)
-
-    def test_hidden_frames_are_not_listed(self):
-        locs = [e.text for e in self._home_entry().findall('.//image:loc', self.NS)]
-        self.assertFalse([loc for loc in locs if 'hidden' in loc])
-
-    def test_captions_carry_the_hint_and_the_owner_name(self):
-        caps = [e.text for e in self._home_entry().findall('.//image:caption', self.NS)]
-        match = [c for c in caps if 'Ichan' in c]
-        self.assertTrue(match, 'gallery hint missing from captions')
-        self.assertIn("Jahongir Qo'ziboyev", match[0])
-
-    def test_other_static_pages_carry_no_images(self):
-        """Only the homepage owns the wall — a stray image block elsewhere would
-        tell Google the same photos live on five different URLs. (The four
-        locale entries of the homepage are the same page and all carry it.)"""
-        import xml.etree.ElementTree as ET
-
-        root = ET.fromstring(self.client.get('/sitemap-static.xml').content)
-        for url in root.findall('s:url', self.NS):
-            loc = url.find('s:loc', self.NS).text
-            if loc.rstrip('/').endswith(('/xo', '/uz', '/ru', '/en')):
-                continue
-            with self.subTest(loc=loc):
+        body = self.client.get('/sitemap-static.xml').content
+        self.assertNotIn(self.frame.image.url.encode(), body)
+        self.assertNotIn(self.frame.cover.url.encode(), body)
+        root = ET.fromstring(body)
+        urls = root.findall('s:url', self.NS)
+        self.assertTrue(urls)
+        for url in urls:
+            with self.subTest(loc=url.find('s:loc', self.NS).text):
                 self.assertEqual(url.findall('.//image:loc', self.NS), [])
 
     def test_project_and_post_sitemaps_still_emit_their_single_image(self):

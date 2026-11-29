@@ -32,6 +32,11 @@ class Post(models.Model):
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name='posts')
     tags = models.ManyToManyField(Tag, related_name='posts', blank=True)
     featured_image = models.ImageField(upload_to='blog/', blank=True, null=True)
+    star_motifs = models.CharField(
+        max_length=200, blank=True,
+        help_text="Shapes the stars draw behind this post, in reading order, comma-separated: motif keys "
+                  "(rocket, trophy, code…) or short words (70, K-LAB). Empty = guessed from category, tags and title.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_published = models.BooleanField(default=False)

@@ -1,4 +1,4 @@
-"""The Django side of the voice agent demo: the page, its call token and the menu link."""
+"""The Django side of LiveVoice (the voice agent): the page, its call token and the way to it."""
 
 import json
 import re
@@ -26,7 +26,7 @@ class VoiceAgentDemoPageTest(TestCase):
     def test_page_renders_in_every_language_with_a_valid_call_token(self):
         for lang in LANGS:
             with self.subTest(lang=lang), translation.override(lang):
-                response = self.client.get(reverse("voice_agent_demo"))
+                response = self.client.get(reverse("services_livevoice"))
                 self.assertEqual(response.status_code, 200)
                 config = self.config(response.content.decode())
                 self.assertTrue(verify_token(settings.SECRET_KEY, config["token"]))
@@ -37,21 +37,28 @@ class VoiceAgentDemoPageTest(TestCase):
 
     def test_strings_are_translated(self):
         with translation.override("ru"):
-            html = self.client.get(reverse("voice_agent_demo")).content.decode()
+            html = self.client.get(reverse("services_livevoice")).content.decode()
         self.assertIn("Начать звонок", html)
         self.assertEqual(self.config(html)["text"]["listening"], "Слушает")
         self.assertIn("Из них 400 мс детектор реплики", html)  # the pause comes from VOICE_VAD_SILENCE_MS
 
-    def test_every_page_links_to_the_demo_from_the_menu(self):
+    def test_it_is_listed_under_my_services_and_the_demo_menu_is_gone(self):
         with translation.override("en"):
-            html = self.client.get(reverse("about")).content.decode()
-            demo_url = reverse("voice_agent_demo")
-        self.assertEqual(demo_url, "/en/demos/voice-agent/")
-        self.assertEqual(html.count(f'href="{demo_url}"'), 2)  # desktop menu + mobile menu
+            page_url = reverse("services_livevoice")
+            services = self.client.get(reverse("services")).content.decode()
+            about = self.client.get(reverse("about")).content.decode()
+        self.assertEqual(page_url, "/en/services/livevoice/")
+        self.assertIn(f'href="{page_url}"', services)
+        self.assertNotIn(page_url, about)  # no menu entry of its own: it lives under My Services
+        self.assertNotIn("/demos/", about)
+
+    def test_the_old_demo_address_redirects_for_good(self):
+        response = self.client.get("/ru/demos/voice-agent/")
+        self.assertRedirects(response, "/ru/services/livevoice/", status_code=301)
 
     def test_only_the_demo_page_may_use_the_microphone(self):
         with translation.override("en"):
-            demo = self.client.get(reverse("voice_agent_demo"))
+            demo = self.client.get(reverse("services_livevoice"))
             about = self.client.get(reverse("about"))
         self.assertIn("microphone=(self)", demo["Permissions-Policy"])
         self.assertIn("microphone=()", about["Permissions-Policy"])

@@ -16,6 +16,7 @@ class Account(models.Model):
     google_sub = models.CharField(max_length=64, unique=True)
     email = models.EmailField()
     name = models.CharField(max_length=150, blank=True)
+    picture_url = models.URLField(max_length=500, blank=True)  # Google profile picture, shown next to comments
     balance_units = models.BigIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

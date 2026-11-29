@@ -317,7 +317,7 @@ class SiteSettingsContactAdmin(_ProxySettingsMixin, ModelAdmin):
             'fields': ('email', 'phone'),
         }),
         ('Ijtimoiy tarmoqlar', {
-            'fields': ('github_url', 'linkedin_url', 'twitter_url', 'telegram_url'),
+            'fields': ('github_url', 'linkedin_url', 'twitter_url', 'telegram_url', 'instagram_url'),
         }),
     )
 

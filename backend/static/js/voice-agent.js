@@ -1,4 +1,4 @@
-// Voice agent demo page (/<lang>/demos/voice-agent/): microphone -> relay, relay audio -> speakers,
+// LiveVoice page (/<lang>/services/livevoice/): microphone -> relay, relay audio -> speakers,
 // and the live view. Config (call token, WebSocket URL, worklet URL, 4-language strings) comes from
 // the server-rendered #voice-config JSON, so no URL or string is hardcoded here.
 (function () {

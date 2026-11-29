@@ -19,7 +19,7 @@ def discussion_labels():
         'loadFailed': _("Couldn't load comments."), 'retry': _('Retry'),
         'genericError': _('Something went wrong. Please try again.'),
         'networkError': _('Network error. Please try again.'),
-        'login': _('Sign in with Telegram to join the discussion.'),
+        'login': _('Sign in to join the discussion.'),
         'signingIn': _('Signing in…'), 'you': _('You'), 'react': _('Add reaction'),
         'image': _('Comment image'), 'close': _('Close'),
         'replyingTo': _('Replying to {name}'),

@@ -131,7 +131,7 @@ Classes (use these, don't restyle):
 - Scroll reveal: add class `reveal` (+ optional `transition-delay` stagger ≤ 100ms steps); base.html JS flips to `.in`. Gated behind `prefers-reduced-motion: no-preference` — base style is the visible end-state.
 - Hero entrances: `fade-up` class with `animation-delay` 0.05–0.3s.
 - Infinite loops allowed only for: `dot-live` pulse, ticker scroll, terminal cursor,
-  and the Khiva starfield canvas (home page, rAF; honors `prefers-reduced-motion`). Nothing else loops forever.
+  and the Khiva starfield canvas (home page and blog posts, rAF; honors `prefers-reduced-motion`). Nothing else loops forever.
 
 ---
 
@@ -140,7 +140,9 @@ Classes (use these, don't restyle):
 | Pattern | Where | Use for |
 |---|---|---|
 | Aurora (`.aurora` + `.aurora--hero/--page/--cta`) | site.css | section background glow |
-| Khiva starfield (`static/js/starfield.js` + `.sf-wrap`, `.*--sf` modifiers) | home only | scroll-morph canvas background — law: [starfield-implementation.md](starfield-implementation.md) |
+| Khiva starfield (`static/js/starfield.js` + `.sf-wrap`, `.*--sf` modifiers) | home; blog posts (their own motifs, §12 of the law) | scroll-morph canvas background — law: [starfield-implementation.md](starfield-implementation.md) |
+| Post cover hero (`.post-hero--cover` + `--post-cover`) | blog post | the cover as the hero's backdrop under a token-derived scrim; a CSS background on purpose, so the post starfield paints over it |
+| Header visitor (`.user-chip`, `viewer` context var) | base.html | who is signed in (picture + first name + menu); a guest sees `.btn-primary.btn-sm` "Sign in" |
 | `.section-head` | site.css | every web section header (eyebrow + display-md + side action) |
 | `.page-hero` | site.css | every inner page top |
 | `[data-count]` counter | base.html JS | animated stat numbers |

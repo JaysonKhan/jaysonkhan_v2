@@ -1,35 +1,27 @@
 """
-Global context processor — injects SiteSettings and Telegram session into every template.
+Global context processor — injects SiteSettings and the signed-in visitor into every template.
 """
 from django.conf import settings as django_settings
-from django.core.cache import cache
 
 from .services import SiteSettingsService
 
 
 def site_settings(request):
     """
-    Adds ``site_settings``, ``tg_profile`` and ``telegram_bot_username``
-    to all template contexts.
+    Adds to all template contexts:
+    ``site_settings``;
+    ``viewer`` — who is signed in (interactions.identity.Actor: a Telegram visitor or a Google
+    account), None for a guest; looked up once per request;
+    ``tg_profile`` — the viewer's TelegramEntity (None for a guest or a Google account);
+    ``telegram_bot_username`` and ``google_client_id`` — what the sign-in widgets need.
     """
-    # Telegram session profile (lazy import to avoid circular deps).
-    # Cache the lookup by profile id (5 min) so it does not fire an
-    # uncached DB query on every page render for authenticated users.
-    tg_profile = None
-    profile_id = request.session.get('tg_profile_id')
-    if profile_id:
-        from telegram.models import TelegramEntity
-        cache_key = f'tg_profile_{profile_id}'
-        tg_profile = cache.get(cache_key)
-        if tg_profile is None:
-            try:
-                tg_profile = TelegramEntity.objects.get(pk=profile_id)
-                cache.set(cache_key, tg_profile, 300)
-            except TelegramEntity.DoesNotExist:
-                request.session.pop('tg_profile_id', None)
+    from interactions.identity import current_actor  # lazy: core must not import interactions at load
 
+    viewer = current_actor(request)
     return {
         "site_settings":        SiteSettingsService.get(),
-        "tg_profile":           tg_profile,
+        "viewer":               viewer,
+        "tg_profile":           viewer.telegram if viewer else None,
         "telegram_bot_username": django_settings.TELEGRAM_BOT_USERNAME,
+        "google_client_id":     django_settings.GOOGLE_OAUTH_CLIENT_ID,
     }

@@ -1,5 +1,5 @@
 {% extends 'web/base.html' %}
-{% load i18n %}
+{% load static i18n %}
 
 {% block title %}{{ post.title }} | {{ site_settings.site_author }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
@@ -18,6 +18,7 @@ the ImageField would open the file on every render.{% endcomment %}
 {% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block extra_head %}
+{% if post.featured_image %}<link rel="preload" as="image" href="{{ post.featured_image.url }}" fetchpriority="high">{% endif %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -37,18 +38,25 @@ the ImageField would open the file on every render.{% endcomment %}
 {% endblock %}
 
 {% block content %}
+{% comment %}Post starfield: starfield.js puts its canvas at the top of <body> (z-0) and draws the
+post's own motifs (blog.star_motifs). Text sits above it in .sf-wrap (z-1); the hero's cover and
+scrim sit below it (z -1), so the stars shine over the picture and under the words.{% endcomment %}
 <main>
     {# ========================== POST HERO ========================== #}
-    <section class="post-hero">
+    {% comment %}The cover is the hero's backdrop: a CSS background (see .post-hero--cover for why
+    it is not an <img>), preloaded from <head>. Without a cover the hero keeps the aurora.{% endcomment %}
+    <section class="post-hero{% if post.featured_image %} post-hero--cover{% endif %}"{% if post.featured_image %} style="--post-cover: url('{{ post.featured_image.url }}');"{% endif %}>
+        {% if not post.featured_image %}
         <div class="aurora aurora--page" aria-hidden="true">
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
-        <div class="container">
+        {% endif %}
+        <div class="container post-wide sf-wrap">
             <div class="post-hero__inner">
                 <a href="{% url 'blog_list' %}" class="back-link">← {% trans "Back to journal" %}</a>
                 <div class="post-hero__meta">
                     {% if post.category %}<span class="tag">{{ post.category.name }}</span>{% endif %}
-                    <span class="mono" style="font-size: 11.5px; color: var(--fg-3); letter-spacing: 0.08em;">{{ post.created_at|date:"Y-m-d" }} · {{ post.reading_time }} {% trans "MIN" %}</span>
+                    <span class="mono post-hero__date">{{ post.created_at|date:"Y-m-d" }} · {{ post.reading_time }} {% trans "MIN" %}</span>
                 </div>
                 <h1 class="display-lg fade-up post-hero__title">{{ post.title }}</h1>
                 <div class="post-author">
@@ -66,21 +74,11 @@ the ImageField would open the file on every render.{% endcomment %}
         </div>
     </section>
 
-    {# ========================== FEATURED IMAGE ========================== #}
-    {% if post.featured_image %}
-    <section style="padding-top: clamp(32px, 4vw, 56px);">
-        <div class="container post-narrow">
-            <div class="card case-media reveal">
-                <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="max-height: 520px; object-fit: cover;">
-            </div>
-        </div>
-    </section>
-    {% endif %}
-
+    <div class="sf-wrap">
     {# ========================== CONTENT ========================== #}
     {% if post.content_rich %}
     <section class="section" style="padding-top: 56px;">
-        <div class="container post-narrow">
+        <div class="container post-wide">
             <article class="post-body reveal">
                 {{ post.content_rich|safe }}
             </article>
@@ -120,7 +118,7 @@ the ImageField would open the file on every render.{% endcomment %}
 
     {# ========================== INTERACTIONS ========================== #}
     <section style="border-top: 1px solid var(--line-1); padding: clamp(40px, 5vw, 64px) 0;">
-        <div class="container post-narrow">
+        <div class="container post-wide">
             {% include 'web/partials/interactions.html' with app_label=app_label model_name=model_name object_id=object_id comments=comments like_count=like_count user_liked=user_liked %}
         </div>
     </section>
@@ -153,10 +151,21 @@ the ImageField would open the file on every render.{% endcomment %}
         </div>
     </section>
     {% endif %}
+    </div>{# /.sf-wrap #}
 </main>
 {% endblock %}
 
 {% block extra_js %}
+{{ star_shapes|json_script:"sf-shapes" }}
+<script>
+window.XIVA_STARFIELD = {
+    intensity: 0.7,
+    opacity: 0.36,
+    cx: 0.7,
+    shapes: JSON.parse(document.getElementById("sf-shapes").textContent)
+};
+</script>
+<script src="{% static 'js/starfield.js' %}"></script>
 <script>
 (function() {
     var btn = document.getElementById('copy-link-btn');

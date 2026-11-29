@@ -193,7 +193,16 @@ class VerifyIdTokenTest(TestCase):
 
     def test_accepts_a_good_token(self):
         self.assertEqual(self.verify(tokeninfo()), {'sub': '1234567890', 'email': 'person@example.com',
-                                                    'name': 'A Person'})
+                                                    'name': 'A Person', 'picture': ''})
+        self.assertEqual(self.verify(tokeninfo(picture='https://lh3.googleusercontent.com/a/face'))['picture'],
+                         'https://lh3.googleusercontent.com/a/face')
+
+    def test_the_account_keeps_the_latest_https_picture_only(self):
+        info = {'sub': '42', 'email': 'person@example.com', 'name': 'A Person',
+                'picture': 'https://lh3.googleusercontent.com/a/face'}
+        self.assertEqual(google.account_for(info).picture_url, 'https://lh3.googleusercontent.com/a/face')
+        self.assertEqual(google.account_for({**info, 'picture': 'http://plain.example/face'}).picture_url, '')
+        self.assertEqual(Account.objects.count(), 1)
         self.assertIsNotNone(self.verify(tokeninfo(iss='accounts.google.com', email_verified=True)))
 
     def test_verify_rejects_wrong_audience_issuer_and_unverified_email(self):

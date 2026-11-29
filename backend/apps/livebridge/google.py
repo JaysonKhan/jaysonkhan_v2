@@ -78,7 +78,7 @@ def exchange_code(code: str, redirect_uri: str, code_verifier: str) -> str | Non
 
 
 def verify_id_token(id_token: str) -> dict | None:
-    """{'sub', 'email', 'name'} for a valid token issued to our client with a verified e-mail, else None."""
+    """{'sub', 'email', 'name', 'picture'} for a valid token issued to our client with a verified e-mail, else None."""
     client_id = settings.GOOGLE_OAUTH_CLIENT_ID
     if not client_id or not id_token:
         return None
@@ -108,21 +108,24 @@ def verify_id_token(id_token: str) -> dict | None:
     sub = payload.get('sub')
     if not sub:
         return None
-    return {'sub': str(sub), 'email': str(payload.get('email') or ''), 'name': str(payload.get('name') or '')}
+    return {'sub': str(sub), 'email': str(payload.get('email') or ''), 'name': str(payload.get('name') or ''),
+            'picture': str(payload.get('picture') or '')}
 
 
 def account_for(info: dict) -> Account | None:
-    """The account for a verified Google identity (found by sub, e-mail and name refreshed), or a new one.
+    """The account for a verified Google identity (found by sub; e-mail, name and picture refreshed), or a new one.
 
     None when the account was closed by the owner.
     """
     email, name = info['email'][:254], info['name'][:150]
+    picture = info.get('picture', '')
+    picture = picture if picture.startswith('https://') and len(picture) <= 500 else ''
     with transaction.atomic():
-        account, created = Account.objects.get_or_create(google_sub=info['sub'],
-                                                         defaults={'email': email, 'name': name})
-        if not created and (account.email, account.name) != (email, name):
-            account.email, account.name = email, name
-            account.save(update_fields=['email', 'name'])
+        account, created = Account.objects.get_or_create(
+            google_sub=info['sub'], defaults={'email': email, 'name': name, 'picture_url': picture})
+        if not created and (account.email, account.name, account.picture_url) != (email, name, picture):
+            account.email, account.name, account.picture_url = email, name, picture
+            account.save(update_fields=['email', 'name', 'picture_url'])
     if created:
         logger.info('livebridge.account created account=%s', account.pk)
     return account if account.is_active else None

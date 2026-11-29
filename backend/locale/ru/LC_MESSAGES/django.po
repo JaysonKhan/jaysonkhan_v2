@@ -1355,3 +1355,43 @@ msgstr "Слишком много попыток оплаты. Попробуй�
 #, python-format
 msgid "To keep it, write to us through the <a href=\"%(contact_url)s\">contact page</a>."
 msgstr "Чтобы сохранить его, напишите нам через <a href=\"%(contact_url)s\">страницу контактов</a>."
+
+#: presentation/web/templates/web/services_index.html
+msgid "Open-source apps and live services I run. Each one shows real figures from real use."
+msgstr "Приложения с открытым кодом и живые сервисы, которые я веду. В каждом — реальные цифры реального использования."
+
+#: presentation/web/templates/web/services_index.html
+msgid "A real-time voice agent you can call from your browser. It listens, answers out loud and stops the moment you interrupt. Every answer shows how fast it came."
+msgstr "Голосовой агент в реальном времени, которому можно позвонить прямо из браузера. Он слушает, отвечает вслух и замолкает, как только вы его перебиваете. Для каждого ответа видно, как быстро он пришёл."
+
+#: presentation/web/views.py
+msgid "Open-source apps and live services I build and run: LiveBridge, a real-time call interpreter, and LiveVoice, a voice agent you can talk to in the browser."
+msgstr "Приложения с открытым кодом и живые сервисы, которые я создаю и веду: LiveBridge — переводчик звонков в реальном времени, и LiveVoice — голосовой агент, с которым можно поговорить в браузере."
+
+#: presentation/web/templates/web/signin.html
+msgid "Sign in to comment, react and see the photo gallery. Your name and profile picture appear next to what you post."
+msgstr "Войдите, чтобы комментировать, ставить реакции и смотреть фотогалерею. Ваше имя и фото профиля будут видны рядом с тем, что вы публикуете."
+
+#: presentation/web/templates/web/signin.html
+msgid "Continue with Google"
+msgstr "Продолжить с Google"
+
+#: presentation/web/templates/web/signin.html
+msgid "Sign-in failed. Please try again."
+msgstr "Не удалось войти. Попробуйте ещё раз."
+
+#: presentation/web/templates/web/partials/interactions.html
+msgid "Sign in with Google or Telegram to leave a comment."
+msgstr "Войдите через Google или Telegram, чтобы оставить комментарий."
+
+#: apps/interactions/presentation.py
+msgid "Sign in to join the discussion."
+msgstr "Войдите, чтобы участвовать в обсуждении."
+
+#: apps/interactions/views.py
+msgid "Sign in first"
+msgstr "Сначала войдите"
+
+#: presentation/web/templates/web/home.html
+msgid "These frames are for signed-in guests. Sign in with Google or Telegram to see them."
+msgstr "Эти кадры — для вошедших гостей. Войдите через Google или Telegram, чтобы их увидеть."

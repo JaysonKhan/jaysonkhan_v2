@@ -153,7 +153,7 @@ class CommentApiHardeningTest(TestCase):
         self.assertTrue(url.startswith('/uz/'))
         resp = self.client.post(url, {'text': 'salom'})
         self.assertEqual(resp.status_code, 401)
-        self.assertEqual(resp.json()['error'], 'Avval Telegram orqali kiring')
+        self.assertEqual(resp.json()['error'], 'Avval kiring')
 
 
 class DiscussionContractTest(TestCase):

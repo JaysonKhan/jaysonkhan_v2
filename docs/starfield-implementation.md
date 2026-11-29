@@ -199,3 +199,26 @@ Zaxira levers (qo'llanmagan): hero ostida token-derivativ matn-skrimi
 (`.sf-wrap .hero::before`, `color-mix(in oklab, var(--bg-0) 45%, transparent)` gradienti,
 ≤1024px da tekis); shaffof `.section` bloklariga `.section--sf` pardasi; `proj()` markazini
 60% → 72% ga surish (barcha 5 shakl siljiydi — ehtiyot).
+
+## 12. 2026-11-29 reviziyasi (blog postlari: har postning o'z yulduz motivlari)
+
+Egasi: «har bir blogda blog ma'nosidan kelib chiqib, shu blogga tegishli detallardan yulduzli
+animatsiya». Dvigatel o'sha-o'sha; obidalar o'rniga sahifa o'z shakllarini beradi.
+
+- **Konfiguratsiya:** `window.XIVA_STARFIELD.shapes = [{ d: "<24x24 SVG path>" } | { text: "70" }, ...]`
+  — berilsa, obidalar ham, KHAN portreti ham ishlatilmaydi (`drawCustom`). `name` berilmasa
+  o'ng-pastdagi sarlavha chiqmaydi. `cx` — keng ekranda shakl markazi (blogda 0.7).
+- **Manba:** `Post.star_motifs` (vergul bilan, tartib = scroll tartibi). Kutubxonadagi kalit
+  (`rocket`, `trophy`, `cap`…) — chiziqli shakl; boshqa har qanday so'z — yozuv konturi
+  («70», «K-LAB», ≤ 10 belgi). Bo'sh maydon → kategoriya, teg va sarlavhadan taxmin
+  (`blog/star_motifs.py`: `MOTIFS`, `KEYWORDS`, `shapes_for`). Chizmalar FAQAT shu faylda.
+- **Admin:** post formasida maydon ostida motiv-chiplar (`blog/js/star_motifs_picker.js`).
+- **Yorug'lik:** `blog_detail.html` da `intensity: 0.7, opacity: 0.36` — bosh sahifadan (0.6)
+  xiraroq, chunki bu yerda yulduzlar uzun matn ostida turadi. Yorug' desa — `opacity`ni pasaytiring.
+- **Cover bilan qatlamlar:** cover — `.post-hero--cover` ning CSS foni (skrim bilan birga), hero
+  o'zi pozitsiyalanmagan → fon canvas (z-0) OSTIDA, matn (`.sf-wrap`, z-1) USTIDA. Cover'ni
+  `<img>`, `opacity`, `mask` yoki `filter` bilan qilish rasmni yulduzlar ustiga chiqarib qo'yadi
+  (har biri z-0 qatlamda chiziladi yoki stacking context yaratadi) — sinab ko'rilgan.
+- **Yangi motiv qo'shish:** `MOTIFS` ga `kalit: (admin yorlig'i, path)` — 24×24 quti ichida,
+  faqat kontur (stroke); `blog.tests.PostStarfieldAndCoverTest` qutidan chiqqan raqamni ushlaydi.
+

@@ -1355,3 +1355,43 @@ msgstr "To'lov sahifasi juda ko'p ochildi. Bir soatdan keyin qayta urinib ko'rin
 #, python-format
 msgid "To keep it, write to us through the <a href=\"%(contact_url)s\">contact page</a>."
 msgstr "Saqlab qolmoqchi bo'lsangiz, <a href=\"%(contact_url)s\">aloqa sahifasi</a> orqali yozing."
+
+#: presentation/web/templates/web/services_index.html
+msgid "Open-source apps and live services I run. Each one shows real figures from real use."
+msgstr "Ochiq kodli ilovalar va men yuritadigan jonli servislar. Har birida haqiqiy foydalanishdan olingan haqiqiy raqamlar ko'rinadi."
+
+#: presentation/web/templates/web/services_index.html
+msgid "A real-time voice agent you can call from your browser. It listens, answers out loud and stops the moment you interrupt. Every answer shows how fast it came."
+msgstr "Brauzerdan qo'ng'iroq qilsa bo'ladigan real vaqtdagi ovozli agent. U tinglaydi, ovoz chiqarib javob beradi va gapini bo'lsangiz darhol to'xtaydi. Har bir javob qancha tez kelgani ko'rsatiladi."
+
+#: presentation/web/views.py
+msgid "Open-source apps and live services I build and run: LiveBridge, a real-time call interpreter, and LiveVoice, a voice agent you can talk to in the browser."
+msgstr "Men quradigan va yuritadigan ochiq kodli ilovalar va jonli servislar: LiveBridge — qo'ng'iroqlar uchun real vaqtdagi tarjimon, LiveVoice — brauzerda gaplashsa bo'ladigan ovozli agent."
+
+#: presentation/web/templates/web/signin.html
+msgid "Sign in to comment, react and see the photo gallery. Your name and profile picture appear next to what you post."
+msgstr "Komment yozish, reaksiya qoldirish va fotogalereyani ko'rish uchun kiring. Ismingiz va profil rasmingiz yozganlaringiz yonida ko'rinadi."
+
+#: presentation/web/templates/web/signin.html
+msgid "Continue with Google"
+msgstr "Google bilan davom etish"
+
+#: presentation/web/templates/web/signin.html
+msgid "Sign-in failed. Please try again."
+msgstr "Kirib bo'lmadi. Qayta urinib ko'ring."
+
+#: presentation/web/templates/web/partials/interactions.html
+msgid "Sign in with Google or Telegram to leave a comment."
+msgstr "Komment qoldirish uchun Google yoki Telegram orqali kiring."
+
+#: apps/interactions/presentation.py
+msgid "Sign in to join the discussion."
+msgstr "Muhokamaga qo'shilish uchun kiring."
+
+#: apps/interactions/views.py
+msgid "Sign in first"
+msgstr "Avval kiring"
+
+#: presentation/web/templates/web/home.html
+msgid "These frames are for signed-in guests. Sign in with Google or Telegram to see them."
+msgstr "Bu kadrlar saytga kirgan mehmonlar uchun. Ko'rish uchun Google yoki Telegram orqali kiring."

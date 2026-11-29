@@ -1,8 +1,8 @@
 """Create/update key EdTech projects for jaysonkhan.com.
 
 Idempotent; deploy.sh runs it on every deploy — these Project rows are
-code-owned. Facts checked 2026-11-15 through read-only production counts and current
-JaysonServer repositories; definitions and exact counts: docs/archive/project-facts-2026-09.md. The legacy standalone `talabaovozi` card is
+code-owned. Facts checked 2026-11-29 through read-only production counts and current
+JaysonServer repositories; definitions and exact counts: docs/archive/project-facts-2026-11-29.md. The legacy standalone `talabaovozi` card is
 hidden here: TalabaOvozi was rebranded into EduStats (web + @TalabaOvvoziBot),
 so one card tells that story.
 """
@@ -16,26 +16,26 @@ LANGS = ("xo", "uz", "ru", "en")
 PROJECTS = [{'slug': 'uzexam',
   'web_page_url': 'https://uzexam.uz/',
   'order': -100,
-  'stats': [{'v': '167k+', 'l': 'Published questions', 'as_of': '2026-11-15'},
-            {'v': '39k+', 'l': 'Registered users', 'as_of': '2026-11-15'},
-            {'v': '7', 'l': 'Mobile apps', 'as_of': '2026-11-15'}],
+  'stats': [{'v': '198k+', 'l': 'Published questions', 'as_of': '2026-11-29'},
+            {'v': '46k+', 'l': 'Registered users', 'as_of': '2026-11-29'},
+            {'v': '7', 'l': 'Mobile apps', 'as_of': '2026-11-29'}],
   'title': {'xo': 'UzExam — AI bilan kuchaytirilgan imtihon platformasi',
             'uz': 'UzExam — AI bilan kuchaytirilgan imtihon platformasi',
             'ru': 'UzExam — AI-усиленная экзаменационная платформа',
             'en': 'UzExam — AI-powered exam platform'},
-  'short_description': {'xo': "167k+ ochiq savol, imtihon yo‘nalishla (DTM, IELTS, SAT, Avtotest...), "
+  'short_description': {'xo': "198k+ ochiq savol, imtihon yo‘nalishla (DTM, IELTS, SAT, Avtotest...), "
                               "takrorlanmas savolla, SM-2 va antifraud reyting — hammasi Telegram bilan "
                               "chambarchas.",
-                        'uz': "167k+ ochiq savol, 39k+ ro'yxatdan o'tgan foydalanuvchi va 7 mobil ilova. "
+                        'uz': "198k+ ochiq savol, 46k+ ro'yxatdan o'tgan foydalanuvchi va 7 mobil ilova. "
                               'IELTS, Multilevel, SAT, DTM, Milliy sertifikat, Avtotest va Intervyu — web, '
                               "Telegram va Flutter'da.",
-                        'ru': '167k+ опубликованных вопросов, 39k+ зарегистрированных пользователей и 7 '
+                        'ru': '198k+ опубликованных вопросов, 46k+ зарегистрированных пользователей и 7 '
                               'мобильных приложений: IELTS, Multilevel, SAT, DTM, национальный сертификат, '
                               'автотест и интервью.',
-                        'en': '167k+ published questions, 39k+ registered users and 7 mobile apps: IELTS, '
+                        'en': '198k+ published questions, 46k+ registered users and 7 mobile apps: IELTS, '
                               'Multilevel, SAT, DTM, national certification, driving tests and interviews.'},
   'description_rich': {'xo': "<p><strong>UzExam</strong> (uzexam.uz) — O'zbekiston uchun universal, "
-                             "adaptiv imtihon platformasi: 167k+ ochiq savol, imtihon yo‘nalishla — "
+                             "adaptiv imtihon platformasi: 198k+ ochiq savol, imtihon yo‘nalishla — "
                              "Abituriyent (DTM), IELTS, SAT, Avtotest, maktab va universitet "
                              "imtihonla.</p><p>Farqi dvigatelda: <strong>Uniqueness Engine</strong> "
                              "savollarni har foydalanuvchi uchun 90 kun takrorlatmaydi, "
@@ -43,21 +43,21 @@ PROJECTS = [{'slug': 'uzexam',
                              "reyting esa jadvalni halol saqlaydi. B2B tenant tizimi, Click/Telegram "
                              "Stars to'lovla va AI mentor qatlami (Claude esse baholash bilan) ekotizimni"
                              " to'ldiradi.</p><p>3 oyda yolg'iz, 24/7 AI-agentla bilan qurilgan — 7 mobil"
-                             " ilova, 39k+ ro'yxatdan o'tgan foydalanuvchi. President Tech Award 2026 "
+                             " ilova, 46k+ ro'yxatdan o'tgan foydalanuvchi. President Tech Award 2026 "
                              "ishtirokchisi.</p>",
-                       'uz': "<p><strong>UzExam</strong> — 167k+ ochiq savol, 39k+ ro'yxatdan o'tgan "
+                       'uz': "<p><strong>UzExam</strong> — 198k+ ochiq savol, 46k+ ro'yxatdan o'tgan "
                              'foydalanuvchi va 7 mobil ilova. IELTS, Multilevel, SAT, DTM, Milliy '
                              "sertifikat, Avtotest va Intervyu — web, Telegram va Flutter'da.</p><p>IELTS va "
                              'Multilevel mashqlari, SAT modullari, savol banki va AI yozma ish tekshiruvi. '
                              'Yetti mobil ilova yagona backend, hisob va qurilma sessiyalari orqali '
                              'ishlaydi.</p>',
-                       'ru': '<p><strong>UzExam</strong> — 167k+ опубликованных вопросов, 39k+ '
+                       'ru': '<p><strong>UzExam</strong> — 198k+ опубликованных вопросов, 46k+ '
                              'зарегистрированных пользователей и 7 мобильных приложений: IELTS, Multilevel, '
                              'SAT, DTM, национальный сертификат, автотест и интервью.</p><p>Практика IELTS и '
                              'Multilevel, модули SAT, банк вопросов и AI-проверка письменных работ. Веб, '
                              'Telegram и семь Flutter-приложений используют единый backend, аккаунт и '
                              'управление сессиями устройств.</p>',
-                       'en': '<p><strong>UzExam</strong> — 167k+ published questions, 39k+ registered users '
+                       'en': '<p><strong>UzExam</strong> — 198k+ published questions, 46k+ registered users '
                              'and 7 mobile apps: IELTS, Multilevel, SAT, DTM, national certification, '
                              'driving tests and interviews.</p><p>IELTS and Multilevel practice, SAT '
                              'modules, a question bank and AI writing assessment. Web, Telegram and seven '
@@ -66,9 +66,9 @@ PROJECTS = [{'slug': 'uzexam',
  {'slug': 'edustats',
   'web_page_url': 'https://edustats.uz/',
   'order': -90,
-  'stats': [{'v': '54k+', 'l': 'Telegram users', 'as_of': '2026-11-15'},
-            {'v': '208', 'l': 'University listings', 'as_of': '2026-11-15'},
-            {'v': '126', 'l': 'Universities with scores', 'as_of': '2026-11-15'}],
+  'stats': [{'v': '54k+', 'l': 'Telegram users', 'as_of': '2026-11-29'},
+            {'v': '208', 'l': 'University listings', 'as_of': '2026-11-29'},
+            {'v': '126', 'l': 'Universities with scores', 'as_of': '2026-11-29'}],
   'title': {'xo': "EduStats — talabalar fikri va ta'lim analitikasi",
             'uz': "EduStats — talabalar fikri va ta'lim analitikasi",
             'ru': 'EduStats — голос студентов и образовательная аналитика',

@@ -15,8 +15,8 @@ Target queries this page exists to answer (all four scripts):
 
 EVERY factual claim here is sourced from copy already shipped in
 `ops/management/commands/apply_edtech_founder_copy.py` (2026-07 resume +
-UzExam PTA-2026 docs). Product counts were refreshed on 2026-09-21 from
-read-only production aggregates; see docs/archive/project-facts-2026-09.md.
+UzExam PTA-2026 docs). Product counts were refreshed on 2026-11-29 from
+read-only production aggregates; see docs/archive/project-facts-2026-11-29.md.
 
 `xo` is the Khorezm dialect — the owner's signature voice (-la plural,
 man/mani, gal/girish, qale). Reword only after the owner approves.
@@ -60,7 +60,7 @@ BIO = {
         "seo_title": "Jahongir Qo'ziboyev (Jayson Khan) — Voice AI Engineer",
         "meta_description": (
             "Jahongir Qo'ziboyev (Jayson Khan) — Xorazmdan chiqqan Voice AI Engineer, UzExam va"
-            " EduStats asoschisi. 25+ ilova, 167k+ savol."
+            " EduStats asoschisi. 25+ ilova, 198k+ savol."
         ),
         "eyebrow": "Kim u? · Voice AI Engineer · Toshkent",
         "h1": "Jahongir Qo'ziboyev",
@@ -96,7 +96,7 @@ BIO = {
                 "h2": "Nima quraman",
                 "body": [
                     "UzExam (uzexam.uz) — O'zbekiston uchun universal, adaptiv imtihon platformasi. 3 "
-                    "oyda yolg'iz qurilgan: 7 mobil ilova, 39k+ ro'yxatdan o'tgan foydalanuvchi, 167k+ "
+                    "oyda yolg'iz qurilgan: 7 mobil ilova, 46k+ ro'yxatdan o'tgan foydalanuvchi, 198k+ "
                     "ochiq savol, imtihon yo‘nalishla (DTM, IELTS, SAT, Avtotest va boshqala), "
                     "takrorlanmas savolla (Uniqueness Engine), SM-2 takrorlash, antifraud reyting, B2B "
                     "tenant tizimi va Click/Stars to'lovla.",
@@ -186,7 +186,7 @@ BIO = {
             {
                 "h2": "Nima quraman",
                 "body": [
-                    "UzExam — 167k+ ochiq savol, 39k+ ro'yxatdan o'tgan foydalanuvchi va 7 mobil ilova. IELTS, "
+                    "UzExam — 198k+ ochiq savol, 46k+ ro'yxatdan o'tgan foydalanuvchi va 7 mobil ilova. IELTS, "
                     "Multilevel, SAT, DTM, Milliy sertifikat, Avtotest va Intervyu — web, Telegram va "
                     "Flutter'da.",
                     "EduStats — 54k+ Telegram foydalanuvchi, katalogda 208 faol OTM va 126 OTM bo'yicha o'tish "
@@ -273,7 +273,7 @@ BIO = {
             {
                 "h2": "Что я строю",
                 "body": [
-                    "UzExam — 167k+ опубликованных вопросов, 39k+ зарегистрированных пользователей и 7 мобильных"
+                    "UzExam — 198k+ опубликованных вопросов, 46k+ зарегистрированных пользователей и 7 мобильных"
                     " приложений: IELTS, Multilevel, SAT, DTM, национальный сертификат, автотест и интервью.",
                     "EduStats — 54k+ пользователей Telegram, 208 активных вузов в каталоге и проходные баллы для"
                     " 126 вузов. Отзывы студентов, рейтинги и статистика образования с указанием источников.",
@@ -359,7 +359,7 @@ BIO = {
             {
                 "h2": "What I build",
                 "body": [
-                    "UzExam — 167k+ published questions, 39k+ registered users and 7 mobile apps: IELTS, "
+                    "UzExam — 198k+ published questions, 46k+ registered users and 7 mobile apps: IELTS, "
                     "Multilevel, SAT, DTM, national certification, driving tests and interviews.",
                     "EduStats — 54k+ Telegram users, 208 active university listings and admission scores for "
                     "126 universities. Student reviews, rankings and source-backed education statistics.",

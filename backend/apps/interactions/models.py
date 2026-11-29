@@ -2,7 +2,26 @@ from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
+from django.db.models import Q
 from telegram.models import TelegramEntity
+
+# A row is written by exactly one identity: a Telegram visitor (`author`) or a Google account
+# (`account`, livebridge.Account — the site's shared Google account). See interactions.identity.
+GOOGLE_ACCOUNT = 'livebridge.Account'
+
+
+def _one_identity(name, telegram_field='author'):
+    return models.CheckConstraint(
+        check=(Q(**{f'{telegram_field}__isnull': False, 'account__isnull': True})
+               | Q(**{f'{telegram_field}__isnull': True, 'account__isnull': False})),
+        name=name,
+    )
+
+
+def _actor_name(row, telegram_field='author') -> str:
+    from .identity import Actor
+    telegram = getattr(row, telegram_field)
+    return Actor(telegram=telegram).display_name if telegram else Actor(account=row.account).display_name
 
 
 class Comment(models.Model):
@@ -12,7 +31,10 @@ class Comment(models.Model):
     Admin can mark them as reviewed via the 'is_reviewed' field.
     """
     author       = models.ForeignKey(
-        TelegramEntity, on_delete=models.CASCADE, related_name='comments'
+        TelegramEntity, on_delete=models.CASCADE, related_name='comments', null=True, blank=True,
+    )
+    account      = models.ForeignKey(
+        GOOGLE_ACCOUNT, on_delete=models.CASCADE, related_name='comments', null=True, blank=True,
     )
     # Generic relation — works with Blog Post and Project
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
@@ -43,9 +65,10 @@ class Comment(models.Model):
         indexes = [
             models.Index(fields=['content_type', 'object_id']),
         ]
+        constraints = [_one_identity('comment_one_identity')]
 
     def __str__(self):
-        return f"{self.author.display_name}: {self.text[:50]}"
+        return f"{_actor_name(self)}: {self.text[:50]}"
 
 
 class CommentReaction(models.Model):
@@ -53,7 +76,8 @@ class CommentReaction(models.Model):
     Store specific emoji reactions for individual comments.
     """
     comment = models.ForeignKey(Comment, on_delete=models.CASCADE, related_name='reactions')
-    author  = models.ForeignKey(TelegramEntity, on_delete=models.CASCADE)
+    author  = models.ForeignKey(TelegramEntity, on_delete=models.CASCADE, null=True, blank=True)
+    account = models.ForeignKey(GOOGLE_ACCOUNT, on_delete=models.CASCADE, null=True, blank=True)
     emoji   = models.CharField(max_length=20) # e.g. 👍, ❤, 🔥, 😂, 👎, 😱
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -61,17 +85,25 @@ class CommentReaction(models.Model):
         unique_together = ('comment', 'author')
         verbose_name = 'Comment Reaction'
         verbose_name_plural = 'Comment Reactions'
+        constraints = [
+            _one_identity('reaction_one_identity'),
+            models.UniqueConstraint(fields=['comment', 'account'], condition=Q(account__isnull=False),
+                                    name='reaction_once_per_account'),
+        ]
 
     def __str__(self):
-        return f"{self.author.display_name} reacted {self.emoji} on {self.comment.id}"
+        return f"{_actor_name(self)} reacted {self.emoji} on {self.comment_id}"
 
 
 class Like(models.Model):
     """
-    Generic like (heart) — one per Telegram user per object.
+    Generic like (heart) — one per person (Telegram visitor or Google account) per object.
     """
     author       = models.ForeignKey(
-        TelegramEntity, on_delete=models.CASCADE, related_name='likes'
+        TelegramEntity, on_delete=models.CASCADE, related_name='likes', null=True, blank=True,
+    )
+    account      = models.ForeignKey(
+        GOOGLE_ACCOUNT, on_delete=models.CASCADE, related_name='likes', null=True, blank=True,
     )
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id    = models.PositiveIntegerField()
@@ -86,9 +118,14 @@ class Like(models.Model):
         indexes = [
             models.Index(fields=['content_type', 'object_id']),
         ]
+        constraints = [
+            _one_identity('like_one_identity'),
+            models.UniqueConstraint(fields=['account', 'content_type', 'object_id'],
+                                    condition=Q(account__isnull=False), name='like_once_per_account'),
+        ]
 
     def __str__(self):
-        return f"{self.author.display_name} ❤ {self.content_type} #{self.object_id}"
+        return f"{_actor_name(self)} ❤ {self.content_type} #{self.object_id}"
 
 
 # ── Notification & Moderation ────────────────────────────────────────────────
@@ -157,7 +194,11 @@ class UserBan(models.Model):
     ]
     profile = models.ForeignKey(
         TelegramEntity, on_delete=models.CASCADE,
-        related_name='bans',
+        related_name='bans', null=True, blank=True,
+    )
+    account = models.ForeignKey(
+        GOOGLE_ACCOUNT, on_delete=models.CASCADE,
+        related_name='bans', null=True, blank=True,
     )
     ban_type = models.CharField(max_length=10, choices=BAN_TYPE_CHOICES)
     reason = models.TextField(blank=True, default='')
@@ -178,10 +219,11 @@ class UserBan(models.Model):
                 name='ban_profile_active',
             ),
         ]
+        constraints = [_one_identity('ban_one_identity', telegram_field='profile')]
 
     def __str__(self):
         status = 'active' if self.is_active else 'expired'
-        return f"{self.get_ban_type_display()} — {self.profile.display_name} ({status})"
+        return f"{self.get_ban_type_display()} — {_actor_name(self, 'profile')} ({status})"
 
 
 class AdminLogMessage(models.Model):
@@ -203,6 +245,12 @@ class AdminLogMessage(models.Model):
     )
     profile = models.ForeignKey(
         TelegramEntity, on_delete=models.CASCADE,
+        null=True, blank=True,
+        related_name='admin_log_messages',
+    )
+    # Set instead of `profile` when a Google account triggered the event (so /ban and /mute find it).
+    account = models.ForeignKey(
+        GOOGLE_ACCOUNT, on_delete=models.CASCADE,
         null=True, blank=True,
         related_name='admin_log_messages',
     )

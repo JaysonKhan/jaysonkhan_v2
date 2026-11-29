@@ -89,10 +89,28 @@ jaysonkhan_v2/
 - **Infinite scroll** — `ProjectListSerializer` / `PostListSerializer` (lightweight) consumed by `static/js/infinite-scroll.js`.
 - **Telegram auth** — Login Widget → HMAC verify with `TELEGRAM_BOT_TOKEN` → session-based `TelegramProfile`.
 - **Comments / likes / reactions** — generic FK (ContentType), works on both `Post` and `Project`.
+- **Site sign-in (2026-11-29)** — a visitor is a Telegram visitor OR a Google account; both comment, like, react and
+  see the gallery. `interactions/identity.py` (`Actor`, `current_actor(request)`; Telegram wins when both are signed in)
+  is the only place that knows the two kinds: a row carries `author` (TelegramEntity) or `account` (`livebridge.Account`
+  — the same Google account LiveBridge uses; never show its e-mail, the public name is `Actor.display_name`). Page
+  `/<lang>/signin/`, POST `/<lang>/signout/`, Google One Tap → `POST /auth/google/one-tap/`
+  (`presentation/web/signin_views.py`; an Origin check instead of a CSRF token). One Tap needs `https://jaysonkhan.com`
+  in the OAuth client's "Authorized JavaScript origins" and the `accounts.google.com/gsi/` hosts in the nginx CSP.
+  Templates get `viewer` (header profile chip / "Sign in" — it replaced the "Hire the studio" button). `/ban` and
+  `/mute` in the admin group work for Google accounts too (`UserBan.account`), without a DM.
+- **Gallery wall is for signed-in visitors (2026-11-29, owner's decision)** — `views.can_see_gallery` (a visitor, or
+  staff): a guest gets no frame in the HTML, `gallery_feed` answers 401 and the sitemap lists no gallery frame. The
+  media files themselves are still served by nginx to anyone who has the URL.
+- **Blog post page (2026-11-29)** — the cover (`featured_image`) is the hero's CSS background (`--post-cover`; NOT an
+  `<img>` — see `.post-hero--cover` in site.css for the stacking reason), the article column is `.post-wide`, and each
+  post has its own starfield: `Post.star_motifs` (comma-separated motif keys or short words, picked with chips in the
+  admin; empty = guessed from category, tags and title) → `blog/star_motifs.py` (the only home of the drawings) →
+  `XIVA_STARFIELD.shapes` in `starfield.js` (docs/starfield-implementation.md §12).
 - **i18n** — 14 models registered with `django-modeltranslation` (incl. SiteSettings proxies), real per-language URLs, `hreflang` alternates, plus `Person.alternateName` (10 ism varianti) for SEO.
 - **AI-bot policy** — opposite of EduStats: `robots.txt` BLOCKS AI bots here (not allow).
 - **IndexNow (Bing/Yandex)** — key file `/<INDEXNOW_KEY>.txt` (`core.views.indexnow_key`; the key is public by design). `manage.py indexnow` follows the sitemap and submits only the URLs whose content fingerprint changed since the last accepted run (`ops.IndexNowUrl`; `--limit` 100 = first-run cap, `--dry-run`, `--all`). A rejected POST raises → FAILED `CronRun`, nothing recorded, next run retries (a first-day 403 `SiteVerificationNotCompleted` is expected). Server only — a local DB has other content, use `--dry-run`.
-- **Voice agent demo (2026-11-19)** — page `/<lang>/demos/voice-agent/` (Django, menu "Demo"); its WebSocket
+- **LiveVoice, the voice agent (2026-11-19; a My Services page since 2026-11-29)** — page `/<lang>/services/livevoice/`
+  (Django, listed under "My Services"; the old `/<lang>/demos/voice-agent/` 301s to it); its WebSocket
   `/demos/voice-agent/ws` is a SEPARATE ASGI process (`presentation/realtime/voice_agent.py`, systemd
   `jaysonkhan-voice`, unit in `security/systemd/`, socket `/run/jaysonkhan-voice/voice.sock`) because
   Gunicorn sync workers can't hold WebSockets — don't move it into Django views. It relays to the OpenAI
@@ -104,8 +122,8 @@ jaysonkhan_v2/
   Tuning (2026-11-19, `voice_bench` on the server, end of speech -> first audio byte): server_vad 500 ms ≈ 1.2 s,
   **400 ms ≈ 1.08 s (default)**, 300 ms saves ~0.1 s more but risks cutting in on slow speakers;
   semantic_vad high ≈ 1.7 s and reasoning `minimal` ≈ `low` — both no gain. Detector wait ≈ silence + ~280 ms.
-- **My Services (2026-11-25, `apps/apptelemetry`)** — pages `/<lang>/services/` (menu "My Services", next to
-  "Demo") and `/<lang>/services/livebridge/` (the bare `/services/livebridge/` the app links to is redirected by
+- **My Services (2026-11-25, `apps/apptelemetry`)** — pages `/<lang>/services/` (menu "My Services";
+  it lists LiveBridge and LiveVoice) and `/<lang>/services/livebridge/` (the bare `/services/livebridge/` the app links to is redirected by
   LocaleMiddleware). Ingestion API (non-localised, public, unauthenticated, CSRF-exempt DRF views without auth or
   DRF throttles, `presentation/api/services_views.py`): `POST /api/services/v1/telemetry/` (202
   `{accepted, ignored}`), `POST /api/services/v1/feedback/` (201) and `POST /api/services/v1/bug-reports/` (201, since
