@@ -1,0 +1,116 @@
+{% load i18n %}
+{% comment %}JK - LiveBridge's block of the account page: balance, top-up, connected apps, history.
+Its context comes from account_views._livebridge_context. A new service gets a partial like this
+one and its own context function; index.html includes both.{% endcomment %}
+            <div class="acct-service">
+                <span class="eyebrow">{% trans "My Services" %}</span>
+                <h2 class="display-md"><a href="{% url 'services_livebridge' %}">JK - LiveBridge</a></h2>
+            </div>
+
+            {# ---------- Balance ---------- #}
+            <div class="svc-row">
+                <div class="svc-row__head">
+                    <h3 class="display-sm">{% trans "Balance" %}</h3>
+                </div>
+                <div class="svc-row__body">
+                    <p class="lb-balance">
+                        <span class="lb-balance__minutes" data-lb-balance>{% blocktrans with n=balance_minutes %}≈ {{ n }} min{% endblocktrans %}</span>
+                        <span class="mono-label">{% blocktrans with units=balance_units %}{{ units }} units{% endblocktrans %}</span>
+                    </p>
+                    <p>{% trans "Minutes are counted by real use: a minute voiced both ways is about one minute; captions only cost about a quarter." %}</p>
+                </div>
+            </div>
+
+            {# ---------- Packages ---------- #}
+            <div class="svc-row">
+                <div class="svc-row__head">
+                    <h3 class="display-sm">{% trans "Top up" %}</h3>
+                    <p class="lb-muted">{% trans "One-time payments in US dollars, processed by Polar. Sales tax or VAT is added at checkout where it applies." %}</p>
+                </div>
+                <div class="svc-row__body">
+                    <div class="svc-table-wrap">
+                        <table class="atable svc-table lb-table lb-table--packages">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{% trans "Package" %}</th>
+                                    <th scope="col">{% trans "Price" %}</th>
+                                    <th scope="col">{% trans "Minutes" %}</th>
+                                    {% if not account.deletion_requested_at %}<th scope="col"><span class="lb-sr">{% trans "Buy" %}</span></th>{% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for package in packages %}
+                                <tr>
+                                    <td class="lb-table__name">{{ package.label }}</td>
+                                    <td>{{ package.price }}</td>
+                                    <td>{% blocktrans with n=package.minutes %}≈ {{ n }} min{% endblocktrans %}</td>
+                                    {% if not account.deletion_requested_at %}<td class="lb-table__action"><a href="{% url 'account_buy' package.code %}" class="btn btn-sm">{% trans "Buy" %}</a></td>{% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {# ---------- Connected apps ---------- #}
+            <div class="svc-row">
+                <div class="svc-row__head">
+                    <h3 class="display-sm">{% trans "Connected apps" %}</h3>
+                </div>
+                <div class="svc-row__body">
+                    {% if devices %}
+                    <ul class="lb-devices">
+                        {% for device in devices %}
+                        <li class="lb-device">
+                            <div class="lb-device__text">
+                                <span class="lb-device__name">{{ device.name }}</span>
+                                <span class="mono-label">{% blocktrans with date=device.created_at|date:"Y-m-d" %}Connected {{ date }}{% endblocktrans %} · {% if device.last_used_at %}{% blocktrans with date=device.last_used_at|date:"Y-m-d H:i" %}Last used {{ date }}{% endblocktrans %}{% else %}{% trans "Not used yet" %}{% endif %}</span>
+                            </div>
+                            <form method="post" action="{% url 'account_device_sign_out' device.pk %}">{% csrf_token %}
+                                <button type="submit" class="btn btn-sm">{% trans "Sign out" %}</button>
+                            </form>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="lb-muted">{% trans "No apps connected yet. Open JK - LiveBridge on your computer and choose “Sign in with Google”." %}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# ---------- History ---------- #}
+            <div class="svc-row">
+                <div class="svc-row__head">
+                    <h3 class="display-sm">{% trans "History" %}</h3>
+                    <p class="lb-muted">{% trans "Last 50 entries." %}</p>
+                </div>
+                <div class="svc-row__body">
+                    {% if entries %}
+                    <div class="svc-table-wrap">
+                        <table class="atable svc-table lb-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{% trans "Date" %}</th>
+                                    <th scope="col" class="lb-table__name">{% trans "Entry" %}</th>
+                                    <th scope="col">{% trans "Minutes" %}</th>
+                                    <th scope="col" class="hide-m">{% trans "Balance after" %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in entries %}
+                                <tr data-lb-entry>
+                                    <td><time datetime="{{ entry.at|date:'c' }}">{{ entry.at|date:"Y-m-d H:i" }}</time></td>
+                                    <td class="lb-table__name">{{ entry.label }}</td>
+                                    <td>{{ entry.minutes_delta }}</td>
+                                    <td class="hide-m">{% blocktrans with n=entry.minutes_after %}≈ {{ n }} min{% endblocktrans %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="lb-muted">{% trans "No entries yet." %}</p>
+                    {% endif %}
+                </div>
+            </div>

@@ -1200,3 +1200,15 @@ msgstr ""
 #: presentation/web/templates/web/home.html
 msgid "These frames are for signed-in guests. Sign in with Google or Telegram to see them."
 msgstr ""
+
+#: presentation/web/templates/web/account/index.html
+msgid "One account for the whole site: comments, the photo gallery and my services."
+msgstr ""
+
+#: presentation/web/templates/web/account/index.html
+msgid "I understand that my comments, balance and history will be deleted."
+msgstr ""
+
+#: presentation/web/templates/web/base.html
+msgid "Language"
+msgstr ""

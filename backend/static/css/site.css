@@ -19,6 +19,13 @@
   height: 72px;
   gap: 24px;
 }
+/* The right side of the bar: language switch, sign-in or the visitor, the mobile menu button */
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
 .brand {
   display: flex;
   align-items: center;
@@ -144,6 +151,58 @@
   outline: none;
 }
 
+/* Account page: who is signed in, and the heading of each service's block */
+.acct-id {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.acct-id__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.acct-id__text {
+  display: grid;
+  gap: 2px;
+}
+.acct-id__name {
+  color: var(--fg-0);
+  font-size: 17.5px;
+  font-weight: 600;
+}
+.acct-id__email {
+  color: var(--fg-2);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.acct-service {
+  display: grid;
+  gap: 12px;
+  padding: 28px 0 24px;
+  border-top: 1px solid var(--line-1);
+}
+.acct-service a {
+  color: inherit;
+  transition: color 0.3s var(--ease-out);
+}
+.acct-service a:hover,
+.acct-service a:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
 /* Sign-in page: the two ways in, side by side */
 .signin__ways {
   display: flex;
@@ -186,12 +245,74 @@
   background: var(--bg-2);
 }
 
+/* Language switch: collapsed to the current language (globe + code). Wide screens: the other
+   languages slide out to the LEFT of it on hover or keyboard focus — the switch grows over the gap
+   beside it (a negative margin of exactly the opened width), so nothing else in the header moves.
+   Small screens / touch: a tap (.is-open, set by the script in base.html) opens them as a dropdown
+   with their names — see the 900px block. */
 .lang-switch {
+  --lang-open: 96px; /* three two-letter pills + the gaps between them */
+  position: relative;
+  z-index: 1;
   display: flex;
-  gap: 2px;
+  flex-direction: row-reverse; /* DOM: current, then the others; on screen the others come first */
+  align-items: center;
   border: 1px solid var(--line-2);
   border-radius: 999px;
   padding: 3px;
+  background: var(--bg-0);
+  transition: margin-left 0.35s var(--ease-out);
+}
+.lang-switch__current {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.lang-switch__options {
+  display: flex;
+  gap: 2px;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: width 0.35s var(--ease-out), opacity 0.3s var(--ease-out), margin-right 0.35s var(--ease-out);
+}
+.lang-switch__options .lang-pill {
+  flex: 1 0 0;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+}
+.lang-switch:focus-within,
+.lang-switch.is-open {
+  margin-left: calc(-1 * (var(--lang-open) + 2px));
+}
+.lang-switch:focus-within .lang-switch__options,
+.lang-switch.is-open .lang-switch__options {
+  width: var(--lang-open);
+  opacity: 1;
+  margin-right: 2px;
+}
+@media (hover: hover) {
+  .lang-switch:hover {
+    margin-left: calc(-1 * (var(--lang-open) + 2px));
+  }
+  .lang-switch:hover .lang-switch__options {
+    width: var(--lang-open);
+    opacity: 1;
+    margin-right: 2px;
+  }
+}
+.lang-pill__name {
+  display: none;
 }
 .lang-pill {
   border: none;
@@ -205,9 +326,10 @@
   transition: all 0.25s;
   cursor: pointer;
 }
-.lang-pill.active {
-  background: var(--accent);
-  color: var(--on-accent);
+.lang-pill:hover,
+.lang-pill:focus-visible {
+  color: var(--fg-0);
+  outline: none;
 }
 
 .mobile-menu-btn {
@@ -3038,10 +3160,68 @@ html.tm-open {
 
 .about-photo.lightbox-trigger { display: block; }
 @media (max-width: 900px) {
-  .site-header__bar { gap: 12px; }
-  .lang-switch--desktop { display: none; }
-  .lang-switch--mobile { align-self: flex-start; }
-  .lang-switch--mobile .lang-pill { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  /* The bar on a phone holds the brand, the language switch, sign-in (or the visitor) and the menu
+     button. Gaps and the brand word scale down with the screen so all four fit from 360px up; on
+     anything narrower the brand word is cut with an ellipsis instead of pushing the page sideways. */
+  .site-header__bar,
+  .site-header__actions,
+  .brand { gap: clamp(8px, 2.4vw, 12px); }
+  .brand { min-width: 0; }
+  .brand__word {
+    font-size: clamp(16px, 4.6vw, 21px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .site-header__actions .btn-sm { padding-left: 12px; padding-right: 12px; }
+  .lang-switch__current svg { display: none; }
+  /* Language switch on small screens: the current language is a 44px tap target, the others
+     drop down below it with their names. Nothing opens on hover or focus here — only .is-open. */
+  .lang-switch,
+  .lang-switch:hover,
+  .lang-switch:focus-within,
+  .lang-switch.is-open { margin-left: 0; }
+  .lang-switch__current { min-height: 38px; }
+  .lang-switch__options,
+  .lang-switch:hover .lang-switch__options,
+  .lang-switch:focus-within .lang-switch__options,
+  .lang-switch.is-open .lang-switch__options {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 60;
+    flex-direction: column;
+    width: auto;
+    min-width: 180px;
+    margin: 0;
+    padding: 6px;
+    background: var(--bg-1);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-lg);
+    opacity: 1;
+    overflow: visible;
+    transition: none;
+  }
+  .lang-switch.is-open .lang-switch__options { display: flex; }
+  .lang-switch__options .lang-pill {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--r-md);
+    text-align: left;
+  }
+  .lang-switch__options .lang-pill:hover,
+  .lang-switch__options .lang-pill:focus-visible { background: var(--bg-3); }
+  .lang-pill__name {
+    display: inline;
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    letter-spacing: 0;
+    color: var(--fg-1);
+  }
   .mobile-menu-btn { width: 44px; height: 44px; flex-shrink: 0; }
 }
 

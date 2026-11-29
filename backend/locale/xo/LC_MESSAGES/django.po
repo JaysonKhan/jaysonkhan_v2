@@ -1394,3 +1394,15 @@ msgstr "Avval giring"
 #: presentation/web/templates/web/home.html
 msgid "These frames are for signed-in guests. Sign in with Google or Telegram to see them."
 msgstr "Bu kadrla saytga girgan mehmonla uchun. Ko'rish uchun Google yo Telegram orqali giring."
+
+#: presentation/web/templates/web/account/index.html
+msgid "One account for the whole site: comments, the photo gallery and my services."
+msgstr "Butun sayt uchun bitta hisob: kommentla, fotogalereya va mani servislarim."
+
+#: presentation/web/templates/web/account/index.html
+msgid "I understand that my comments, balance and history will be deleted."
+msgstr "Kommentlarim, balansim va tarixim o'chirilishini tushunaman."
+
+#: presentation/web/templates/web/base.html
+msgid "Language"
+msgstr "Til"

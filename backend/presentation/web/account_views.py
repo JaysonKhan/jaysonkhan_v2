@@ -1,4 +1,8 @@
-"""LiveBridge accounts on the web: Google sign-in and the account pages (`apps/livebridge`).
+"""The site account on the web: Google sign-in and the account pages.
+
+The account (`livebridge.Account`, keyed by the Google identity) is the visitor's one account for the
+whole site; JK - LiveBridge is the first service that hangs its own things on it (balance, devices,
+purchases). The account page is a general shell with one block per service.
 
 Sign-in is Google's redirect flow with PKCE; the code is exchanged by the server. Only the
 LiveBridge key of the session is ever written or removed (`livebridge.session`), so a Telegram
@@ -155,22 +159,29 @@ def _sign_in_redirect(request):
     return redirect(f"{reverse('livebridge_google_start')}?{urlencode({'next': request.get_full_path()})}")
 
 
+def _livebridge_context(account) -> dict:
+    """What JK - LiveBridge's block of the account page shows (web/account/_livebridge.html)."""
+    packages = list(Package.objects.filter(is_active=True).order_by('sort_order'))
+    for package in packages:
+        package.label = PACKAGE_NAMES.get(package.code, package.code)
+        package.price = f'${package.price_cents / 100:g}'
+        package.minutes = wallet.minutes(package.units)
+    return {
+        'balance_minutes': wallet.minutes(account.balance_units),
+        'balance_units': group_digits(account.balance_units),
+        'entries': _history(account),
+        'packages': packages,
+        'devices': account.devices.filter(revoked_at__isnull=True).order_by('-created_at'),
+    }
+
+
 def account_page(request):
+    """The site account. The page itself is general (who is signed in, signing out, deleting); every
+    service that uses the account adds a block: a partial under web/account/ and its context here."""
     account = current_account(request)
     context = {'account': account}
     if account is not None:
-        packages = list(Package.objects.filter(is_active=True).order_by('sort_order'))
-        for package in packages:
-            package.label = PACKAGE_NAMES.get(package.code, package.code)
-            package.price = f'${package.price_cents / 100:g}'
-            package.minutes = wallet.minutes(package.units)
-        context.update({
-            'balance_minutes': wallet.minutes(account.balance_units),
-            'balance_units': group_digits(account.balance_units),
-            'entries': _history(account),
-            'packages': packages,
-            'devices': account.devices.filter(revoked_at__isnull=True).order_by('-created_at'),
-        })
+        context.update(_livebridge_context(account))
     return render(request, 'web/account/index.html', context)
 
 

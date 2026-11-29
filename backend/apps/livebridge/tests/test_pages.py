@@ -243,3 +243,38 @@ class LegalPagesTest(TestCase):
         with translation.override('en'):
             terms = self.client.get(reverse('livebridge_terms')).content.decode()
         self.assertIn('<time datetime="2026-11-28">2026-11-28</time>', terms)  # the other pages keep theirs
+
+
+class SiteAccountPageTest(TestCase):
+    """The account page belongs to the whole site; LiveBridge is one block on it."""
+
+    @classmethod
+    def setUpTestData(cls):
+        SiteSettings.load()
+
+    def setUp(self):
+        self.enterContext(translation.override('en'))
+
+    def test_a_guest_is_offered_one_account_for_the_whole_site(self):
+        html = Client().get(reverse('account')).content.decode()
+        self.assertIn('<title>Your account |', html)
+        self.assertIn('One account for the whole site', html)
+        self.assertNotIn('JK - LiveBridge account', html)
+        self.assertNotIn('acct-service', html)  # no service block for a guest
+
+    def test_signed_in_the_page_names_the_person_and_shows_livebridge_as_a_service_block(self):
+        account = Account.objects.create(google_sub='sub-9', email='person9@example.com', name='Gulnora Karimova',
+                                         picture_url='https://lh3.googleusercontent.com/a/face')
+        html = signed_in_client(account).get(reverse('account')).content.decode()
+        self.assertIn('Gulnora Karimova', html)
+        self.assertIn('https://lh3.googleusercontent.com/a/face', html)
+        self.assertIn('Signed in as person9@example.com', html)
+        service = html.index('class="acct-service"')
+        self.assertIn(f'href="{reverse("services_livebridge")}">JK - LiveBridge</a>', html[service:])
+        self.assertLess(service, html.index('data-lb-balance'))  # its balance sits inside its block
+        self.assertIn('my comments, balance and history will be deleted', html)
+
+    def test_an_account_without_a_picture_gets_its_initial(self):
+        account = Account.objects.create(google_sub='sub-10', email='zarina@example.com')
+        html = signed_in_client(account).get(reverse('account')).content.decode()
+        self.assertIn('<span class="acct-id__avatar" aria-hidden="true">Z</span>', html)

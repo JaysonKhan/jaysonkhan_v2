@@ -98,6 +98,10 @@ jaysonkhan_v2/
   in the OAuth client's "Authorized JavaScript origins" and the `accounts.google.com/gsi/` hosts in the nginx CSP.
   Templates get `viewer` (header profile chip / "Sign in" — it replaced the "Hire the studio" button). `/ban` and
   `/mute` in the admin group work for Google accounts too (`UserBan.account`), without a DM.
+- **The account is the site's, not one service's (owner, 2026-11-29)** — more services will use it. `/<lang>/account/`
+  is a general shell (who is signed in, signing out, deleting); each service adds its own block: a partial
+  `web/account/_<service>.html` plus a context function in `account_views` (today `_livebridge.html` /
+  `_livebridge_context`: balance, top-up, devices, history). Keep service-specific wording and data out of the shell.
 - **Gallery wall is for signed-in visitors (2026-11-29, owner's decision)** — `views.can_see_gallery` (a visitor, or
   staff): a guest gets no frame in the HTML, `gallery_feed` answers 401 and the sitemap lists no gallery frame. The
   media files themselves are still served by nginx to anyone who has the URL.

@@ -140,3 +140,20 @@ class SiteSignInTest(TestCase):
         self.assertNotIn('tg_profile_id', self.client.session)
         self.assertNotIn(GOOGLE_SESSION_KEY, self.client.session)
         self.assertEqual(self.client.get(reverse('sign_out')).status_code, 405)
+
+
+class LanguageSwitchTest(TestCase):
+    """The header's language switch: the current language, and one link to each of the others."""
+
+    @classmethod
+    def setUpTestData(cls):
+        SiteSettings.load()
+
+    def test_it_shows_the_current_language_and_links_the_other_three_once(self):
+        import re
+        html = self.client.get('/ru/about/').content.decode()
+        self.assertEqual(html.count('id="lang-switch"'), 1)
+        self.assertRegex(html, r'id="lang-current"[^>]*aria-expanded="false"[^>]*aria-label="Язык: RU"')
+        links = re.findall(r'<a href="(/\w\w/about/)" class="lang-pill" data-lang-switch aria-label="([^"]+)"', html)
+        self.assertEqual(links, [('/xo/about/', 'Xorazmcha'), ('/uz/about/', "O&#x27;zbekcha"), ('/en/about/', 'English')])
+        self.assertNotIn('lang-switch--mobile', html)  # one switch for every screen size

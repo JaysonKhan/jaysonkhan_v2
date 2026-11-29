@@ -1,10 +1,13 @@
 {% extends 'web/base.html' %}
 {% load i18n %}
 
-{% block title %}{% trans "JK - LiveBridge account" %} | {{ site_settings.site_author }}{% endblock %}
+{% block title %}{% trans "Your account" %} | {{ site_settings.site_author }}{% endblock %}
 {% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
+{% comment %}The site account: one Google sign-in for the whole site (comments, the gallery) and for
+every service that needs an account. This page is the shell — who is signed in, signing out,
+deleting the account — and each service adds its own block as a partial (today: _livebridge.html).{% endcomment %}
 <main class="svc lb-account">
     {# ========================== PAGE HERO ========================== #}
     <section class="page-hero">
@@ -12,13 +15,22 @@
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
         <div class="container page-hero__inner">
-            <a href="{% url 'services_livebridge' %}" class="eyebrow page-hero__eyebrow fade-up">JK - LiveBridge</a>
-            {% trans '<span class="lb-brand">JK - LiveBridge</span> <span class="serif-i">account</span>' as headline %}
-            <h1 class="display-lg fade-up" style="animation-delay: .1s;">{{ headline|safe }}</h1>
+            <a href="{% url 'home' %}" class="eyebrow page-hero__eyebrow fade-up">{{ site_settings.site_author }}</a>
+            <h1 class="display-lg fade-up" style="animation-delay: .1s;">{% trans "Your account" %}</h1>
             {% if account %}
-            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% blocktrans with email=account.email %}Signed in as {{ email }}{% endblocktrans %}</p>
+            <div class="acct-id fade-up" style="animation-delay: .2s;">
+                {% if account.picture_url %}
+                <img src="{{ account.picture_url }}" alt="" class="acct-id__avatar" width="48" height="48" referrerpolicy="no-referrer">
+                {% else %}
+                <span class="acct-id__avatar" aria-hidden="true">{{ account.name|default:account.email|first|upper }}</span>
+                {% endif %}
+                <div class="acct-id__text">
+                    {% if account.name %}<span class="acct-id__name">{{ account.name }}</span>{% endif %}
+                    <span class="acct-id__email">{% blocktrans with email=account.email %}Signed in as {{ email }}{% endblocktrans %}</span>
+                </div>
+            </div>
             {% else %}
-            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "Sign in to connect the app, see your balance and buy minutes." %}</p>
+            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "One account for the whole site: comments, the photo gallery and my services." %}</p>
             <div class="svc-actions fade-up" style="animation-delay: .3s;">
                 <a href="{% url 'livebridge_google_start' %}?next={{ request.path|urlencode }}" class="btn btn-primary">
                     {% trans "Sign in with Google" %}
@@ -46,113 +58,8 @@
             <div class="form-alert form-alert--error" role="status"><p>{% trans "Your account will be deleted within 30 days." %} {% url 'contact' as contact_url %}{% blocktrans %}To keep it, write to us through the <a href="{{ contact_url }}">contact page</a>.{% endblocktrans %}</p></div>
             {% endif %}
 
-            {# ---------- Balance ---------- #}
-            <div class="svc-row">
-                <div class="svc-row__head">
-                    <h2 class="display-sm">{% trans "Balance" %}</h2>
-                </div>
-                <div class="svc-row__body">
-                    <p class="lb-balance">
-                        <span class="lb-balance__minutes" data-lb-balance>{% blocktrans with n=balance_minutes %}≈ {{ n }} min{% endblocktrans %}</span>
-                        <span class="mono-label">{% blocktrans with units=balance_units %}{{ units }} units{% endblocktrans %}</span>
-                    </p>
-                    <p>{% trans "Minutes are counted by real use: a minute voiced both ways is about one minute; captions only cost about a quarter." %}</p>
-                </div>
-            </div>
-
-            {# ---------- Packages ---------- #}
-            <div class="svc-row">
-                <div class="svc-row__head">
-                    <h2 class="display-sm">{% trans "Top up" %}</h2>
-                    <p class="lb-muted">{% trans "One-time payments in US dollars, processed by Polar. Sales tax or VAT is added at checkout where it applies." %}</p>
-                </div>
-                <div class="svc-row__body">
-                    <div class="svc-table-wrap">
-                        <table class="atable svc-table lb-table lb-table--packages">
-                            <thead>
-                                <tr>
-                                    <th scope="col">{% trans "Package" %}</th>
-                                    <th scope="col">{% trans "Price" %}</th>
-                                    <th scope="col">{% trans "Minutes" %}</th>
-                                    {% if not account.deletion_requested_at %}<th scope="col"><span class="lb-sr">{% trans "Buy" %}</span></th>{% endif %}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for package in packages %}
-                                <tr>
-                                    <td class="lb-table__name">{{ package.label }}</td>
-                                    <td>{{ package.price }}</td>
-                                    <td>{% blocktrans with n=package.minutes %}≈ {{ n }} min{% endblocktrans %}</td>
-                                    {% if not account.deletion_requested_at %}<td class="lb-table__action"><a href="{% url 'account_buy' package.code %}" class="btn btn-sm">{% trans "Buy" %}</a></td>{% endif %}
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            {# ---------- Connected apps ---------- #}
-            <div class="svc-row">
-                <div class="svc-row__head">
-                    <h2 class="display-sm">{% trans "Connected apps" %}</h2>
-                </div>
-                <div class="svc-row__body">
-                    {% if devices %}
-                    <ul class="lb-devices">
-                        {% for device in devices %}
-                        <li class="lb-device">
-                            <div class="lb-device__text">
-                                <span class="lb-device__name">{{ device.name }}</span>
-                                <span class="mono-label">{% blocktrans with date=device.created_at|date:"Y-m-d" %}Connected {{ date }}{% endblocktrans %} · {% if device.last_used_at %}{% blocktrans with date=device.last_used_at|date:"Y-m-d H:i" %}Last used {{ date }}{% endblocktrans %}{% else %}{% trans "Not used yet" %}{% endif %}</span>
-                            </div>
-                            <form method="post" action="{% url 'account_device_sign_out' device.pk %}">{% csrf_token %}
-                                <button type="submit" class="btn btn-sm">{% trans "Sign out" %}</button>
-                            </form>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                    {% else %}
-                    <p class="lb-muted">{% trans "No apps connected yet. Open JK - LiveBridge on your computer and choose “Sign in with Google”." %}</p>
-                    {% endif %}
-                </div>
-            </div>
-
-            {# ---------- History ---------- #}
-            <div class="svc-row">
-                <div class="svc-row__head">
-                    <h2 class="display-sm">{% trans "History" %}</h2>
-                    <p class="lb-muted">{% trans "Last 50 entries." %}</p>
-                </div>
-                <div class="svc-row__body">
-                    {% if entries %}
-                    <div class="svc-table-wrap">
-                        <table class="atable svc-table lb-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">{% trans "Date" %}</th>
-                                    <th scope="col" class="lb-table__name">{% trans "Entry" %}</th>
-                                    <th scope="col">{% trans "Minutes" %}</th>
-                                    <th scope="col" class="hide-m">{% trans "Balance after" %}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for entry in entries %}
-                                <tr data-lb-entry>
-                                    <td><time datetime="{{ entry.at|date:'c' }}">{{ entry.at|date:"Y-m-d H:i" }}</time></td>
-                                    <td class="lb-table__name">{{ entry.label }}</td>
-                                    <td>{{ entry.minutes_delta }}</td>
-                                    <td class="hide-m">{% blocktrans with n=entry.minutes_after %}≈ {{ n }} min{% endblocktrans %}</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                    {% else %}
-                    <p class="lb-muted">{% trans "No entries yet." %}</p>
-                    {% endif %}
-                </div>
-            </div>
+            {# ---------- Services: one block per service that uses the account ---------- #}
+            {% include 'web/account/_livebridge.html' %}
 
             {# ---------- Account ---------- #}
             <div class="svc-row">
@@ -166,7 +73,7 @@
                     <form method="post" action="{% url 'account_delete' %}" class="lb-delete">{% csrf_token %}
                         <label class="lb-check">
                             <input type="checkbox" name="confirm" required>
-                            <span>{% trans "I understand that my balance and history will be deleted." %}</span>
+                            <span>{% trans "I understand that my comments, balance and history will be deleted." %}</span>
                         </label>
                         <div><button type="submit" class="btn btn-sm">{% trans "Delete my account" %}</button></div>
                     </form>

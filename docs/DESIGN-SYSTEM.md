@@ -142,6 +142,7 @@ Classes (use these, don't restyle):
 | Aurora (`.aurora` + `.aurora--hero/--page/--cta`) | site.css | section background glow |
 | Khiva starfield (`static/js/starfield.js` + `.sf-wrap`, `.*--sf` modifiers) | home; blog posts (their own motifs, §12 of the law) | scroll-morph canvas background — law: [starfield-implementation.md](starfield-implementation.md) |
 | Post cover hero (`.post-hero--cover` + `--post-cover`) | blog post | the cover as the hero's backdrop under a token-derived scrim; a CSS background on purpose, so the post starfield paints over it |
+| Language switch (`.lang-switch`, `site_languages` context var) | base.html | collapsed to the current language; the others slide out to the left on hover/focus (wide screens, nothing else moves) or drop down with their own names on tap (≤ 900px) |
 | Header visitor (`.user-chip`, `viewer` context var) | base.html | who is signed in (picture + first name + menu); a guest sees `.btn-primary.btn-sm` "Sign in" |
 | `.section-head` | site.css | every web section header (eyebrow + display-md + side action) |
 | `.page-hero` | site.css | every inner page top |

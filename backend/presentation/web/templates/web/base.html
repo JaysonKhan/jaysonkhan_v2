@@ -285,14 +285,20 @@
                     <a href="{% url 'contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">{% trans "Contact" %}</a>
                 </nav>
 
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <div class="lang-switch lang-switch--desktop">
-                        {% for code, name in LANGUAGES %}
-                        <a href="/{{ code }}{{ request.path|slice:'3:' }}"
-                           class="lang-pill{% if code == LANGUAGE_CODE %} active{% endif %}"
-                           data-lang-switch
-                           aria-label="{{ name }}">{{ code|upper }}</a>
-                        {% endfor %}
+                <div class="site-header__actions">
+                    {% comment %}Language: collapsed to the current one. On wide screens it opens to the other
+                    languages on hover or keyboard focus; on small screens and touch a tap opens them as a
+                    dropdown with their names (the script below toggles .is-open).{% endcomment %}
+                    <div class="lang-switch" id="lang-switch">
+                        <button type="button" class="lang-switch__current" id="lang-current" aria-haspopup="true" aria-expanded="false" aria-controls="lang-options" aria-label="{% trans 'Language' %}: {{ LANGUAGE_CODE|upper }}">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-3.3 3.4-3.3 15.6 0 19M12 2.5c3.3 3.4 3.3 15.6 0 19"/></svg>
+                            <span>{{ LANGUAGE_CODE|upper }}</span>
+                        </button>
+                        <div class="lang-switch__options" id="lang-options">
+                            {% for code, name in site_languages %}{% if code != LANGUAGE_CODE %}
+                            <a href="/{{ code }}{{ request.path|slice:'3:' }}" class="lang-pill" data-lang-switch aria-label="{{ name }}"><span>{{ code|upper }}</span><span class="lang-pill__name" aria-hidden="true">{{ name }}</span></a>
+                            {% endif %}{% endfor %}
+                        </div>
                     </div>
                     {% comment %}Who is here: a signed-in visitor (Telegram or Google) sees their picture and
                     name with a small menu; a guest sees "Sign in". This replaced the "Hire the studio" CTA.{% endcomment %}
@@ -328,14 +334,6 @@
             </div>
 
             <div class="mobile-nav" id="mobile-nav">
-                    <div class="lang-switch lang-switch--mobile">
-                        {% for code, name in LANGUAGES %}
-                        <a href="/{{ code }}{{ request.path|slice:'3:' }}"
-                           class="lang-pill{% if code == LANGUAGE_CODE %} active{% endif %}"
-                           data-lang-switch
-                           aria-label="{{ name }}">{{ code|upper }}</a>
-                        {% endfor %}
-                    </div>
                 <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% trans "Home" %}</a>
                 <a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">{% trans "About" %}</a>
                 {% if site_settings.apps_section_visible %}
@@ -464,6 +462,21 @@
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
         if (topBtn) topBtn.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+        /* Language switch: a tap or click toggles it; hover and keyboard focus open it through CSS */
+        var lang = document.getElementById("lang-switch");
+        var langBtn = document.getElementById("lang-current");
+        if (lang && langBtn) {
+            var setLang = function(open) {
+                lang.classList.toggle("is-open", open);
+                langBtn.setAttribute("aria-expanded", open ? "true" : "false");
+            };
+            langBtn.addEventListener("click", function() { setLang(!lang.classList.contains("is-open")); });
+            document.addEventListener("click", function(e) { if (!lang.contains(e.target)) setLang(false); });
+            document.addEventListener("keydown", function(e) {
+                if (e.key === "Escape" && lang.classList.contains("is-open")) { setLang(false); langBtn.focus(); }
+            });
+        }
 
         /* Mobile menu */
         var mBtn = document.getElementById('mobile-menu-btn');
