@@ -131,7 +131,8 @@ Classes (use these, don't restyle):
 - Scroll reveal: add class `reveal` (+ optional `transition-delay` stagger ≤ 100ms steps); base.html JS flips to `.in`. Gated behind `prefers-reduced-motion: no-preference` — base style is the visible end-state.
 - Hero entrances: `fade-up` class with `animation-delay` 0.05–0.3s.
 - Infinite loops allowed only for: `dot-live` pulse, ticker scroll, terminal cursor,
-  and the Khiva starfield canvas (home page and blog posts, rAF; honors `prefers-reduced-motion`). Nothing else loops forever.
+  the Khiva starfield canvas (home page and blog posts) and the guests' orbit galaxy on the contact page
+  (`orbit.js`) — both rAF, both honor `prefers-reduced-motion`. Nothing else loops forever.
 
 ---
 
@@ -141,7 +142,9 @@ Classes (use these, don't restyle):
 |---|---|---|
 | Aurora (`.aurora` + `.aurora--hero/--page/--cta`) | site.css | section background glow |
 | Khiva starfield (`static/js/starfield.js` + `.sf-wrap`, `.*--sf` modifiers) | home; blog posts (their own motifs, §12 of the law) | scroll-morph canvas background — law: [starfield-implementation.md](starfield-implementation.md) |
-| Post cover hero (`.post-hero--cover` + `--post-cover`) | blog post | the cover as the hero's backdrop under a token-derived scrim; a CSS background on purpose, so the post starfield paints over it |
+| Guests' orbit galaxy (`static/js/orbit.js` + `.orbit-stage`, `.orbit-sky`) | contact | visitors as planets round the owner; the orbits are belts of star dust on two canvases (behind / in front of the sun), comet tails, assembly on first view, slows and names a guest on hover |
+| Company logo tile (`partials/company_logo.html`, `.exp-logo`) | home experience rows, about work story | `Experience.company_logo` or the company's initial; the row/link opens `company_url` |
+| Post cover hero (`.post-hero--cover`, `.case-hero--cover` + `--hero-cover`, `.hero-view`) | blog post, project page | the cover as the hero's backdrop under a token-derived scrim; a CSS background on purpose, so the post starfield paints over it |
 | Language switch (`.lang-switch`, `site_languages` context var) | base.html | collapsed to the current language; the others slide out to the left on hover/focus (wide screens, nothing else moves) or drop down with their own names on tap (≤ 900px) |
 | Header visitor (`.user-chip`, `viewer` context var) | base.html | who is signed in (picture + first name + menu); a guest sees `.btn-primary.btn-sm` "Sign in" |
 | `.section-head` | site.css | every web section header (eyebrow + display-md + side action) |

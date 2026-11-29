@@ -1,0 +1,2 @@
+{% comment %}A company's logo tile (Experience.company_logo), or its initial when there is no logo.
+Pass `exp`.{% endcomment %}{% if exp.company_logo %}<img src="{{ exp.company_logo.url }}" alt="" class="exp-logo" width="44" height="44" loading="lazy" decoding="async">{% else %}<span class="exp-logo" aria-hidden="true">{{ exp.company|first|upper }}</span>{% endif %}

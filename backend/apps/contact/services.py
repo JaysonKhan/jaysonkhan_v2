@@ -8,12 +8,15 @@ logger = logging.getLogger(__name__)
 
 class ContactRepository:
     @staticmethod
-    def create_message(name, email, subject, message):
+    def create_message(name, email, subject, message, sender=None):
+        """`sender` is the signed-in visitor (interactions.identity.Actor) or None for a guest."""
         return ContactMessage.objects.create(
             name=name,
             email=email,
             subject=subject,
-            message=message
+            message=message,
+            telegram=sender.telegram if sender else None,
+            account=sender.account if sender else None,
         )
 
 
@@ -21,13 +24,13 @@ class ContactService:
     def __init__(self, repository: ContactRepository):
         self.repository = repository
 
-    def send_contact_message(self, name, email, subject, message):
+    def send_contact_message(self, name, email, subject, message, sender=None):
         """
-        1. Save message to DB
+        1. Save message to DB (linked to `sender`, the signed-in visitor, when there is one)
         2. Send confirmation email to user
         3. Send notification to site owner
         """
-        msg = self.repository.create_message(name, email, subject, message)
+        msg = self.repository.create_message(name, email, subject, message, sender=sender)
 
         # Send confirmation to the person who submitted the form
         self._send_confirmation_email(name, email)

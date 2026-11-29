@@ -45,14 +45,15 @@ scrim sit below it (z -1), so the stars shine over the picture and under the wor
     {# ========================== POST HERO ========================== #}
     {% comment %}The cover is the hero's backdrop: a CSS background (see .post-hero--cover for why
     it is not an <img>), preloaded from <head>. Without a cover the hero keeps the aurora.{% endcomment %}
-    <section class="post-hero{% if post.featured_image %} post-hero--cover{% endif %}"{% if post.featured_image %} style="--post-cover: url('{{ post.featured_image.url }}');"{% endif %}>
+    <section class="post-hero{% if post.featured_image %} post-hero--cover{% endif %}"{% if post.featured_image %} style="--hero-cover: url('{{ post.featured_image.url }}');"{% endif %}>
         {% if not post.featured_image %}
         <div class="aurora aurora--page" aria-hidden="true">
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
         {% endif %}
-        <div class="container post-wide sf-wrap">
+        <div class="container sf-wrap">
             <div class="post-hero__inner">
+                {% if post.featured_image %}{% include 'web/partials/hero_cover_view.html' with image=post.featured_image caption=post.title %}{% endif %}
                 <a href="{% url 'blog_list' %}" class="back-link">← {% trans "Back to journal" %}</a>
                 <div class="post-hero__meta">
                     {% if post.category %}<span class="tag">{{ post.category.name }}</span>{% endif %}
@@ -78,7 +79,7 @@ scrim sit below it (z -1), so the stars shine over the picture and under the wor
     {# ========================== CONTENT ========================== #}
     {% if post.content_rich %}
     <section class="section" style="padding-top: 56px;">
-        <div class="container post-wide">
+        <div class="container">
             <article class="post-body reveal">
                 {{ post.content_rich|safe }}
             </article>
@@ -118,7 +119,7 @@ scrim sit below it (z -1), so the stars shine over the picture and under the wor
 
     {# ========================== INTERACTIONS ========================== #}
     <section style="border-top: 1px solid var(--line-1); padding: clamp(40px, 5vw, 64px) 0;">
-        <div class="container post-wide">
+        <div class="container">
             {% include 'web/partials/interactions.html' with app_label=app_label model_name=model_name object_id=object_id comments=comments like_count=like_count user_liked=user_liked %}
         </div>
     </section>

@@ -51,7 +51,7 @@ class ProjectAdmin(TranslationAdmin, UnfoldModelAdmin):
         ('Basic Info', {
             'fields': (
                 'title', 'slug', 'short_description', 'description_rich',
-                'image', 'is_featured', 'is_visible', 'order',
+                'image', 'logo', 'is_featured', 'is_visible', 'order',
             ),
         }),
         ('Store Links', {

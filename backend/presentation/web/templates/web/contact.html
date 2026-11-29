@@ -64,6 +64,7 @@
                         <label for="id_message">{% trans "About your project" %}</label>
                         <textarea name="message" id="id_message" rows="6" required placeholder="...">{{ form_data.message }}</textarea>
                     </div>
+                    {% if viewer %}<p class="mono-label contact-linked">{% blocktrans with name=viewer.display_name %}This message will be linked to your account: {{ name }}{% endblocktrans %}</p>{% endif %}
                     <button type="submit" class="btn btn-primary">{% trans "Send" %}
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </button>
@@ -120,9 +121,8 @@
             </div>
             <div class="orbit-stage reveal" id="orbit-stage" role="img"
                  aria-label="{% translate 'Telegram guests orbiting around Jayson Khan' %}">
-                <div class="orbit-guide" style="width: 42%; aspect-ratio: 1/1;" aria-hidden="true"></div>
-                <div class="orbit-guide" style="width: 65%; aspect-ratio: 1/1;" aria-hidden="true"></div>
-                <div class="orbit-guide" style="width: 88%; aspect-ratio: 1/1;" aria-hidden="true"></div>
+                {% comment %}The orbits themselves are drawn by orbit.js: belts of star dust on two canvases
+                (behind and in front of the sun) that it adds to this stage.{% endcomment %}
                 <div class="orbit-sun">
                     <img src="{% static 'images/jayson-orbit.jpg' %}" alt="{{ site_settings.site_author }}">
                 </div>

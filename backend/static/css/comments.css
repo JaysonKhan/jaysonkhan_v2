@@ -1,5 +1,5 @@
 /* Shared project/blog discussion, using XIVA INK tokens. */
-.discussion { max-width: 960px; margin: 0 auto; padding-top: 40px; border-top: 1px solid var(--line-1); color: var(--fg-1); scroll-margin-top: 110px; }
+.discussion { padding-top: 40px; border-top: 1px solid var(--line-1); color: var(--fg-1); scroll-margin-top: 110px; }
 .discussion [hidden] { display: none !important; }
 .discussion button, .discussion input, .discussion textarea { font-family: var(--font-sans); }
 .discussion button { cursor: pointer; }

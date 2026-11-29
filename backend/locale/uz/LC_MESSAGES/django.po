@@ -1407,3 +1407,12 @@ msgstr "Kommentlarim, balansim va tarixim o'chirilishini tushunaman."
 #: presentation/web/templates/web/base.html
 msgid "Language"
 msgstr "Til"
+
+#: presentation/web/templates/web/partials/hero_cover_view.html
+msgid "View the cover image"
+msgstr "Muqova rasmini ko'rish"
+
+#: presentation/web/templates/web/contact.html
+#, python-format
+msgid "This message will be linked to your account: %(name)s"
+msgstr "Bu xabar hisobingizga bog'lanadi: %(name)s"

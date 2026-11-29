@@ -23,7 +23,7 @@ from core.bot_i18n import t
 from core.emoji import ce
 from core.services import SiteSettingsService
 from django.conf import settings
-from interactions.identity import actor_of
+from interactions.identity import Actor, actor_of
 
 from .lang import owner_lang, resolve_lang
 from .telegram_api import TelegramBotAPI
@@ -327,6 +327,18 @@ class NotificationService:
             'adm.contact_new', lang, icon=ce('contact_msg', '📩'),
             name=name, email=email, subject=subject, body=body,
         )
+        # A signed-in sender: say which identity it is (Telegram: name, @username and id; a Google
+        # account: its name and row id — never its e-mail), and tie the note to it.
+        sender = None
+        if contact.telegram_id:
+            sender = Actor(telegram=contact.telegram)
+            username = f' @{escape(contact.telegram.username)}' if contact.telegram.username else ''
+            who = f'{escape(sender.display_name)}{username} · Telegram <code>{contact.telegram.telegram_id}</code>'
+        elif contact.account_id:
+            sender = Actor(account=contact.account)
+            who = f'{escape(sender.display_name)} · Google #{contact.account_id}'
+        if sender:
+            text += '\n' + t('adm.contact_account', lang, who=who)
         try:
             from django.urls import reverse
             path = reverse('admin:contact_contactmessage_changelist')
@@ -335,7 +347,7 @@ class NotificationService:
             admin_prefix = getattr(settings, 'ADMIN_URL_PREFIX', 'admin/').rstrip('/') + '/'
             admin_url = f'{self._domain}/{admin_prefix}contact/contactmessage/'
         button = {'inline_keyboard': [[{'text': t('adm.contact_open', lang), 'url': admin_url}]]}
-        self._send_to_admin_group(text, profile=None, event_type='contact', reply_markup=button, site=site)
+        self._send_to_admin_group(text, profile=sender, event_type='contact', reply_markup=button, site=site)
 
     def log_service_feedback(self, feedback) -> None:
         """New feedback from a My Services app (apptelemetry). The e-mail is never included."""

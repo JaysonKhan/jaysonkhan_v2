@@ -203,6 +203,12 @@
   outline: none;
 }
 
+/* Contact form: tells a signed-in visitor the message is tied to their account */
+.contact-linked {
+  display: block;
+  margin-bottom: 16px;
+}
+
 /* Sign-in page: the two ways in, side by side */
 .signin__ways {
   display: flex;
@@ -848,6 +854,38 @@
   flex-direction: column;
   gap: 6px;
 }
+/* A company's logo tile: Experience.company_logo, or the company's initial (partials/company_logo.html) */
+.exp-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  object-fit: cover;
+  background: var(--bg-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.exp-row__company,
+.exp-row__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.exp-row__link {
+  transition: color 0.3s var(--ease-out);
+}
+.exp-row__link:hover,
+.exp-row__link:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
 .exp-row__title {
   font-family: var(--font-display);
   font-style: italic;
@@ -1478,8 +1516,10 @@
    Both are this block's own background and the hero is NOT positioned, so they paint under the
    post starfield canvas (fixed, z-0) while the text (.sf-wrap, z-1) stays above it. An <img>,
    opacity, mask or filter here would lift the picture over the stars (each paints at z-0 or
-   makes a stacking context). The URL comes from the template as --post-cover. */
-.post-hero--cover {
+   makes a stacking context). The URL comes from the template as --hero-cover.
+   Project pages use the same backdrop (.case-hero--cover). */
+.post-hero--cover,
+.case-hero--cover {
   position: static;
   display: flex;
   align-items: flex-end;
@@ -1491,13 +1531,68 @@
       color-mix(in oklab, var(--bg-0) 73%, transparent) 55%,
       var(--bg-0) 100%
     ),
-    var(--post-cover);
+    var(--hero-cover);
   background-size: cover;
   background-position: center;
 }
 .post-hero--cover .back-link,
-.post-hero--cover .post-hero__date {
+.post-hero--cover .post-hero__date,
+.case-hero--cover .back-link,
+.case-hero--cover .case-hero__sub {
   color: var(--fg-1);
+}
+.case-hero--cover > .container {
+  width: 100%;
+}
+/* The backdrop picture as a thumbnail in the hero's top right corner; a click opens it in full. */
+.hero-view {
+  position: absolute;
+  top: clamp(56px, 7vw, 88px);
+  right: 0;
+  width: 96px;
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--bg-2);
+  color: var(--fg-0);
+  cursor: zoom-in;
+  transition: border-color 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+.case-hero__inner > .hero-view {
+  right: clamp(20px, 4vw, 56px); /* this inner box is the container itself: stay inside its padding */
+}
+.hero-view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-view svg {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 3px;
+  box-sizing: content-box;
+  border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--bg-0) 72%, transparent);
+}
+.hero-view:hover,
+.hero-view:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  outline: none;
+}
+.case-hero__logo {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin-top: 28px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-2);
+  object-fit: cover;
+  background: var(--bg-2);
 }
 .post-hero__inner {
   position: relative;
@@ -1552,15 +1647,6 @@
   letter-spacing: 0.1em;
 }
 
-.post-narrow {
-  max-width: 760px;
-  margin: 0 auto;
-}
-/* Blog article column: wide, so big screens are used rather than left as margins. */
-.post-wide {
-  max-width: 1200px;
-  margin: 0 auto;
-}
 .post-body {
   font-size: clamp(17.5px, 0.3vw + 14px, 19px);
   line-height: 1.85;
@@ -2405,20 +2491,25 @@
 .orbit-stage {
   position: relative;
   width: 100%;
-  max-width: 720px;
-  height: clamp(300px, 52vw, 430px);
+  height: clamp(320px, 46vw, 560px);
   margin: 8px auto 0;
   overflow: visible;
+  touch-action: pan-y;
 }
-/* Orbita yo'l-chizig'i (ellips) */
-.orbit-guide {
+/* Orbitalar — yulduz changi: orbit.js ikki canvas qo'shadi, biri quyosh ortida, biri oldida
+   (zarralar quyoshni aylanib o'tadi). Sayyoralar: ortdagi z-10, oldingi z-30. */
+.orbit-sky {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  border: 1px solid var(--line-2);
-  border-radius: 50%;
-  transform: translate(-50%, -50%) scaleY(0.42);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+}
+.orbit-sky--back {
+  z-index: 5;
+}
+.orbit-sky--front {
+  z-index: 25;
 }
 /* Quyosh — egasining rasmi */
 .orbit-sun {
@@ -2426,8 +2517,8 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: clamp(76px, 15vw, 104px);
-  height: clamp(76px, 15vw, 104px);
+  width: clamp(76px, 11vw, 128px);
+  height: clamp(76px, 11vw, 128px);
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid var(--accent);
@@ -2461,8 +2552,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(38px, 7.2vw, 52px);
-  height: clamp(38px, 7.2vw, 52px);
+  width: clamp(38px, 5.4vw, 64px);
+  height: clamp(38px, 5.4vw, 64px);
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid var(--line-3);
@@ -3147,6 +3238,10 @@ html.tm-open {
 .bio-story__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(28px, 6vw, 88px); padding-block: clamp(40px, 6vw, 80px); border-bottom: 1px solid var(--line-1); }
 .bio-story__heading { display: flex; flex-direction: column; gap: 16px; }
 .bio-story__row .about-copy p { max-width: 65ch; }
+/* The companies of the work story, under its heading: logo + name, each opens the company's site */
+.bio-companies { display: grid; gap: 10px; margin-top: 12px; list-style: none; padding: 0; }
+.bio-company { display: inline-flex; align-items: center; gap: 14px; color: var(--fg-1); font-size: 15.5px; font-weight: 500; transition: color 0.3s var(--ease-out); }
+a.bio-company:hover, a.bio-company:focus-visible { color: var(--accent); outline: none; }
 .bio-work-link { align-self: flex-start; }
 .bio-story__row, #stack, #faq { scroll-margin-top: 100px; }
 .bio-names { padding: 0 clamp(24px, 3vw, 38px); }

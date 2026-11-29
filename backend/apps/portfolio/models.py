@@ -43,6 +43,10 @@ class Project(models.Model):
         help_text="One-liner for project cards (falls back to truncated description)"
     )
     image = models.ImageField(upload_to='projects/', blank=True, null=True)
+    logo = models.ImageField(
+        upload_to='projects/logos/', blank=True, null=True,
+        help_text="Project logo (square works best) — shown in the project page's hero.",
+    )
 
     app_store_url = models.URLField(blank=True, help_text="Apple App Store link")
     play_store_url = models.URLField(blank=True, help_text="Google Play Store link")

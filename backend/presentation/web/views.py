@@ -200,6 +200,7 @@ class AboutView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['bio'] = get_bio(get_language())
+        context['experience'] = PortfolioRepository.get_all_experience()  # the companies beside the work story
         context['name_groups'] = NAME_GROUPS
         context['skill_groups'] = SKILL_GROUPS
         return context
@@ -404,7 +405,7 @@ class ContactView(TemplateView):
 
         try:
             contact_service = ContactService(ContactRepository())
-            contact_service.send_contact_message(name, email, subject, message)
+            contact_service.send_contact_message(name, email, subject, message, sender=current_actor(request))
         except Exception:
             logger.exception('Contact form submission failed')
             messages.error(request, 'Something went wrong. Please try again later.')

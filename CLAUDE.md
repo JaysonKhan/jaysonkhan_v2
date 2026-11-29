@@ -102,11 +102,15 @@ jaysonkhan_v2/
   is a general shell (who is signed in, signing out, deleting); each service adds its own block: a partial
   `web/account/_<service>.html` plus a context function in `account_views` (today `_livebridge.html` /
   `_livebridge_context`: balance, top-up, devices, history). Keep service-specific wording and data out of the shell.
+- **Contact messages keep their sender** — `ContactMessage.telegram` / `.account` are set from `current_actor` when the
+  sender is signed in (whatever name they typed); the owner's Telegram note names the identity, never a Google e-mail.
 - **Gallery wall is for signed-in visitors (2026-11-29, owner's decision)** — `views.can_see_gallery` (a visitor, or
   staff): a guest gets no frame in the HTML, `gallery_feed` answers 401 and the sitemap lists no gallery frame. The
   media files themselves are still served by nginx to anyone who has the URL.
-- **Blog post page (2026-11-29)** — the cover (`featured_image`) is the hero's CSS background (`--post-cover`; NOT an
-  `<img>` — see `.post-hero--cover` in site.css for the stacking reason), the article column is `.post-wide`, and each
+- **Blog post page (2026-11-29)** — the cover (`featured_image`) is the hero's CSS background (`--hero-cover`; NOT an
+  `<img>` — see `.post-hero--cover` in site.css for the stacking reason) and a thumbnail opens it in full
+  (`partials/hero_cover_view.html` + lightbox.js). Project pages use the same hero (`.case-hero--cover`, `Project.image`)
+  plus `Project.logo`. Pages use the plain `.container` — no narrower inner columns (owner: one width site-wide). Each
   post has its own starfield: `Post.star_motifs` (comma-separated motif keys or short words, picked with chips in the
   admin; empty = guessed from category, tags and title) → `blog/star_motifs.py` (the only home of the drawings) →
   `XIVA_STARFIELD.shapes` in `starfield.js` (docs/starfield-implementation.md §12).

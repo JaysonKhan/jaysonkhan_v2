@@ -136,3 +136,78 @@ class ContactFormSpamTest(TestCase):
         cache.clear()
         self._post(referral_code='http://bot.example')
         self.assertEqual(ContactMessage.objects.count(), 1)
+
+
+class ContactSenderLinkTest(TestCase):
+    """A message from a signed-in visitor stays tied to that identity, whatever name they typed."""
+
+    def setUp(self):
+        from core.models import SiteSettings
+        from django.core.cache import cache
+        SiteSettings.load()
+        cache.clear()  # the per-address rate limit lives in the cache
+
+    def send(self, client=None, **fields):
+        from django.urls import reverse
+        data = {'name': 'Someone Else', 'email': 'typed@example.com', 'message': 'Hello, I have a question about UzExam.'}
+        return (client or self.client).post(reverse('contact'), {**data, **fields})
+
+    def test_a_guest_message_has_no_sender(self):
+        from contact.models import ContactMessage
+        self.assertEqual(self.send().status_code, 200)
+        message = ContactMessage.objects.get()
+        self.assertIsNone(message.telegram)
+        self.assertIsNone(message.account)
+
+    def test_a_google_account_and_a_telegram_visitor_are_linked(self):
+        from contact.models import ContactMessage
+        from livebridge.models import Account
+        from livebridge.session import SESSION_KEY
+        from telegram.models import TelegramEntity
+
+        account = Account.objects.create(google_sub='g-1', email='private@example.com', name='Gulnora Karimova')
+        session = self.client.session
+        session[SESSION_KEY] = account.pk
+        session.save()
+        page = self.client.get('/en/contact/').content.decode()
+        self.assertIn('This message will be linked to your account: Gulnora Karimova', page)
+        self.send()
+        self.assertEqual(ContactMessage.objects.get().account, account)
+        self.assertEqual(ContactMessage.objects.get().name, 'Someone Else')  # what they typed is kept as typed
+
+        visitor = TelegramEntity.objects.create(telegram_id=4242, first_name='Temur', username='temur_dev')
+        other = self.client_class()
+        session = other.session
+        session['tg_profile_id'] = visitor.pk
+        session.save()
+        self.send(other, message='A second, different message from Telegram.')
+        self.assertEqual(ContactMessage.objects.order_by('-pk').first().telegram, visitor)
+
+    def test_the_owner_note_names_the_account_without_its_email(self):
+        from unittest import mock
+
+        from contact.models import ContactMessage
+        from interactions.notifications.service import NotificationService
+        from livebridge.models import Account
+        from telegram.models import TelegramEntity
+
+        service = NotificationService()
+        sent = {'ok': True, 'result': {'message_id': 77}}
+
+        def note_for(**link):
+            message = ContactMessage.objects.create(name='N', email='typed@example.com', subject='S', message='M', **link)
+            with mock.patch('interactions.notifications.service.SiteSettingsService.get') as site, \
+                    mock.patch.object(service.api, 'send_message', return_value=sent) as send, \
+                    mock.patch('interactions.models.AdminLogMessage.objects.create'):
+                site.return_value = mock.Mock(telegram_admin_group_id=-100, admin_notify_contacts=True)
+                service.log_contact_message(message)
+            return send.call_args.args[1]
+
+        account = Account.objects.create(google_sub='g-2', email='private@example.com', name='Gulnora Karimova')
+        google_note = note_for(account=account)
+        self.assertIn(f'Gulnora Karimova · Google #{account.pk}', google_note)
+        self.assertNotIn('private@example.com', google_note)
+
+        visitor = TelegramEntity.objects.create(telegram_id=4242, first_name='Temur', username='temur_dev')
+        self.assertIn('Temur @temur_dev · Telegram <code>4242</code>', note_for(telegram=visitor))
+        self.assertNotIn('Hisob', note_for())  # a guest: no account line

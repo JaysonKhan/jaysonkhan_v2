@@ -171,7 +171,8 @@ class PostStarfieldAndCoverTest(TestCase):
         try:
             html = self.client.get(reverse('blog_detail', args=[covered.slug])).content.decode()
             self.assertIn('post-hero--cover', html)
-            self.assertIn(f"--post-cover: url('{covered.featured_image.url}')", html)
+            self.assertIn(f"--hero-cover: url('{covered.featured_image.url}')", html)
+            self.assertIn(f'class="hero-view" data-lightbox data-full="{covered.featured_image.url}"', html)
             self.assertIn(f'<link rel="preload" as="image" href="{covered.featured_image.url}"', html)
             self.assertNotIn('case-media', html)
             self.assertNotIn('aurora--page', html)
@@ -181,4 +182,5 @@ class PostStarfieldAndCoverTest(TestCase):
     def test_without_a_cover_the_hero_keeps_the_aurora(self):
         html = self.client.get(reverse('blog_detail', args=[self.post().slug])).content.decode()
         self.assertNotIn('post-hero--cover', html)
+        self.assertNotIn('hero-view', html)
         self.assertIn('aurora--page', html)

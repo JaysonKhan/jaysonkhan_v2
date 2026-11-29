@@ -194,8 +194,8 @@
                     <span class="exp-row__num">{{ forloop.counter|stringformat:"02d" }}</span>
                     <div class="exp-row__who">
                         <h3 class="exp-row__title">{{ exp.position }}</h3>
-                        <span class="mono-label">
-                            {% if exp.company_url %}<a href="{{ exp.company_url }}" target="_blank" rel="noopener">{{ exp.company }}</a>{% else %}{{ exp.company }}{% endif %}{% if exp.location %} · {{ exp.location }}{% endif %}
+                        <span class="mono-label exp-row__company">
+                            {% if exp.company_url %}<a href="{{ exp.company_url }}" target="_blank" rel="noopener" class="exp-row__link">{% include 'web/partials/company_logo.html' %}{{ exp.company }}</a>{% else %}{% include 'web/partials/company_logo.html' %}{{ exp.company }}{% endif %}{% if exp.location %} · {{ exp.location }}{% endif %}
                         </span>
                     </div>
                     <p class="exp-row__desc">{{ exp.description }}</p>

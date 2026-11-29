@@ -378,3 +378,60 @@ class PartnerUtmFilterTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         html = resp.content.decode()
         self.assertIn('https://uzexam.uz/?utm_source=jaysonkhan&amp;utm_medium=referral&amp;utm_campaign=project_detail', html)
+
+
+class ProjectHeroAndCompanyLogosTest(TestCase):
+    """The project page's cover hero and logo; the companies shown with the work history."""
+
+    GIF = (b'GIF87a\x01\x00\x01\x00\x80\x01\x00\x00\x00\x00ccc,\x00\x00'
+           b'\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;')
+
+    def upload(self, name):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        return SimpleUploadedFile(name, self.GIF, content_type='image/gif')
+
+    def test_a_project_with_a_cover_and_logo_shows_both_in_its_hero(self):
+        from django.urls import reverse
+        from portfolio.models import Project
+        project = Project.objects.create(title='Covered', slug='covered', short_description='s', is_visible=True,
+                                         image=self.upload('cover.gif'), logo=self.upload('logo.gif'))
+        try:
+            html = self.client.get(reverse('project_detail', args=['covered'])).content.decode()
+            self.assertIn('case-hero case-hero--cover', html)
+            self.assertIn(f"--hero-cover: url('{project.image.url}')", html)
+            self.assertIn(f'class="hero-view" data-lightbox data-full="{project.image.url}"', html)
+            self.assertIn(f'<img src="{project.logo.url}" alt="Covered" class="case-hero__logo"', html)
+            self.assertNotIn('aurora--page', html)
+        finally:
+            project.image.delete(save=False)
+            project.logo.delete(save=False)
+
+    def test_a_project_without_them_keeps_the_plain_hero(self):
+        from django.urls import reverse
+        from portfolio.models import Project
+        Project.objects.create(title='Plain', slug='plain', short_description='s', is_visible=True)
+        html = self.client.get(reverse('project_detail', args=['plain'])).content.decode()
+        self.assertNotIn('case-hero--cover', html)
+        self.assertNotIn('hero-view', html)
+        self.assertNotIn('case-hero__logo', html)
+        self.assertIn('aurora--page', html)
+
+    def test_companies_show_their_logo_and_open_their_site(self):
+        import datetime
+
+        from django.urls import reverse
+        from portfolio.models import Experience
+        linked = Experience.objects.create(company='UzExam.uz', position='Founder', description='d',
+                                           start_date=datetime.date(2026, 4, 1), is_current=True,
+                                           company_url='https://uzexam.uz', company_logo=self.upload('uzexam.gif'))
+        Experience.objects.create(company='Consort Group', position='Engineer', description='d',
+                                  start_date=datetime.date(2026, 6, 1), is_current=True)
+        try:
+            for page in ('about', 'home'):
+                with self.subTest(page=page):
+                    html = self.client.get(reverse(page)).content.decode()
+                    self.assertIn(f'<img src="{linked.company_logo.url}" alt="" class="exp-logo"', html)
+                    self.assertIn('href="https://uzexam.uz" target="_blank" rel="noopener"', html)
+                    self.assertIn('<span class="exp-logo" aria-hidden="true">C</span>', html)  # no logo: the initial
+        finally:
+            linked.company_logo.delete(save=False)

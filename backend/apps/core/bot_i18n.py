@@ -676,6 +676,7 @@ TEXTS: dict[str, dict[str, str]] = {
               "<b>Тема:</b> {subject}\n<b>Сообщение:</b> {body}",
     },
     'adm.contact_open': {'uz': "Admin panelda ko'rish", 'ru': "Открыть в админке"},
+    'adm.contact_account': {'uz': "<b>Hisob:</b> {who}", 'ru': "<b>Аккаунт:</b> {who}"},
     'adm.feedback_new': {
         'uz': "{icon} Yangi fikr ({app}):\n<b>Baho:</b> {rating} · <b>Versiya:</b> {version}\n{body}",
         'ru': "{icon} Новый отзыв ({app}):\n<b>Оценка:</b> {rating} · <b>Версия:</b> {version}\n{body}",

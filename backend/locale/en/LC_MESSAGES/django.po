@@ -1212,3 +1212,12 @@ msgstr ""
 #: presentation/web/templates/web/base.html
 msgid "Language"
 msgstr ""
+
+#: presentation/web/templates/web/partials/hero_cover_view.html
+msgid "View the cover image"
+msgstr ""
+
+#: presentation/web/templates/web/contact.html
+#, python-format
+msgid "This message will be linked to your account: %(name)s"
+msgstr ""

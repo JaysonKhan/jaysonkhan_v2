@@ -1,6 +1,7 @@
 
 from blog.models import Category, Post, Tag
 from contact.models import ContactMessage
+from interactions.identity import current_actor
 from contact.services import ContactRepository, ContactService
 from contact.spam_protection import is_rate_limited, is_spam_content
 from core.services import SiteSettingsService
@@ -147,6 +148,7 @@ class ContactMessageViewSet(
         # so we must NOT also call serializer.save().
         msg = ContactService(ContactRepository()).send_contact_message(
             data['name'], data['email'], data['subject'], data['message'],
+            sender=current_actor(request),
         )
         out = self.get_serializer(msg)
         return Response(out.data, status=status.HTTP_201_CREATED)

@@ -45,7 +45,16 @@ overwrite it. Design: shared portrait/lightbox and XIVA INK tokens (docs/DESIGN-
         <div class="container">
             {% for s in bio.sections %}
             <article class="bio-story__row" id="story-{{ forloop.counter }}">
-                <div class="bio-story__heading reveal"><span class="mono-label">0{{ forloop.counter }}</span><h2 class="display-md">{{ s.h2 }}</h2></div>
+                <div class="bio-story__heading reveal"><span class="mono-label">0{{ forloop.counter }}</span><h2 class="display-md">{{ s.h2 }}</h2>
+                    {% comment %}The first story is the work history: its companies, each opening the company's site.{% endcomment %}
+                    {% if forloop.first and experience %}
+                    <ul class="bio-companies">
+                        {% for exp in experience %}
+                        <li>{% if exp.company_url %}<a href="{{ exp.company_url }}" target="_blank" rel="noopener" class="bio-company">{% include 'web/partials/company_logo.html' %}<span>{{ exp.company }}</span></a>{% else %}<span class="bio-company">{% include 'web/partials/company_logo.html' %}<span>{{ exp.company }}</span></span>{% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
                 <div class="about-copy reveal">{% for p in s.body %}<p>{{ p }}</p>{% endfor %}
                     {% if forloop.last %}<a class="btn bio-work-link" href="{% url 'projects' %}">{% trans "Work" %} ↗</a>{% endif %}
                 </div>
@@ -79,7 +88,7 @@ overwrite it. Design: shared portrait/lightbox and XIVA INK tokens (docs/DESIGN-
     different ways across Latin/Cyrillic scripts, which is exactly why name
     searches miss this site. Mirrors Person.alternateName in base.html.{% endcomment %}
     <section class="section" style="padding-top: 0;">
-        <div class="container post-narrow">
+        <div class="container">
             <details class="card bio-names reveal">
                 <summary class="faq-item__q">{{ bio.aka_title }}</summary>
                 <div class="bio-names__body">

@@ -17,6 +17,7 @@ them off the ImageField would open the file on every render.{% endcomment %}
 {% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block extra_head %}
+{% if project.image %}<link rel="preload" as="image" href="{{ project.image.url }}" fetchpriority="high">{% endif %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -40,12 +41,18 @@ them off the ImageField would open the file on every render.{% endcomment %}
 {% block content %}
 <main>
     {# ========================== CASE HERO ========================== #}
-    <section class="case-hero">
+    {% comment %}Like a blog post: the cover (Project.image) is the hero's backdrop under a scrim, and a
+    thumbnail opens it in full. Without a cover the hero keeps the aurora.{% endcomment %}
+    <section class="case-hero{% if project.image %} case-hero--cover{% endif %}"{% if project.image %} style="--hero-cover: url('{{ project.image.url }}');"{% endif %}>
+        {% if not project.image %}
         <div class="aurora aurora--page" aria-hidden="true">
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
+        {% endif %}
         <div class="container case-hero__inner">
+            {% if project.image %}{% include 'web/partials/hero_cover_view.html' with image=project.image caption=project.title %}{% endif %}
             <a href="{% url 'projects' %}" class="back-link">← {% trans "Back to work" %}</a>
+            {% if project.logo %}<img src="{{ project.logo.url }}" alt="{{ project.title }}" class="case-hero__logo" width="72" height="72">{% endif %}
             <div class="case-hero__meta">
                 <span class="tag kind-badge--{{ project.kind }}">{{ project.kind_label }}</span>
                 <span class="mono" style="font-size: 11.5px; color: var(--fg-4); letter-spacing: 0.1em;">{{ project.created_at|date:"Y" }}</span>
