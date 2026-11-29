@@ -19,12 +19,20 @@
   height: 72px;
   gap: 24px;
 }
-/* The right side of the bar: language switch, sign-in or the visitor, the mobile menu button */
+/* The right side of the bar: language switch, sign-in or the visitor, the mobile menu button.
+   The first three share one height (--header-control), so they sit on one line as equals:
+   the language pill inside its ring is as tall as the avatar inside the visitor chip. */
 .site-header__actions {
+  --header-control: 40px;
   display: flex;
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+}
+.site-header__actions > .btn-sm {
+  height: var(--header-control);
+  padding-top: 0;
+  padding-bottom: 0;
 }
 .brand {
   display: flex;
@@ -65,7 +73,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
+  height: var(--header-control);
   padding: 3px 14px 3px 3px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
@@ -263,6 +271,7 @@
   display: flex;
   flex-direction: row-reverse; /* DOM: current, then the others; on screen the others come first */
   align-items: center;
+  height: var(--header-control);
   border: 1px solid var(--line-2);
   border-radius: 999px;
   padding: 3px;
@@ -273,9 +282,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 100%;
   border: none;
   border-radius: 999px;
-  padding: 4px 9px;
+  padding: 0 12px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.08em;
@@ -286,6 +296,7 @@
 .lang-switch__options {
   display: flex;
   gap: 2px;
+  height: 100%;
   width: 0;
   opacity: 0;
   overflow: hidden;
@@ -293,9 +304,10 @@
 }
 .lang-switch__options .lang-pill {
   flex: 1 0 0;
-  padding-left: 0;
-  padding-right: 0;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 .lang-switch:focus-within,
 .lang-switch.is-open {
@@ -1366,15 +1378,6 @@
 }
 .case-aside .btn {
   justify-content: center;
-}
-.case-media {
-  padding: 0;
-  overflow: hidden;
-}
-.case-media img {
-  width: 100%;
-  display: block;
-  border-radius: var(--r-lg);
 }
 
 .next-proj {
@@ -2986,6 +2989,24 @@ html.tm-open {
 .tm-overlay.is-open .tm-backdrop {
   opacity: 0.95;
 }
+/* "Thanos" opening (dust.js): one canvas of particles over the element that assembles from dust.
+   Below the site header (50); inside the team overlay it sits above the panel. */
+.dust-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* A page top marked data-dust-in assembles when the page opens (partials/dust_in_head.html):
+   hidden until the script has put its mask on, and the dust replaces the usual fade-up. */
+html.dust-pending [data-dust-in] {
+  visibility: hidden;
+}
+html.dust-on [data-dust-in] .fade-up {
+  animation: none;
+}
 .tm-panel {
   position: fixed;
   inset: 0;
@@ -3275,7 +3296,7 @@ a.bio-company:hover, a.bio-company:focus-visible { color: var(--accent); outline
   .lang-switch:hover,
   .lang-switch:focus-within,
   .lang-switch.is-open { margin-left: 0; }
-  .lang-switch__current { min-height: 38px; }
+  .site-header__actions { --header-control: 44px; }
   .lang-switch__options,
   .lang-switch:hover .lang-switch__options,
   .lang-switch:focus-within .lang-switch__options,
@@ -3286,6 +3307,7 @@ a.bio-company:hover, a.bio-company:focus-visible { color: var(--accent); outline
     right: 0;
     z-index: 60;
     flex-direction: column;
+    height: auto;
     width: auto;
     min-width: 180px;
     margin: 0;
@@ -3302,11 +3324,11 @@ a.bio-company:hover, a.bio-company:focus-visible { color: var(--accent); outline
     display: flex;
     flex: none;
     align-items: center;
+    justify-content: flex-start;
     gap: 14px;
     min-height: 44px;
     padding: 0 12px;
     border-radius: var(--r-md);
-    text-align: left;
   }
   .lang-switch__options .lang-pill:hover,
   .lang-switch__options .lang-pill:focus-visible { background: var(--bg-3); }
@@ -3840,7 +3862,9 @@ a.bio-company:hover, a.bio-company:focus-visible { color: var(--accent); outline
 }
 @media (max-width: 900px) {
   .user-chip > summary {
-    padding: 3px;
+    width: var(--header-control);
+    justify-content: center;
+    padding: 0;
   }
   .user-chip__name {
     display: none;

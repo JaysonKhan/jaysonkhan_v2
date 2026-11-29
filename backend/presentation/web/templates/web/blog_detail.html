@@ -35,6 +35,7 @@ the ImageField would open the file on every render.{% endcomment %}
   "keywords": "{% for tag in post.tags.all %}{{ tag.name|escapejs }}{% if not forloop.last %}, {% endif %}{% endfor %}"{% endif %}
 }
 </script>
+{% include 'web/partials/dust_in_head.html' %}
 {% endblock %}
 
 {% block content %}
@@ -51,7 +52,7 @@ scrim sit below it (z -1), so the stars shine over the picture and under the wor
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
         {% endif %}
-        <div class="container sf-wrap">
+        <div class="container sf-wrap" data-dust-in>
             <div class="post-hero__inner">
                 {% if post.featured_image %}{% include 'web/partials/hero_cover_view.html' with image=post.featured_image caption=post.title %}{% endif %}
                 <a href="{% url 'blog_list' %}" class="back-link">← {% trans "Back to journal" %}</a>

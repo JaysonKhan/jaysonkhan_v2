@@ -1,0 +1,14 @@
+{% load static %}
+{% comment %}"Thanos" entrance (static/js/dust.js) — include in extra_head of a page whose top carries
+data-dust-in: that element assembles from dust when the page opens. It stays hidden until the
+script has started (so it never shows first and then vanishes); the timeout shows it anyway if the
+script cannot load. Visitors who prefer reduced motion get the page as usual.{% endcomment %}
+<script>
+(function () {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var root = document.documentElement;
+    root.classList.add("dust-on", "dust-pending");
+    setTimeout(function () { root.classList.remove("dust-pending"); }, 2500);
+})();
+</script>
+<script src="{% static 'js/dust.js' %}" defer></script>

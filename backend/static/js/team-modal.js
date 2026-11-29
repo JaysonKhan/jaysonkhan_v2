@@ -1,7 +1,9 @@
-/* team-modal.js — jamoa a'zosi detail modali (hero FLIP: karta → panel).
-   Karta bosilganda panel karta o'rnidan markazga "o'sib" chiqadi; ichidagi
-   anime portret bosilganda real portretga crossfade bo'ladi (photo_real
-   bo'lsa; "Tap to reveal" cue). Yopish: backdrop / × / Esc — teskari FLIP.
+/* team-modal.js — jamoa a'zosi detail modali.
+   Ochilish — "Tanos" effekti (dust.js): panel changdan yig'iladi, zarralar bosilgan
+   kartadan uchib chiqadi. Yopilish — teskari FLIP (panel karta o'rniga qaytadi):
+   backdrop / × / Esc. Ichidagi anime portret bosilganda real portretga crossfade
+   bo'ladi (photo_real bo'lsa; "Tap to reveal" cue).
+   prefers-reduced-motion: effektsiz, darhol ochiladi/yopiladi.
    Ma'lumot: {{ team_payload|json_script }} → faqat textContent bilan DOMga
    (XSS yo'q); linklar http(s) validatsiyadan o'tadi.
    rAF-throttle muhitida fallback'lar ochilishni kafolatlaydi (lightbox.js
@@ -18,7 +20,7 @@
   }
   var L = (cfgEl && cfgEl.dataset) || {};
 
-  var OPEN_MS = 420;
+  var OPEN_MS = 420; // yopilish (teskari FLIP) davomiyligi
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var overlay = null;
   var lastCard = null;
@@ -193,47 +195,21 @@
       return;
     }
 
-    // FLIP: panel yakuniy (markaz) holatda o'lchanadi, karta o'rnidan boshlanadi
-    var pr = lb.panel.getBoundingClientRect();
-    var cr = card.getBoundingClientRect();
-    var sx = cr.width / pr.width,
-      sy = cr.height / pr.height;
-    var dx = cr.left - pr.left,
-      dy = cr.top - pr.top;
+    // "Tanos" ochilishi: panel o'z joyida turadi va changdan yig'iladi (dust.js)
     lb.panel.style.transition = "none";
-    lb.panel.style.transformOrigin = "top left";
-    lb.panel.style.transform =
-      "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")";
-
+    lb.panel.style.transform = "none";
+    lb.root.classList.add("is-open");
+    if (!window.XIVA_DUST) return;
     animating = true;
-    void lb.panel.offsetWidth;
-    requestAnimationFrame(function () {
-      lb.root.classList.add("is-open");
-      lb.panel.style.transition =
-        "transform " + OPEN_MS + "ms cubic-bezier(0.16,1,0.3,1)";
-      lb.panel.style.transform = "none";
-    });
-
-    var onEnd = function (e) {
-      if (e.propertyName !== "transform") return;
-      lb.panel.removeEventListener("transitionend", onEnd);
-      if (seq !== openSeq) return; // eskirgan listener (throttle'da kech otiladi)
-      animating = false;
-    };
-    lb.panel.addEventListener("transitionend", onEnd);
-    // Fallback: rAF/transition throttle bo'lsa ham modal ochilib bo'lsin.
-    // Listener'ni BU YERDA ham olib tashlaymiz — aks holda yig'ilib qolib,
-    // renderer uyg'onganda kech otilib keyingi ochilishni buzadi.
-    setTimeout(function () {
-      lb.panel.removeEventListener("transitionend", onEnd);
-      if (seq !== openSeq) return;
-      lb.root.classList.add("is-open");
-      if (animating) {
+    var started = window.XIVA_DUST.assemble(lb.panel, {
+      from: card,
+      layer: lb.root,
+      photo: lb.imgA,
+      done: function () {
         animating = false;
-        lb.panel.style.transition = "none";
-        lb.panel.style.transform = "none";
-      }
-    }, OPEN_MS + 120);
+      },
+    });
+    if (!started) animating = false;
   }
 
   function closeModal() {
@@ -260,6 +236,7 @@
 
     animating = true;
     lb.root.classList.remove("is-open");
+    lb.panel.style.transformOrigin = "top left";
     lb.panel.style.transition =
       "transform " + OPEN_MS + "ms cubic-bezier(0.16,1,0.3,1)";
     lb.panel.style.transform =

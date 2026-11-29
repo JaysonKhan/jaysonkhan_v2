@@ -114,6 +114,12 @@ jaysonkhan_v2/
   post has its own starfield: `Post.star_motifs` (comma-separated motif keys or short words, picked with chips in the
   admin; empty = guessed from category, tags and title) → `blog/star_motifs.py` (the only home of the drawings) →
   `XIVA_STARFIELD.shapes` in `starfield.js` (docs/starfield-implementation.md §12).
+- **"Thanos" opening (2026-11-30)** — `static/js/dust.js` (`XIVA_DUST.assemble(el, {from, layer, photo, duration, done})`):
+  an element assembles from dust — a CSS mask on the element (a left-to-right wave + grain) under one canvas of
+  particles. Opening only, by the owner's decision: the team modal opens with it (closing is the old reverse FLIP) and the
+  top of a blog post / project page plays it when the page opens (`data-dust-in` on the hero container +
+  `partials/dust_in_head.html` in `extra_head`, which hides the element until the script starts and shows it anyway after
+  2.5 s). Don't swap the mask for an SVG filter (measured 5–8 fps on the modal panel); reduced motion = no effect.
 - **i18n** — 14 models registered with `django-modeltranslation` (incl. SiteSettings proxies), real per-language URLs, `hreflang` alternates, plus `Person.alternateName` (10 ism varianti) for SEO.
 - **AI-bot policy** — opposite of EduStats: `robots.txt` BLOCKS AI bots here (not allow).
 - **IndexNow (Bing/Yandex)** — key file `/<INDEXNOW_KEY>.txt` (`core.views.indexnow_key`; the key is public by design). `manage.py indexnow` follows the sitemap and submits only the URLs whose content fingerprint changed since the last accepted run (`ops.IndexNowUrl`; `--limit` 100 = first-run cap, `--dry-run`, `--all`). A rejected POST raises → FAILED `CronRun`, nothing recorded, next run retries (a first-day 403 `SiteVerificationNotCompleted` is expected). Server only — a local DB has other content, use `--dry-run`.

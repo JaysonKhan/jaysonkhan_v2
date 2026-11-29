@@ -179,6 +179,12 @@ class PostStarfieldAndCoverTest(TestCase):
         finally:
             covered.featured_image.delete(save=False)
 
+    def test_the_hero_assembles_from_dust_when_the_page_opens(self):
+        html = self.client.get(reverse('blog_detail', args=[self.post().slug])).content.decode()
+        self.assertIn('<div class="container sf-wrap" data-dust-in>', html)
+        self.assertIn('"dust-on", "dust-pending"', html)  # hidden until the script starts, shown anyway after a timeout
+        self.assertLess(html.index('js/dust.js'), html.index('</head>'))
+
     def test_without_a_cover_the_hero_keeps_the_aurora(self):
         html = self.client.get(reverse('blog_detail', args=[self.post().slug])).content.decode()
         self.assertNotIn('post-hero--cover', html)

@@ -241,6 +241,9 @@ class TeamModalTest(TestCase):
         self.assertContains(resp, 'id="team-data"')
         self.assertContains(resp, 'team/real/nova.jpg')
         self.assertContains(resp, 'team-modal.js')
+        # the modal opens with the dust effect, so its script has to be loaded first
+        html = resp.content.decode()
+        self.assertLess(html.index('js/dust.js'), html.index('js/team-modal.js'))
 
     def test_payload_photo_real_empty_when_missing(self):
         import json
@@ -402,6 +405,7 @@ class ProjectHeroAndCompanyLogosTest(TestCase):
             self.assertIn(f'class="hero-view" data-lightbox data-full="{project.image.url}"', html)
             self.assertIn(f'<img src="{project.logo.url}" alt="Covered" class="case-hero__logo"', html)
             self.assertNotIn('aurora--page', html)
+            self.assertNotIn('case-media', html)  # the cover is the hero's backdrop, not repeated below it
         finally:
             project.image.delete(save=False)
             project.logo.delete(save=False)
@@ -415,6 +419,15 @@ class ProjectHeroAndCompanyLogosTest(TestCase):
         self.assertNotIn('hero-view', html)
         self.assertNotIn('case-hero__logo', html)
         self.assertIn('aurora--page', html)
+
+    def test_the_page_top_assembles_from_dust_when_it_opens(self):
+        from django.urls import reverse
+        from portfolio.models import Project
+        Project.objects.create(title='Dusty', slug='dusty', short_description='s', is_visible=True)
+        html = self.client.get(reverse('project_detail', args=['dusty'])).content.decode()
+        self.assertIn('<div class="container case-hero__inner" data-dust-in>', html)
+        self.assertIn('"dust-on", "dust-pending"', html)  # hidden until the script starts, shown anyway after a timeout
+        self.assertLess(html.index('js/dust.js'), html.index('</head>'))
 
     def test_companies_show_their_logo_and_open_their_site(self):
         import datetime

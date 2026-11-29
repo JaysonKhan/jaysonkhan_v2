@@ -130,6 +130,9 @@ Classes (use these, don't restyle):
 - Easing: always `var(--ease-out)` = `cubic-bezier(0.16, 1, 0.3, 1)`. Durations: hover ~0.3s, reveals 0.8–0.9s.
 - Scroll reveal: add class `reveal` (+ optional `transition-delay` stagger ≤ 100ms steps); base.html JS flips to `.in`. Gated behind `prefers-reduced-motion: no-preference` — base style is the visible end-state.
 - Hero entrances: `fade-up` class with `animation-delay` 0.05–0.3s.
+- "Thanos" opening (`dust.js`): an element assembles from dust once, when it opens — the team modal, and the top of a
+  blog post / project page (`data-dust-in`, where it replaces `fade-up`). About 1 s, opening only (nothing dissolves on
+  close), skipped for `prefers-reduced-motion`. Use it for an opening the visitor asked for, not for decoration.
 - Infinite loops allowed only for: `dot-live` pulse, ticker scroll, terminal cursor,
   the Khiva starfield canvas (home page and blog posts) and the guests' orbit galaxy on the contact page
   (`orbit.js`) — both rAF, both honor `prefers-reduced-motion`. Nothing else loops forever.
@@ -146,7 +149,7 @@ Classes (use these, don't restyle):
 | Company logo tile (`partials/company_logo.html`, `.exp-logo`) | home experience rows, about work story | `Experience.company_logo` or the company's initial; the row/link opens `company_url` |
 | Post cover hero (`.post-hero--cover`, `.case-hero--cover` + `--hero-cover`, `.hero-view`) | blog post, project page | the cover as the hero's backdrop under a token-derived scrim; a CSS background on purpose, so the post starfield paints over it |
 | Language switch (`.lang-switch`, `site_languages` context var) | base.html | collapsed to the current language; the others slide out to the left on hover/focus (wide screens, nothing else moves) or drop down with their own names on tap (≤ 900px) |
-| Header visitor (`.user-chip`, `viewer` context var) | base.html | who is signed in (picture + first name + menu); a guest sees `.btn-primary.btn-sm` "Sign in" |
+| Header visitor (`.user-chip`, `viewer` context var) | base.html | who is signed in (picture + first name + menu); a guest sees `.btn-primary.btn-sm` "Sign in". The header controls (language switch, visitor chip, "Sign in") share one height, `--header-control` (40px; 44px ≤ 900px) |
 | `.section-head` | site.css | every web section header (eyebrow + display-md + side action) |
 | `.page-hero` | site.css | every inner page top |
 | `[data-count]` counter | base.html JS | animated stat numbers |

@@ -36,6 +36,7 @@ them off the ImageField would open the file on every render.{% endcomment %}
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
 }
 </script>
+{% include 'web/partials/dust_in_head.html' %}
 {% endblock %}
 
 {% block content %}
@@ -49,7 +50,7 @@ them off the ImageField would open the file on every render.{% endcomment %}
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
         {% endif %}
-        <div class="container case-hero__inner">
+        <div class="container case-hero__inner" data-dust-in>
             {% if project.image %}{% include 'web/partials/hero_cover_view.html' with image=project.image caption=project.title %}{% endif %}
             <a href="{% url 'projects' %}" class="back-link">← {% trans "Back to work" %}</a>
             {% if project.logo %}<img src="{{ project.logo.url }}" alt="{{ project.title }}" class="case-hero__logo" width="72" height="72">{% endif %}
@@ -80,12 +81,6 @@ them off the ImageField would open the file on every render.{% endcomment %}
     <section class="section">
         <div class="container case-grid">
             <div class="case-blocks">
-                {% if project.image %}
-                <div class="card case-media reveal" style="margin-bottom: 28px;">
-                    <img src="{{ project.image.url }}" alt="{{ project.title }}" loading="lazy">
-                </div>
-                {% endif %}
-
                 {% if project.case_study_challenge %}
                 <div class="case-block case-block--challenge reveal">
                     <div class="case-block__head">
