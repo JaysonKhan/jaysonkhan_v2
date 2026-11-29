@@ -2,6 +2,9 @@ from core.utils import sanitize_rich_text
 from django.db import models
 from django.utils.html import strip_tags
 from django.utils.text import slugify
+from django.utils.translation import get_language
+
+from .gallery_dates import day_text, year_text
 
 
 class Skill(models.Model):
@@ -255,24 +258,33 @@ class GalleryImage(models.Model):
         help_text="Devorda ko'rinadigan anime/ghibli cover (bo'sh = original ko'rinadi)",
     )
     hint = models.CharField(
-        max_length=200,
-        help_text="Hover'da chiqadigan qisqa izoh (4 tilda)",
+        max_length=200, blank=True,
+        help_text="Hover'da chiqadigan qisqa izoh (4 tilda). Sanani yozmang — u izohdan keyin o'zi qo'shiladi",
     )
     width = models.PositiveIntegerField(default=0, editable=False)
     height = models.PositiveIntegerField(default=0, editable=False)
     cover_width = models.PositiveIntegerField(default=0, editable=False)
     cover_height = models.PositiveIntegerField(default=0, editable=False)
+    taken_on = models.DateField(
+        'Olingan sana', null=True,
+        help_text="Rasm olingan kun — izohdan keyin chiqadi va devor shu bo'yicha saralanadi (eng yangisi birinchi)",
+    )
+    date_shown = models.CharField(
+        "Sana ko'rinishi", max_length=4, default='day',
+        choices=[('day', 'Kun, oy, yil'), ('year', 'Faqat yil'), ('none', "Ko'rsatilmasin (faqat saralash uchun)")],
+        help_text="Aniq kuni noma'lum eski rasmlar uchun",
+    )
     is_visible = models.BooleanField(default=True)
-    order = models.IntegerField(default=0, help_text="Lower = displayed first")
+    order = models.IntegerField(default=0, help_text="Bir kunda olingan rasmlar ichidagi tartib (kichigi oldin)")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['order', '-created_at']
+        ordering = [models.F('taken_on').desc(nulls_last=True), 'order', '-created_at']
         verbose_name = 'Gallery image'
         verbose_name_plural = 'Gallery images'
 
     def __str__(self):
-        return self.hint or f'Gallery #{self.pk}'
+        return self.caption or f'Gallery #{self.pk}'
 
     def save(self, *args, **kwargs):
         # O'lchamlar saqlangan holda keladi (har renderda faylga tegmaslik uchun);
@@ -309,6 +321,17 @@ class GalleryImage(models.Model):
             self.cover_width = 0
             self.cover_height = 0
         super().save(*args, **kwargs)
+
+    @property
+    def caption(self) -> str:
+        """Saytda chiqadigan izoh: `hint` va undan keyin olingan sana (sahifa tilida)."""
+        if not self.taken_on or self.date_shown == 'none':
+            return self.hint
+        taken = (year_text if self.date_shown == 'year' else day_text)(self.taken_on, get_language())
+        text = self.hint.strip()
+        if text.endswith('.') and not text.endswith('..'):
+            text = text[:-1]  # "Nefrit ko'li." + date: the dot would sit right before the separator
+        return f'{text} · {taken}' if text else taken
 
     @property
     def aspect_css(self) -> str:

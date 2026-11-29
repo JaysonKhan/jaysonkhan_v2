@@ -88,6 +88,68 @@ class GalleryWallTest(TestCase):
             width=600, height=400, is_visible=False,
         )
 
+    def test_the_newest_photo_comes_first_and_order_only_breaks_a_tie(self):
+        import datetime
+
+        from django.urls import reverse
+        from portfolio.models import GalleryImage
+        for hint, day, order in (('eski', (2024, 5, 2), 0), ('yangi-2', (2026, 10, 11), 2),
+                                 ('yangi-1', (2026, 10, 11), 1), ('eng-yangi', (2026, 11, 21), 9)):
+            GalleryImage.objects.create(image=f'gallery/{hint}.jpg', hint=hint, width=600, height=400,
+                                        order=order, taken_on=datetime.date(*day))
+        sign_in_visitor(self.client)
+        hints = [i['hint'] for i in self.client.get(reverse('gallery_feed')).json()['images']]
+        self.assertEqual([h.split(' · ')[0] for h in hints],
+                         ['eng-yangi', 'yangi-1', 'yangi-2', 'eski',   # by the day it was taken
+                          'Kadr 0', 'Kadr 1', 'Kadr 2'])               # undated frames go last
+
+    def test_the_day_follows_the_caption_in_the_language_of_the_page(self):
+        import datetime
+
+        from django.utils import translation
+        from portfolio.models import GalleryImage
+        frame = GalleryImage(hint_xo="Nefrit ko'li", hint_uz="Nefrit ko'li.", hint_ru='Озеро…', hint_en='Lake',
+                             taken_on=datetime.date(2026, 5, 17))
+        for lang, caption in (('xo', "Nefrit ko'li · 2026 17-may"), ('uz', "Nefrit ko'li · 2026-yil 17-may"),
+                              ('ru', 'Озеро… · 17 мая 2026'), ('en', 'Lake · May 17, 2026')):
+            with self.subTest(lang=lang), translation.override(lang):
+                self.assertEqual(frame.caption, caption)
+
+    def test_a_frame_without_words_shows_the_day_alone(self):
+        import datetime
+
+        from django.urls import reverse
+        from django.utils import translation
+        from portfolio.models import GalleryImage
+        GalleryImage.objects.create(image='gallery/new.jpg', width=600, height=400,
+                                    taken_on=datetime.date(2026, 11, 21))
+        sign_in_visitor(self.client)
+        with translation.override('uz'):
+            home, feed = reverse('home'), reverse('gallery_feed')
+        self.assertEqual(self.client.get(feed).json()['images'][0]['hint'], '2026-yil 21-noyabr')
+        self.assertContains(self.client.get(home), '<figcaption class="gw-hint">2026-yil 21-noyabr</figcaption>')
+
+    def test_an_old_frame_can_show_the_year_alone_or_no_date(self):
+        import datetime
+
+        from django.utils import translation
+        from portfolio.models import GalleryImage
+        day = datetime.date(2008, 1, 1)
+        year = GalleryImage(hint_xo='Jayson', taken_on=day, date_shown='year')
+        for lang, text in (('xo', '2008-yil'), ('uz', '2008-yil'), ('ru', '2008'), ('en', '2008')):
+            with self.subTest(lang=lang), translation.override(lang):
+                self.assertEqual(year.caption, f'Jayson · {text}')
+        with translation.override('xo'):
+            self.assertEqual(GalleryImage(hint_xo='2004-yil qish.', taken_on=day, date_shown='none').caption,
+                             '2004-yil qish.')  # the caption itself tells the time
+            self.assertEqual(GalleryImage(hint_xo='Sanasiz').caption, 'Sanasiz')
+
+    def test_the_admin_asks_for_the_day_a_photo_was_taken(self):
+        from django.contrib import admin
+        from portfolio.models import GalleryImage
+        form = admin.site._registry[GalleryImage].get_form(None)
+        self.assertTrue(form.base_fields['taken_on'].required)
+
     def test_feed_returns_visible_images_with_aspect(self):
         from django.urls import reverse
         sign_in_visitor(self.client)

@@ -114,6 +114,10 @@ jaysonkhan_v2/
   post has its own starfield: `Post.star_motifs` (comma-separated motif keys or short words, picked with chips in the
   admin; empty = guessed from category, tags and title) → `blog/star_motifs.py` (the only home of the drawings) →
   `XIVA_STARFIELD.shapes` in `starfield.js` (docs/starfield-implementation.md §12).
+- **Gallery frames are dated (owner, 2026-11-30)** — `GalleryImage.taken_on` sorts the wall (newest first; `order` only
+  breaks a tie within a day) and is written after the caption in the page's language (`GalleryImage.caption`,
+  `portfolio/gallery_dates.py`), so `hint` never holds a date and may be empty. `date_shown` = day / year / none.
+  Show `caption`, never `hint`. Originals are published without EXIF (they carry GPS).
 - **The team are AI agents (owner, 2026-11-30)** — `TeamMember.is_ai_agent` (default True; untick only for a human
   member) puts an "AI agent" badge (`.tag--ai`) on the card and in the modal, a legend above the cards, hides the
   "years of experience" line, and writes "AI agents:" before the roles in the page's meta description when the whole

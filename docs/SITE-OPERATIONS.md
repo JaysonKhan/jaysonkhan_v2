@@ -179,6 +179,15 @@ Devorda cover, bosilganda `image` — FLIP "hero" animatsiyasi bilan (cover mark
 uchadi, keyin real rasmga crossfade). Kod: `static/js/lightbox.js` +
 `site.css` `.lb-*` bloklari. Trigger: `[data-lightbox]` (gallery figure + about).
 
+- `taken_on` — rasm olingan kun (admin'da majburiy). U izohdan keyin sahifa tilida o'zi chiqadi
+  ("Nefrit ko'li · 2026-yil 17-may"), shuning uchun izohga sana YOZILMAYDI; izoh bo'sh bo'lsa faqat
+  sana chiqadi. Devor shu sana bo'yicha saralanadi: eng yangisi birinchi; `order` faqat bir kunda
+  olingan rasmlar ichidagi tartib. Kuni noma'lum eski rasm: `date_shown` = "Faqat yil" yoki
+  "Ko'rsatilmasin" (2026-11-30). Sanani asl fayldagi EXIF `DateTimeOriginal` dan oling — `sips`
+  ko'rsatadigan "creation" tahrirlangan faylda boshqa kun bo'lishi mumkin.
+- Saytga qo'yiladigan asl suratdan EXIF (GPS joylashuv ham shu yerda) olib tashlanadi; iPhone'ning
+  Display P3 ranglari sRGB'ga o'giriladi. Original ≤ 1920px, cover ≤ 1200px, JPEG q85.
+
 **About rasm** ham xuddi shunday: `SiteSettings.about_image` (real) +
 `about_image_anime` (ko'rinadigan anime cover). Admin → Sayt sozlamalari →
 Homepage tab → About bo'limi'da ikkalasini yuklaysiz.

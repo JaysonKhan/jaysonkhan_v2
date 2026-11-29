@@ -468,7 +468,7 @@ class GalleryFeedView(View):
                     # full = lightbox'da ochiladigan asosiy (original) rasm
                     'full': g.image.url,
                     'full_ar': g.aspect_css,
-                    'hint': g.hint or '',
+                    'hint': g.caption,  # izoh + olingan sana
                 }
                 for g in page_obj.object_list
             ],

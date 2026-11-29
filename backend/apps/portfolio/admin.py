@@ -208,14 +208,14 @@ def render_prompt_box(prompt, box_id, intro):
 @admin.register(GalleryImage)
 class GalleryImageAdmin(TranslationAdmin, UnfoldModelAdmin):
     list_per_page = 20
-    list_display = ('preview', 'hint', 'dimensions', 'has_cover', 'is_visible', 'order')
+    list_display = ('preview', '__str__', 'taken_on', 'dimensions', 'has_cover', 'is_visible', 'order')
     list_editable = ('is_visible', 'order')
     list_filter = ('is_visible',)
     search_fields = ('hint',)
     readonly_fields = ('preview', 'anime_prompt_help', 'width', 'height')
     fieldsets = (
         (None, {
-            'fields': ('image', 'cover', 'preview', 'hint', 'is_visible', 'order'),
+            'fields': ('image', 'cover', 'preview', 'hint', 'taken_on', 'date_shown', 'is_visible', 'order'),
             'description': (
                 "Ikki rasm: <b>Image</b> — asosiy (real) rasm, bosilganda ochiladi. "
                 "<b>Cover</b> — devorda ko'rinadigan anime versiya (bo'sh bo'lsa "
