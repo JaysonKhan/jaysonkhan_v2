@@ -13,7 +13,7 @@
         <div class="container page-hero__inner">
             <a href="{% url 'services_livebridge' %}" class="eyebrow page-hero__eyebrow fade-up">JK - LiveBridge</a>
             <h1 class="display-lg fade-up" style="animation-delay: .1s;" lang="en">{% block legal_heading %}{% endblock %}</h1>
-            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "Last updated" %}: <time datetime="2026-11-28">2026-11-28</time></p>
+            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "Last updated" %}: {% block legal_updated %}<time datetime="2026-11-28">2026-11-28</time>{% endblock %}</p>
         </div>
     </section>
 

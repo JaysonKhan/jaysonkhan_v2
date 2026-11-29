@@ -226,3 +226,20 @@ class AccountPagesTest(TestCase):
         response = self.client.post(reverse('account_sign_out'), follow=True)
         self.assertNotIn(SESSION_KEY, self.client.session)
         self.assertContains(response, 'Sign in with Google')
+
+
+class LegalPagesTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        SiteSettings.load()
+
+    def test_the_privacy_policy_covers_google_sign_in_for_comments_and_carries_its_own_date(self):
+        for lang in LANGS:
+            with self.subTest(lang=lang), translation.override(lang):
+                html = self.client.get(reverse('livebridge_privacy')).content.decode()
+                self.assertIn('name and profile picture', html)
+                self.assertIn('Comments and reactions on this website', html)
+                self.assertIn('<time datetime="2026-11-29">2026-11-29</time>', html)
+        with translation.override('en'):
+            terms = self.client.get(reverse('livebridge_terms')).content.decode()
+        self.assertIn('<time datetime="2026-11-28">2026-11-28</time>', terms)  # the other pages keep theirs
