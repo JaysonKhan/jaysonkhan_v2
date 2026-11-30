@@ -74,7 +74,7 @@ class InternalCallsTest(TestCase):
         response = self.send(AUTHORIZE, {'access_token': pair.access_token})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {'account_id': str(self.account.public_id), 'balance_units': 30_000,
-                                           'has_purchase': False})
+                                           'has_purchase': False, 'device': str(Device.objects.get().pk)})
         devices.revoke(Device.objects.get())
         revoked = self.send(AUTHORIZE, {'access_token': pair.access_token})
         self.assertEqual((revoked.status_code, revoked.json()), (401, {'error': 'invalid_token'}))
@@ -95,6 +95,36 @@ class InternalCallsTest(TestCase):
         self.assertEqual(after.json(), {'charged_units': 0, 'balance_units': 0})
         poor.refresh_from_db()
         self.assertEqual(poor.balance_units, 0)
+
+    def test_usage_says_when_the_device_was_signed_out(self):
+        grant, code = devices.start_grant('device-0001', 'Mac')
+        devices.approve(grant, self.account)
+        devices.poll(code)
+        device = Device.objects.get()
+        live = self.send(USAGE, {**self.report(), 'device': str(device.pk)})
+        self.assertEqual((live.status_code, live.json()),
+                         (200, {'charged_units': 740, 'balance_units': 29_260, 'revoked': False}))
+        devices.revoke(device)
+        # What was used is still charged; the answer tells the gateway to end the session.
+        gone = self.send(USAGE, {**self.report(seq=2), 'device': str(device.pk)})
+        self.assertEqual(gone.json(), {'charged_units': 740, 'balance_units': 28_520, 'revoked': True})
+        # Without a device (an older gateway) nothing is said about it.
+        self.assertNotIn('revoked', self.send(USAGE, self.report(seq=3)).json())
+
+    def test_usage_device_of_another_account_or_unknown_counts_as_signed_out(self):
+        wallet.grant_trial(self.account, 'device-0001')
+        other = Account.objects.create(google_sub='sub-2', email='other@example.com')
+        grant, code = devices.start_grant('device-0002', 'PC')
+        devices.approve(grant, other)
+        devices.poll(code)
+        foreign = self.send(USAGE, {**self.report(), 'device': str(Device.objects.get().pk)})
+        self.assertIs(foreign.json()['revoked'], True)
+        unknown = self.send(USAGE, {**self.report(seq=2), 'device': '987654321'})
+        self.assertIs(unknown.json()['revoked'], True)
+        for bad in ('', 'abc', '1' * 21, 7, None):
+            with self.subTest(bad):
+                response = self.send(USAGE, {**self.report(seq=3), 'device': bad})
+                self.assertEqual((response.status_code, response.json()), (400, {'error': 'bad_request'}))
 
     def test_usage_validation(self):
         bad = [

@@ -155,6 +155,12 @@ def _usable(device: Device) -> bool:
     return device.revoked_at is None and account.is_active and account.deletion_requested_at is None
 
 
+def is_live(account: Account, device_pk: int) -> bool:
+    """Whether this connected app of `account` may still be used (not signed out, account not closed)."""
+    device = Device.objects.select_related('account').filter(pk=device_pk, account=account).first()
+    return device is not None and _usable(device)
+
+
 def refresh(refresh_token: str, now: datetime | None = None) -> TokenPair | None:
     """Rotates both tokens.
 
