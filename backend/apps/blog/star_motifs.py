@@ -74,6 +74,29 @@ MOTIFS: dict[str, tuple[str, str]] = {
     'cloud': ('Bulut', 'M7 18.5A4.5 4.5 0 0 1 6.5 9.6A6 6 0 0 1 18 9A4.8 4.8 0 0 1 17.5 18.5Z'),
     'bot': ('Robot / bot', 'M5 8.5H19V19H5ZM12 8.5V5M13.3 3.7A1.3 1.3 0 1 1 10.7 3.7A1.3 1.3 0 1 1 13.3 3.7Z'
                            'M9 12.5V14M15 12.5V14M9.5 16.5H14.5M2.5 12V16M21.5 12V16'),
+    # Pavel Durov's own emblem, traced from the picture the owner sent (2026-11-30): outline, face, eye, ear, collar
+    'durov': ('Durov logotipi',
+              'M9.6 1L10.5 1L11.3 1.1L12.3 1.4L12.5 1.7L12.6 2L13.1 1.9L13.5 1.9L14.9 2.9L15.9 4L16.3 5'
+              'L16.6 6.1L17.4 8.2L17.1 8.1L17.3 9.2L17.1 12.1L16.8 12.6L16 13.5L15.8 16.3L16.4 16.8L17 18.4'
+              'L17.2 18.8L18.9 19.3L19.6 19.8L19.5 20.1L19.2 20.5L18.5 21.1L17.8 21.6L16.5 22.2L14.5 22.8'
+              'L12.2 23L9.3 22.9L7.3 22.4L5.2 21.6L4.4 20.9L4.7 20.6L6.3 20L8 18.1L8 16.9L7.5 16.2L7.1 14.7'
+              'L5.9 12L5.7 11L5.6 10.9L5.4 11.1L5.3 11.1L5 7.6L5.1 6.6L5.4 5L6.2 3.4L6.6 2.9L7.2 2.5'
+              'L6.3 2.5L6.3 2.4L8.1 1.4ZM9.2 5.6L9.3 5.8L9 6.3L9 6.6L10.1 6.5L11.1 6.7L11.6 7L12.3 7.6'
+              'L12.7 8.4L12.6 8.9L12.3 9.2L10.9 9.7L10.6 10.3L10.6 11.8L10.7 13.1L10.7 13.3L10.2 13.7'
+              'L10.2 13.9L10.5 14.1L10.5 14.6L10.6 14.7L10.9 14.6L11 14.9L10.3 15.2L9.1 15.3L9.1 15.4'
+              'L9.9 15.5L10.9 15.5L11 15.7L10.8 15.8L10.4 15.9L10.1 16.2L10.5 16.6L10.8 16.8L11.5 17.2'
+              'L11.1 17.8L10.6 18L10.3 18L9.3 17.6L8.4 16.7L7.7 15.7L7.4 14.2L6.8 13.2L6.5 12.1L6.4 8.6'
+              'L6.7 7.9L6.9 7.6L7.2 7.3L7.2 8.4L8 7L8.1 6.9L8.1 7.1L8.2 7.1L8.6 6.4ZM8 9.8L9.1 9.9L9.3 10'
+              'L9.7 10.6L9.6 10.7L9.2 11L9 11L8.8 10.8L8.6 11.1L8.3 11.1L8.1 11.1L7.8 10.7L7.2 10.9'
+              'L7.7 10.3L7.2 10.1L7.6 9.8ZM12 10.5L12.2 10.5L12.5 10.8L12.9 10.8L12.7 11.1L12.9 11.2'
+              'L14.1 11.2L14.4 11.5L14.4 12.1L13.9 12.5L12.6 13.3L12.3 13.1L11.9 12.1L11.8 11ZM8.7 17.8'
+              'L8.8 17.8L9.3 18.2L10.1 18.6L11.6 19.1L11.7 19.4L11.2 19.9L11.3 20.3L11.3 20.8L10.1 20.8'
+              'L9.6 20.6L9.2 20.2Z'),
+    'uzexam': ('UzExam belgisi', 'M5 5.5V13A6 6 0 0 0 17 13V5.2M13.4 8.8L17 4.6L20.6 8.8'
+                                 'M8.6 8.5H13.4M8.6 10.7H13.4M8.6 12.9H13.4M8.6 15.1H13.4'
+                                 'M21.6 3.4A0.8 0.8 0 1 1 20 3.4A0.8 0.8 0 1 1 21.6 3.4Z'),
+    'gift': ("Sovg'a qutisi", 'M4 10.5H20V20.5H4ZM3 7H21V10.5H3ZM12 7V20.5'
+                              'M12 7C10.5 3.2 6 3 7 5.6C7.6 7 10 7 12 7C14 7 16.4 7 17 5.6C18 3 13.5 3.2 12 7'),
     'plane': ('Telegram samolyotchasi', 'M21.5 2.5L2.5 10.5L9.5 13.5L12.5 21ZM21.5 2.5L9.5 13.5'),
     'planet': ('Sayyora', 'M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12ZM4.5 15.5C1 17.5 2 19.5 6.5 18.5'
                           'C10.5 17.6 16 14.8 19.5 11.5C22.5 8.6 22.5 6.3 19.5 6.8'),
@@ -83,6 +106,7 @@ MOTIFS: dict[str, tuple[str, str]] = {
 
 # What a post with an empty field is about, read off its category, tags and title (any language).
 KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ('durov', ('durov', 'дуров')),
     ('trophy', ('hackathon', 'xakaton', 'хакатон', "g'olib", 'tanlov', 'award', 'mukofot', 'побед')),
     ('cake', ('yubiley', 'yillik', 'anniversary', 'юбилей')),
     ('rocket', ('ishga tush', 'launch', 'запуск', 'startup', 'startap', 'стартап')),
@@ -90,12 +114,14 @@ KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ('phone', ('flutter', 'mobil', 'android', 'ios', 'мобильн')),
     ('mic', ('ovoz', 'voice', 'голос')),
     ('spark', ("sun'iy", 'искусствен', 'llm', 'claude', 'gpt', 'neyro')),
-    ('checklist', ('imtihon', 'exam', 'экзамен', 'dtm', 'ielts', 'uzexam')),
+    ('uzexam', ('uzexam',)),
+    ('checklist', ('imtihon', 'exam', 'экзамен', 'dtm', 'ielts')),
     ('cap', ('akademiya', 'academy', 'академ', 'universitet', 'университет', 'talaba', 'student', 'студент')),
     ('book', ("ta'lim", 'education', 'образован', "o'qish", 'kurs', 'course')),
     ('bulb', ("g'oya", 'idea', 'идея', 'innovat', 'инновац')),
     ('chart', ('statistika', 'analitika', 'статистик', 'аналитик', "o'sish", 'growth')),
     ('plane', ('telegram', 'телеграм')),
+    ('gift', ('nft', "sovg'a", 'gift', 'подарок')),
     ('server', ('server', 'backend', 'devops', 'django', 'сервер')),
     ('shield', ('xavfsizlik', 'security', 'безопасност')),
     ('people', ('jamoa', 'team', 'команд')),

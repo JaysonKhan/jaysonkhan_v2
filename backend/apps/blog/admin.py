@@ -4,6 +4,7 @@ from unfold.admin import ModelAdmin as UnfoldModelAdmin
 from unfold.widgets import UnfoldAdminTextInputWidget
 from modeltranslation.admin import TranslationAdmin
 from .models import Category, Tag, Post
+from .floating_gifts import gift_choices
 from .star_motifs import motif_choices
 
 from django import forms
@@ -29,6 +30,8 @@ class TagAdmin(TranslationAdmin, UnfoldModelAdmin):
 class StarMotifsWidget(UnfoldAdminTextInputWidget):
     """The comma-separated field plus a chip per motif; star_motifs_picker.js toggles them."""
 
+    choices = staticmethod(motif_choices)
+
     class Media:
         js = ('blog/js/star_motifs_picker.js',)
 
@@ -38,12 +41,18 @@ class StarMotifsWidget(UnfoldAdminTextInputWidget):
             '', '<button type="button" data-motif="{}" aria-pressed="false" title="{}" '
                 'style="border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;'
                 'font-size:12px;cursor:pointer;">{}</button>',
-            ((key, key, label) for key, label in motif_choices()),
+            ((key, key, label) for key, label in self.choices()),
         )
         return format_html(
             '{}<div data-star-motifs data-for="{}" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">{}</div>',
             field, (attrs or {}).get('id', f'id_{name}'), chips,
         )
+
+
+class FloatingGiftsWidget(StarMotifsWidget):
+    """The same chips for Post.floating_gifts."""
+
+    choices = staticmethod(gift_choices)
 
 
 class PostAdminForm(forms.ModelForm):
@@ -52,6 +61,7 @@ class PostAdminForm(forms.ModelForm):
         fields = '__all__'
         widgets = {
             'star_motifs': StarMotifsWidget(),
+            'floating_gifts': FloatingGiftsWidget(),
             'content_rich_xo': RichTextWidget(),
             'content_rich_uz': RichTextWidget(),
             'content_rich_ru': RichTextWidget(),

@@ -6,6 +6,7 @@ from apptelemetry.models import APP_LIVEBRIDGE
 from apptelemetry.services import MIN_INSTALLS, WINDOW_DAYS, StatsService
 from blog.models import Post
 from blog.services import BlogRepository, BlogService
+from blog.floating_gifts import gifts_for
 from blog.star_motifs import shapes_for
 from contact.services import ContactRepository, ContactService
 from contact.spam_protection import (
@@ -301,6 +302,7 @@ class BlogDetailView(DetailView):
         context.update(_interactions_context(self.request, self.object))
         context['meta_description'] = _detail_description(self.object, self.object.excerpt, 'content_rich')
         context['star_shapes'] = shapes_for(self.object)  # the post's own starfield (blog.star_motifs)
+        context['floating_gifts'] = gifts_for(self.object)  # animated gifts among those stars
         # Related posts by shared tags
         blog_service = BlogService(BlogRepository())
         context['related_posts'] = blog_service.get_related_posts(self.object)

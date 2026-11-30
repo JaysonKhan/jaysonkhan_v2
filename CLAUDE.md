@@ -114,6 +114,14 @@ jaysonkhan_v2/
   post has its own starfield: `Post.star_motifs` (comma-separated motif keys or short words, picked with chips in the
   admin; empty = guessed from category, tags and title) → `blog/star_motifs.py` (the only home of the drawings) →
   `XIVA_STARFIELD.shapes` in `starfield.js` (docs/starfield-implementation.md §12).
+- **Floating gifts behind a post (owner, 2026-11-30)** — `Post.floating_gifts` (chips in the admin, at most 8) names
+  animated Telegram gifts from `blog/floating_gifts.py`, which also places them (four down each side of the text); each
+  is a Lottie file of the gift alone in `apps/blog/static/blog/gifts/<key>.json`, drawn by `static/js/floating-gifts.js`
+  with the vendored player `blog/vendor/lottie_light_canvas.min.js` (lottie-web 5.13.0, MIT, unmodified; sha256
+  `0930bfec…e45e28`). The gifts TAKE TURNS — two play at a time, one frame of one gift per screen frame: drawing all
+  eight at once cost 400+ ms of every second and halved the page's frame rate, so don't make them loop together. The
+  layer is sticky inside `<main class="gift-stage">` at z-0 (over the starfield, under `.sf-wrap`). Files stay
+  self-hosted (CSP `connect-src 'self'`). How to add a gift: docs/SITE-OPERATIONS.md §13.
 - **Gallery frames are dated (owner, 2026-11-30)** — `GalleryImage.taken_on` sorts the wall (newest first; `order` only
   breaks a tie within a day) and is written after the caption in the page's language (`GalleryImage.caption`,
   `portfolio/gallery_dates.py`), so `hint` never holds a date and may be empty. `date_shown` = day / year / none.

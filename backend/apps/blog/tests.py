@@ -190,3 +190,79 @@ class PostStarfieldAndCoverTest(TestCase):
         self.assertNotIn('post-hero--cover', html)
         self.assertNotIn('hero-view', html)
         self.assertIn('aurora--page', html)
+
+
+class FloatingGiftsTest(TestCase):
+    """Animated Telegram gifts behind a post (Post.floating_gifts, blog.floating_gifts)."""
+
+    def setUp(self):
+        self.author = get_user_model().objects.create_user(
+            username='author10', email='author10@example.com', password='secret123')
+
+    def page(self, **fields):
+        post = Post.objects.create(**{'title': 'Letter', 'slug': 'letter', 'author': self.author,
+                                      'content_rich': '<p>Body</p>', 'is_published': True, **fields})
+        return self.client.get(reverse('blog_detail', args=[post.slug])).content.decode()
+
+    def test_chosen_gifts_float_behind_the_post_in_the_chosen_order(self):
+        html = self.page(floating_gifts='plush-pepe-x-ray, no-such-gift, Durov-Statuette, plush-pepe-x-ray')
+        self.assertIn('<main class="gift-stage">', html)
+        pepe = html.index('data-gift-src="/static/blog/gifts/plush-pepe-x-ray.json"')
+        statuette = html.index('data-gift-src="/static/blog/gifts/durov-statuette.json"')
+        self.assertLess(pepe, statuette)
+        self.assertEqual(html.count('data-gift-src='), 2)  # the unknown key and the repeat are left out
+        self.assertIn('blog/vendor/lottie_light_canvas.min.js', html)
+        self.assertIn('js/floating-gifts.js', html)
+
+    def test_gifts_alternate_sides_and_spread_down_the_screen(self):
+        from blog.floating_gifts import GIFTS, MAX_GIFTS, gifts_for
+        keys = list(GIFTS)
+        self.assertGreater(len(keys), MAX_GIFTS)  # the list offers more than one post can hold
+        placed = gifts_for(Post(floating_gifts=', '.join(keys)))
+        self.assertEqual([g['key'] for g in placed], keys[:MAX_GIFTS])
+        self.assertEqual([g['side'] for g in placed], ['right', 'left'] * (MAX_GIFTS // 2))
+        for side in ('right', 'left'):
+            tops = [g['top'] for g in placed if g['side'] == side]
+            self.assertEqual(tops, sorted(set(tops)))                        # each lower than the one before
+            self.assertTrue(all(b - a >= 20 for a, b in zip(tops, tops[1:])), tops)  # with room for a gift between
+            self.assertLessEqual(tops[-1], 80)                               # and the last one still on screen
+        alone = gifts_for(Post(floating_gifts=keys[0]))
+        self.assertEqual((alone[0]['side'], alone[0]['top']), ('right', 43))  # a single gift sits mid-screen
+        html = self.page(slug='two', floating_gifts=', '.join(keys[:2]))
+        self.assertIn('class="gift-sky__item gift-sky__item--right" style="--gift-top: 43vh;"', html)
+        self.assertIn('class="gift-sky__item gift-sky__item--left" style="--gift-top: 47vh;"', html)
+
+    def test_a_post_without_gifts_loads_nothing_for_them(self):
+        html = self.page()
+        self.assertIn('<main>', html)
+        for part in ('gift-sky', 'gift-stage', 'lottie_light_canvas', 'floating-gifts.js'):
+            self.assertNotIn(part, html)
+
+    def test_every_gift_is_a_self_contained_animation_of_the_gift_alone(self):
+        import json
+
+        from blog.floating_gifts import GIFTS
+        from django.contrib.staticfiles import finders
+        self.assertTrue(GIFTS)
+        for key in GIFTS:
+            with self.subTest(gift=key):
+                path = finders.find(f'blog/gifts/{key}.json')
+                self.assertIsNotNone(path, 'the animation file is missing')
+                with open(path, encoding='utf-8') as fh:
+                    data = json.load(fh)
+                self.assertTrue(data['layers'] and data['w'] and data['h'] and data['fr'] and data['op'])
+                # a backdrop or a pattern would paint a square over the page
+                self.assertFalse({layer.get('nm') for layer in data['layers']} & {'Background', 'Pattern', 'Color Icon'})
+                # nothing to fetch from elsewhere: the site's CSP only lets the page read its own files
+                self.assertFalse([asset for asset in data.get('assets', []) if asset.get('p') or asset.get('u')])
+
+    def test_the_admin_offers_a_chip_for_every_gift(self):
+        from blog.admin import FloatingGiftsWidget, StarMotifsWidget
+        from blog.floating_gifts import GIFTS
+        html = FloatingGiftsWidget().render('floating_gifts', '', attrs={'id': 'id_floating_gifts'})
+        for key in GIFTS:
+            self.assertIn(f'data-motif="{key}"', html)
+        self.assertIn('data-for="id_floating_gifts"', html)
+        self.assertNotIn('data-motif="rocket"', html)
+        self.assertIn('data-motif="rocket"', StarMotifsWidget().render('star_motifs', ''))  # the motifs keep theirs
+

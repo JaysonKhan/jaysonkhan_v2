@@ -1616,6 +1616,75 @@
   object-fit: cover;
   background: var(--bg-2);
 }
+/* Floating gifts (Post.floating_gifts, floating-gifts.js): animated Telegram gifts drifting among the
+   post's stars. The layer is as tall as the screen and sticky inside <main> (its negative margin gives
+   the height back), so it stays put while the post scrolls and leaves with it. z-0: over the starfield,
+   under the text. Each gift sits in the free strip beside the text column; where that strip is narrower
+   than the gift, the gift slides off the screen edge (at most a third of it) rather than under the text. */
+.gift-stage {
+  overflow: clip; /* the layer hangs one screen below <main> when the post ends: cut it there, keep sticky alive */
+}
+.gift-sky {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gift-sky__item {
+  /* up to four a side: small enough that four fit down a short screen too */
+  --gift-size: min(clamp(104px, 9.5vw, 168px), 19vh);
+  /* the strip beside the text: the page margin plus the container's own padding (tokens.css .container) */
+  --gift-room: calc(max(0px, (100vw - 1280px) / 2) + clamp(20px, 4vw, 56px));
+  --gift-x: max(calc(var(--gift-size) / -3), calc(var(--gift-room) - var(--gift-size) - 16px));
+  position: absolute;
+  top: var(--gift-top, 40vh); /* its place down the screen comes from blog.floating_gifts */
+  width: var(--gift-size);
+  height: var(--gift-size);
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-out);
+  animation: gift-drift 9s ease-in-out infinite alternate;
+}
+.gift-sky__item.is-ready {
+  opacity: 0.8;
+}
+.gift-sky__item--right { right: var(--gift-x); }
+.gift-sky__item--left { left: var(--gift-x); }
+/* no two drift in step */
+.gift-sky__item:nth-child(2n) { animation-duration: 11s; animation-delay: -4s; }
+.gift-sky__item:nth-child(3n) { animation-duration: 10s; animation-delay: -7s; }
+.gift-sky__item:nth-child(4n) { animation-duration: 12s; animation-delay: -2s; }
+.gift-sky__item:nth-child(5n) { animation-duration: 13s; animation-delay: -9s; }
+@keyframes gift-drift {
+  from { transform: translate3d(0, -12px, 0) rotate(-3deg); }
+  to { transform: translate3d(0, 12px, 0) rotate(3deg); }
+}
+@media (min-width: 1700px) {
+  .gift-sky__item.is-ready {
+    opacity: 0.95;
+  }
+}
+/* below this width the strip is too narrow: a gift's inner edge reaches under the first letters */
+@media (max-width: 1439px) {
+  .gift-sky__item.is-ready {
+    opacity: 0.6;
+  }
+}
+@media (max-width: 900px) {
+  .gift-sky__item {
+    --gift-size: min(84px, 17vh);
+  }
+  .gift-sky__item.is-ready {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift-sky__item {
+    animation: none;
+  }
+}
 .post-hero__inner {
   position: relative;
   padding-top: clamp(56px, 7vw, 88px);

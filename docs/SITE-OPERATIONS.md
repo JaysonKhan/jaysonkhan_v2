@@ -200,3 +200,31 @@ urg'usi shart — aks holda realistik chiqadi. Jurnal-layout (about) uchun barch
 matnni "keep EXACT typography, only the person becomes anime" deb saqlab qoldiring.
 Cover fayllari serverda: `/var/www/jaysonkhan/media/gallery/covers/` va
 `/var/www/jaysonkhan/media/about/`.
+
+## 13. Suzuvchi sovg'alar (post fonidagi Telegram NFT animatsiyalari) (2026-11-30)
+
+Blog postida yulduzlar orasida suzib turadigan animatsiyali Telegram sovg'alari. Admin → Post →
+"Floating gifts" maydonida chiplar bilan tanlanadi: ko'pi bilan 8 ta, tartib bo'yicha navbat bilan
+o'ng va chap tomonga joylashadi (har tomonda to'rttagacha). Sovg'alar navbat bilan jonlanadi (bir
+vaqtda ikkitasi o'z animatsiyasini bir marta o'ynaydi), qolganlari birinchi kadrda turadi — hammasini
+birdan o'ynatish sahifani sekinlashtiradi. Yulduz motivlarida shu postga mos `durov`, `plane`
+(Telegram), `uzexam`, `gift` chiplari bor.
+
+**Yangi sovg'a qo'shish:**
+
+1. Animatsiya faylini oling:
+   - upgrade qilingan NFT: `https://nft.fragment.com/gift/<kolleksiya>-<raqam>.lottie.json`
+     (nom `t.me/nft/PlushPepe-1519` havolasidagi bilan bir xil, kichik harfda). Modelni
+     `fragment.com/gifts/<kolleksiya>` sahifasidagi Model filtri bilan toping;
+   - upgrade qilinmagan sovg'a (masalan Durov haykalchasi): Fragment'da yo'q — Bot API
+     `getUserGifts` (egasining profili) → `gift.sticker` → `getFile` → `.tgs` (gzip qilingan
+     o'sha Lottie JSON).
+2. Fragment faylida 4 qatlam bor: `Gift`, `Pattern`, `Color Icon`, `Background`. Faqat `Gift`
+   qatlamini (va u ishlatadigan asset'larni) qoldiring — aks holda sahifada rangli kvadrat chiqadi.
+3. Faylni `backend/apps/blog/static/blog/gifts/<kalit>.json` ga qo'ying va kalitni
+   `backend/apps/blog/floating_gifts.py` dagi `GIFTS` ga yozing (test fayl borligini va faqat
+   sovg'aning o'zi ekanini tekshiradi).
+
+Fayllar saytning o'zidan beriladi (CSP boshqa manzildan o'qishga yo'l qo'ymaydi). Sovg'a rasmlari
+Telegram'niki — bu yerda egasining qarori bilan bezak sifatida ishlatiladi.
+

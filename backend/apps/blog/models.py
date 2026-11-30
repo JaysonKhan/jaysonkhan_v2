@@ -37,6 +37,11 @@ class Post(models.Model):
         help_text="Shapes the stars draw behind this post, in reading order, comma-separated: motif keys "
                   "(rocket, trophy, code…) or short words (70, K-LAB). Empty = guessed from category, tags and title.",
     )
+    floating_gifts = models.CharField(
+        max_length=200, blank=True,
+        help_text="Animated Telegram gifts that drift behind this post, comma-separated keys "
+                  "(pick them with the chips below). Empty = none.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_published = models.BooleanField(default=False)

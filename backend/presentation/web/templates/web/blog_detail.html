@@ -42,7 +42,15 @@ the ImageField would open the file on every render.{% endcomment %}
 {% comment %}Post starfield: starfield.js puts its canvas at the top of <body> (z-0) and draws the
 post's own motifs (blog.star_motifs). Text sits above it in .sf-wrap (z-1); the hero's cover and
 scrim sit below it (z -1), so the stars shine over the picture and under the words.{% endcomment %}
-<main>
+<main{% if floating_gifts %} class="gift-stage"{% endif %}>
+    {% if floating_gifts %}
+    {% comment %}Animated Telegram gifts drifting among the stars (Post.floating_gifts, floating-gifts.js). The
+    layer is pinned to the screen while the post is on it (sticky inside <main>, which clips it, so it never
+    reaches the footer) and sits at z-0: over the starfield, under the text (.sf-wrap, z-1).{% endcomment %}
+    <div class="gift-sky" id="gift-sky" aria-hidden="true">
+        {% for gift in floating_gifts %}<span class="gift-sky__item gift-sky__item--{{ gift.side }}" style="--gift-top: {{ gift.top }}vh;" data-gift-src="{% static gift.path %}"></span>{% endfor %}
+    </div>
+    {% endif %}
     {# ========================== POST HERO ========================== #}
     {% comment %}The cover is the hero's backdrop: a CSS background (see .post-hero--cover for why
     it is not an <img>), preloaded from <head>. Without a cover the hero keeps the aurora.{% endcomment %}
@@ -168,6 +176,10 @@ window.XIVA_STARFIELD = {
 };
 </script>
 <script src="{% static 'js/starfield.js' %}"></script>
+{% if floating_gifts %}
+<script src="{% static 'blog/vendor/lottie_light_canvas.min.js' %}" defer></script>
+<script src="{% static 'js/floating-gifts.js' %}" defer></script>
+{% endif %}
 <script>
 (function() {
     var btn = document.getElementById('copy-link-btn');
