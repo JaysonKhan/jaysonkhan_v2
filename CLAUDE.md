@@ -128,6 +128,9 @@ jaysonkhan_v2/
   it before publishing (`BlogRepository.get_post_by_slug(include_drafts=…)`); everyone else still gets 404, and lists,
   the feed, the sitemap, the API and search stay published-only. The page carries a `.tag--draft` label and hides the
   channel-share button (the share endpoint refuses a draft).
+- **Copyable text in a post (owner, 2026-11-30)** — `<code class="copy">…</code>` in a post's text (a wallet address, a
+  key) gets a copy button from the script at the bottom of `blog_detail.html`; the button's label is the `Copy` string
+  (four languages). Without clipboard access the text is selected instead, so it can be copied by hand.
 - **Gallery frames are dated (owner, 2026-11-30)** — `GalleryImage.taken_on` sorts the wall (newest first; `order` only
   breaks a tie within a day) and is written after the caption in the page's language (`GalleryImage.caption`,
   `portfolio/gallery_dates.py`), so `hint` never holds a date and may be empty. `date_shown` = day / year / none.

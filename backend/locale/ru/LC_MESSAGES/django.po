@@ -109,6 +109,10 @@ msgstr "Поделиться"
 msgid "Copy link"
 msgstr "Скопировать ссылку"
 
+#: presentation/web/templates/web/blog_detail.html
+msgid "Copy"
+msgstr "Скопировать"
+
 #: presentation/web/templates/web/blog_detail.html:130
 msgid "Continue reading"
 msgstr "Продолжить чтение"

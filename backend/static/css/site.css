@@ -1833,6 +1833,24 @@
   border: none;
   padding: 0;
 }
+/* Text to copy — a wallet address, a key: `<code class="copy">` in the post; blog_detail.html adds the button */
+.post-body code.copy {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.post-body .copy-btn {
+  margin-left: 8px;
+  padding: 4px 10px;
+  vertical-align: middle;
+  background: none;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.post-body .copy-btn:hover,
+.post-body .copy-btn.is-copied {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .post-body hr {
   border: none;
   border-top: 1px solid var(--line-1);

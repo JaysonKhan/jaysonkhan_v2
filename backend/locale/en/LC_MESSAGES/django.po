@@ -107,6 +107,10 @@ msgstr ""
 msgid "Copy link"
 msgstr ""
 
+#: presentation/web/templates/web/blog_detail.html
+msgid "Copy"
+msgstr ""
+
 #: presentation/web/templates/web/blog_detail.html:130
 msgid "Continue reading"
 msgstr ""
