@@ -74,35 +74,48 @@ MOTIFS: dict[str, tuple[str, str]] = {
     'cloud': ('Bulut', 'M7 18.5A4.5 4.5 0 0 1 6.5 9.6A6 6 0 0 1 18 9A4.8 4.8 0 0 1 17.5 18.5Z'),
     'bot': ('Robot / bot', 'M5 8.5H19V19H5ZM12 8.5V5M13.3 3.7A1.3 1.3 0 1 1 10.7 3.7A1.3 1.3 0 1 1 13.3 3.7Z'
                            'M9 12.5V14M15 12.5V14M9.5 16.5H14.5M2.5 12V16M21.5 12V16'),
-    # Pavel Durov's own emblem, traced from the picture the owner sent (2026-11-30): outline, face, eye, ear, collar
+    # The three logos (durov, uzexam, plane) are FILLED — see FILLED below: every sub-path is closed and the inside
+    # of the shape is strewn with stars too.
+    # Pavel Durov's emblem, drawn over the picture the owner sent (2026-11-30): silhouette, lit face, brow and eye,
+    # cheek light, collar. Filled even-odd, so the emblem's black is stars and its lit face stays empty sky.
     'durov': ('Durov logotipi',
-              'M9.6 1L10.5 1L11.3 1.1L12.3 1.4L12.5 1.7L12.6 2L13.1 1.9L13.5 1.9L14.9 2.9L15.9 4L16.3 5'
-              'L16.6 6.1L17.4 8.2L17.1 8.1L17.3 9.2L17.1 12.1L16.8 12.6L16 13.5L15.8 16.3L16.4 16.8L17 18.4'
-              'L17.2 18.8L18.9 19.3L19.6 19.8L19.5 20.1L19.2 20.5L18.5 21.1L17.8 21.6L16.5 22.2L14.5 22.8'
-              'L12.2 23L9.3 22.9L7.3 22.4L5.2 21.6L4.4 20.9L4.7 20.6L6.3 20L8 18.1L8 16.9L7.5 16.2L7.1 14.7'
-              'L5.9 12L5.7 11L5.6 10.9L5.4 11.1L5.3 11.1L5 7.6L5.1 6.6L5.4 5L6.2 3.4L6.6 2.9L7.2 2.5'
-              'L6.3 2.5L6.3 2.4L8.1 1.4ZM9.2 5.6L9.3 5.8L9 6.3L9 6.6L10.1 6.5L11.1 6.7L11.6 7L12.3 7.6'
-              'L12.7 8.4L12.6 8.9L12.3 9.2L10.9 9.7L10.6 10.3L10.6 11.8L10.7 13.1L10.7 13.3L10.2 13.7'
-              'L10.2 13.9L10.5 14.1L10.5 14.6L10.6 14.7L10.9 14.6L11 14.9L10.3 15.2L9.1 15.3L9.1 15.4'
-              'L9.9 15.5L10.9 15.5L11 15.7L10.8 15.8L10.4 15.9L10.1 16.2L10.5 16.6L10.8 16.8L11.5 17.2'
-              'L11.1 17.8L10.6 18L10.3 18L9.3 17.6L8.4 16.7L7.7 15.7L7.4 14.2L6.8 13.2L6.5 12.1L6.4 8.6'
-              'L6.7 7.9L6.9 7.6L7.2 7.3L7.2 8.4L8 7L8.1 6.9L8.1 7.1L8.2 7.1L8.6 6.4ZM8 9.8L9.1 9.9L9.3 10'
-              'L9.7 10.6L9.6 10.7L9.2 11L9 11L8.8 10.8L8.6 11.1L8.3 11.1L8.1 11.1L7.8 10.7L7.2 10.9'
-              'L7.7 10.3L7.2 10.1L7.6 9.8ZM12 10.5L12.2 10.5L12.5 10.8L12.9 10.8L12.7 11.1L12.9 11.2'
-              'L14.1 11.2L14.4 11.5L14.4 12.1L13.9 12.5L12.6 13.3L12.3 13.1L11.9 12.1L11.8 11ZM8.7 17.8'
-              'L8.8 17.8L9.3 18.2L10.1 18.6L11.6 19.1L11.7 19.4L11.2 19.9L11.3 20.3L11.3 20.8L10.1 20.8'
-              'L9.6 20.6L9.2 20.2Z'),
-    'uzexam': ('UzExam belgisi', 'M5 5.5V13A6 6 0 0 0 17 13V5.2M13.4 8.8L17 4.6L20.6 8.8'
-                                 'M8.6 8.5H13.4M8.6 10.7H13.4M8.6 12.9H13.4M8.6 15.1H13.4'
-                                 'M21.6 3.4A0.8 0.8 0 1 1 20 3.4A0.8 0.8 0 1 1 21.6 3.4Z'),
+              'M5.4 11.3C5 9.6 4.9 7.4 5.3 5.6C5.6 4.2 6.3 3.1 7.3 2.4L6.1 2.5L8 1.45C9.3 0.9 11 0.9 12.2 1.35'
+              'L12.6 2C13.2 1.7 13.8 2 14.3 2.4C15.5 3.4 16.2 4.6 16.6 6L17.45 8.2L17.05 8'
+              'C17.4 9.8 17.3 11.4 17 12.3C16.8 12.8 16.4 13.2 16.1 13.5L15.95 16.3C16.5 16.8 16.8 17.8 17.2 18.8'
+              'C18.2 19 19.2 19.4 19.6 19.9C18.4 22 15.2 23 11.9 23C8.6 23 5.6 22.2 4.5 20.9L6.4 19.95L8 18.15L8 17'
+              'C7.6 16 7 14.4 6.4 13C6.1 12.3 5.8 11.6 5.6 10.9ZM7.2 7.2L7.15 8.5L8.05 6.85L8.2 7.3L9.45 5.45'
+              'L8.95 6.55C10.3 6.4 11.6 6.9 12.4 7.9C12.8 8.5 12.7 9 12 9.35C11.4 9.6 10.9 9.7 10.75 9.95'
+              'C10.55 10.8 10.7 12.2 10.75 13.2L10.15 13.75L10.55 14.1L10.5 14.6L11 14.75L9 15.35L11.05 15.5'
+              'C10.6 15.9 10.2 16 10.15 16.25C10.5 16.7 11 16.9 11.45 17.15C11.3 17.7 10.8 18 10.4 18'
+              'C9.3 17.8 8.4 16.9 7.9 16.1C7.5 15 7.3 14.2 6.85 13.3C6.4 12 6.3 9.6 6.45 8.6'
+              'C6.6 7.9 6.9 7.5 7.2 7.2ZM7.2 10.1C8 9.7 9.1 9.75 9.75 10.6C9.3 10.95 9 11.1 8.6 11.15'
+              'C8.2 11.15 8 11 7.85 10.75L7.15 11L7.7 10.4ZM11.9 10.6C12.4 10.6 12.6 11.2 13.2 11.25L14.1 11.25'
+              'C14.6 11.5 14.6 12.1 13.9 12.55L12.6 13.35C12 12.6 11.85 11.6 11.9 10.6ZM8.65 17.75'
+              'C9.6 18.5 10.6 18.8 11.7 19.1L11.25 19.95L11.4 20.75C10.6 20.9 9.7 20.9 9.25 20.25Z'),
+    # UzExam's mark: the thick U whose right arm is an arrow, the dot above it, four lines of a sheet inside
+    'uzexam': ('UzExam belgisi',
+              'M3.4 5.5V14.2A8.1 8.1 0 0 0 19.6 14.2V7.3H21.3L17.35 3.6L13.4 7.3H15.1V14.2A3.6 3.6 0 0 1 7.9 14.2'
+              'V5.5ZM21 2.7A1 1 0 1 1 19 2.7A1 1 0 1 1 21 2.7ZM9.55 9.75H13.45A0.45 0.45 0 0 1 13.45 10.65H9.55'
+              'A0.45 0.45 0 0 1 9.55 9.75ZM9.55 11.55H13.45A0.45 0.45 0 0 1 13.45 12.45H9.55'
+              'A0.45 0.45 0 0 1 9.55 11.55ZM9.55 13.35H13.45A0.45 0.45 0 0 1 13.45 14.25H9.55'
+              'A0.45 0.45 0 0 1 9.55 13.35ZM9.55 15.15H13.45A0.45 0.45 0 0 1 13.45 16.05H9.55'
+              'A0.45 0.45 0 0 1 9.55 15.15Z'),
     'gift': ("Sovg'a qutisi", 'M4 10.5H20V20.5H4ZM3 7H21V10.5H3ZM12 7V20.5'
                               'M12 7C10.5 3.2 6 3 7 5.6C7.6 7 10 7 12 7C14 7 16.4 7 17 5.6C18 3 13.5 3.2 12 7'),
-    'plane': ('Telegram samolyotchasi', 'M21.5 2.5L2.5 10.5L9.5 13.5L12.5 21ZM21.5 2.5L9.5 13.5'),
+    # the plane of Telegram's logo, with its fold
+    'plane': ('Telegram samolyotchasi',
+              'M2.4 11.2L20.3 3.7C21.3 3.3 22.1 3.9 21.9 4.9L19.6 19.2C19.4 20.4 18.4 20.8 17.5 20.1L10.9 15.2'
+              'C10.4 14.8 10.4 14.4 10.8 14L16.9 8.3C17.4 7.9 17.1 7.4 16.6 7.7L7.6 13.3C7.2 13.5 6.9 13.6 6.5 13.5'
+              'L2.9 12.4C1.9 12.1 1.8 11.5 2.4 11.2Z'),
     'planet': ('Sayyora', 'M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12ZM4.5 15.5C1 17.5 2 19.5 6.5 18.5'
                           'C10.5 17.6 16 14.8 19.5 11.5C22.5 8.6 22.5 6.3 19.5 6.8'),
     'key': ('Kalit', 'M12.5 8A4.5 4.5 0 1 1 3.5 8A4.5 4.5 0 1 1 12.5 8ZM11.2 11.2L20.5 20.5M16.5 16.5L19 14M19 19L21 17'),
     'clock': ('Soat', 'M21.5 12A9.5 9.5 0 1 1 2.5 12A9.5 9.5 0 1 1 21.5 12ZM12 6.5V12L16 14.5'),
 }
+
+# Logos: besides the outline, the inside of the shape gets stars (starfield.js fills the same path, even-odd).
+# A bare outline of a logo reads as a tangle of lines; as a mass it reads as the logo. Every sub-path must be closed.
+FILLED = frozenset({'durov', 'uzexam', 'plane'})
 
 # What a post with an empty field is about, read off its category, tags and title (any language).
 KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -156,8 +169,14 @@ def _guess(post) -> list[str]:
     return matched + padding[:max(0, 3 - len(matched))]
 
 
+def _shape(token: str) -> dict:
+    key = token.lower()
+    if key not in MOTIFS:
+        return {'text': token[:MAX_WORD_LENGTH]}
+    return {'d': MOTIFS[key][1], 'fill': True} if key in FILLED else {'d': MOTIFS[key][1]}
+
+
 def shapes_for(post) -> list[dict]:
-    """What the page hands to starfield.js: `{'d': path}` for a motif, `{'text': word}` for anything else."""
-    tokens = parse(post.star_motifs) or _guess(post)
-    return [{'d': MOTIFS[token.lower()][1]} if token.lower() in MOTIFS else {'text': token[:MAX_WORD_LENGTH]}
-            for token in tokens]
+    """What the page hands to starfield.js: `{'d': path}` for a motif (with `'fill': True` for a logo), `{'text': word}`
+    for anything else."""
+    return [_shape(token) for token in parse(post.star_motifs) or _guess(post)]

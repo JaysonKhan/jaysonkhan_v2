@@ -113,7 +113,9 @@ jaysonkhan_v2/
   plus `Project.logo`. Pages use the plain `.container` — no narrower inner columns (owner: one width site-wide). Each
   post has its own starfield: `Post.star_motifs` (comma-separated motif keys or short words, picked with chips in the
   admin; empty = guessed from category, tags and title) → `blog/star_motifs.py` (the only home of the drawings) →
-  `XIVA_STARFIELD.shapes` in `starfield.js` (docs/starfield-implementation.md §12).
+  `XIVA_STARFIELD.shapes` in `starfield.js` (docs/starfield-implementation.md §12). Logos (`star_motifs.FILLED`: durov,
+  plane, uzexam) are drawn as filled shapes — outline plus stars inside, every sub-path closed; a bare outline of a
+  logo read as a tangle of lines.
 - **Floating gifts behind a post (owner, 2026-11-30)** — `Post.floating_gifts` (chips in the admin, at most 8) names
   animated Telegram gifts from `blog/floating_gifts.py`, which also places them (four down each side of the text); each
   is a Lottie file of the gift alone in `apps/blog/static/blog/gifts/<key>.json`, drawn by `static/js/floating-gifts.js`

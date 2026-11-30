@@ -212,6 +212,12 @@ animatsiya». Dvigatel o'sha-o'sha; obidalar o'rniga sahifa o'z shakllarini bera
   (`rocket`, `trophy`, `cap`…) — chiziqli shakl; boshqa har qanday so'z — yozuv konturi
   («70», «K-LAB», ≤ 10 belgi). Bo'sh maydon → kategoriya, teg va sarlavhadan taxmin
   (`blog/star_motifs.py`: `MOTIFS`, `KEYWORDS`, `shapes_for`). Chizmalar FAQAT shu faylda.
+- **To'ldirilgan shakllar (2026-11-30, logotiplar):** `{ d, fill: true }` — konturdan tashqari path'ning ICHI ham
+  (even-odd) yulduz bilan to'ladi: `sampleShape(drawFn, count, fillFn)` ikki piksel ro'yxatidan oladi, ichki piksel
+  `SF_FILL_WEIGHT` (0.16) marta kam tortadi — kontur aniq, ichi siyrakroq. Kalitlar `star_motifs.FILLED`
+  (`durov`, `plane`, `uzexam`); bunday path'da HAR sub-path yopiq (`Z`) bo'lishi shart. Sabab: logotipning yalang'och
+  konturi yulduzlarda chalkash chiziqlar bo'lib chiqdi (egasi: «xunuk», chiziqli portret esa «Durovga o'xshamadi»);
+  massa bo'lib chizilganda logotipning o'zi o'qiladi. `fill`siz shakllar va bosh sahifa o'zgarmagan.
 - **Admin:** post formasida maydon ostida motiv-chiplar (`blog/js/star_motifs_picker.js`).
 - **Yorug'lik:** `blog_detail.html` da `intensity: 0.7, opacity: 0.36` — bosh sahifadan (0.6)
   xiraroq, chunki bu yerda yulduzlar uzun matn ostida turadi. Yorug' desa — `opacity`ni pasaytiring.

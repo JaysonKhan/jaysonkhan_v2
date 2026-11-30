@@ -207,6 +207,15 @@ class PostStarfieldAndCoverTest(TestCase):
                 numbers = [float(n) for n in re.findall(r'-?\d+(?:\.\d+)?', path)]
                 self.assertTrue(all(0 <= n <= 24 for n in numbers), numbers)
 
+    def test_logos_are_filled_shapes_and_other_motifs_stay_outlines(self):
+        from blog.star_motifs import FILLED, MOTIFS
+        shapes, _html = self.shapes(self.post(star_motifs='durov, rocket, plane, uzexam'))
+        self.assertEqual(shapes, [{'d': MOTIFS['durov'][1], 'fill': True}, {'d': MOTIFS['rocket'][1]},
+                                  {'d': MOTIFS['plane'][1], 'fill': True}, {'d': MOTIFS['uzexam'][1], 'fill': True}])
+        for key in FILLED:  # starfield.js fills the same path: an open sub-path would fill as a stray wedge
+            with self.subTest(motif=key):
+                self.assertEqual(MOTIFS[key][1].count('M'), MOTIFS[key][1].count('Z'))
+
     def test_the_cover_is_the_hero_backdrop_not_a_separate_picture(self):
         from django.core.files.uploadedfile import SimpleUploadedFile
         gif = (b'GIF87a\x01\x00\x01\x00\x80\x01\x00\x00\x00\x00ccc,\x00\x00'

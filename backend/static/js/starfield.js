@@ -10,11 +10,13 @@
      matn ostida to'liq oq (255) ga yetolmaydi — intensity buni qilolmaydi.
      shapes — ixtiyoriy: obidalar o'rniga o'z shakllari (blog postlari). Har biri
        { d: "24x24 qutidagi SVG path" } yoki { text: "qisqa so'z" }, ixtiyoriy name
-       (o'ng-pastdagi sarlavha). Manba: apps/blog/star_motifs.py.
+       (o'ng-pastdagi sarlavha). fill: true — path'ning ichi ham yulduz bilan to'ladi
+       (logotiplar; hamma sub-path yopiq bo'lsin). Manba: apps/blog/star_motifs.py.
      cx — ixtiyoriy: keng ekranda shakl markazi (0..1, default 0.6).
 */
 (function () {
   var SF_GRID = 640;
+  var SF_FILL_WEIGHT = 0.16; // to'ldirilgan shakl ichidagi piksel og'irligi (kontur pikseli = 1)
 
   /* ── kichik yordamchilar ── */
   function sfClamp(v, a, b) {
@@ -268,7 +270,8 @@
     return out;
   }
 
-  function sampleShape(drawFn, count) {
+  /* drawFn chizgan piksellar (2 px qadam bilan): [x0, y0, x1, y1, ...] */
+  function shapePixels(drawFn) {
     var c = document.createElement("canvas");
     c.width = SF_GRID;
     c.height = SF_GRID;
@@ -286,12 +289,23 @@
         if (data[(y * SF_GRID + x) * 4 + 3] > 90) px.push(x, y);
       }
     }
-    var n = px.length / 2;
+    return px;
+  }
+
+  /* fillFn — ixtiyoriy: shaklning ichi (logotiplar, shape.fill). Ichki piksel konturnikidan
+     SF_FILL_WEIGHT marta kam tortadi: kontur aniq qoladi, ichi siyrakroq yulduz bilan to'ladi. */
+  function sampleShape(drawFn, count, fillFn) {
+    var px = shapePixels(drawFn);
+    var inside = fillFn ? shapePixels(fillFn) : [];
+    var weight = (inside.length / 2) * SF_FILL_WEIGHT;
+    var share = weight ? weight / (px.length / 2 + weight) : 0;
     var pts = new Float32Array(count * 2);
     for (var i = 0; i < count; i++) {
-      var j = (Math.random() * n) | 0;
-      pts[i * 2] = px[j * 2] / SF_GRID + (Math.random() - 0.5) * 0.005;
-      pts[i * 2 + 1] = px[j * 2 + 1] / SF_GRID + (Math.random() - 0.5) * 0.005;
+      var from = share && Math.random() < share ? inside : px;
+      var j = (Math.random() * (from.length / 2)) | 0;
+      pts[i * 2] = from[j * 2] / SF_GRID + (Math.random() - 0.5) * 0.005;
+      pts[i * 2 + 1] =
+        from[j * 2 + 1] / SF_GRID + (Math.random() - 0.5) * 0.005;
     }
     return sortByAngle(pts, count);
   }
@@ -322,8 +336,9 @@
     return sortByAngle(pts, count);
   }
 
-  /* ── O'z shakli: 24x24 qutidagi SVG path yoki qisqa so'z (kontur) ── */
-  function drawCustom(g, shape) {
+  /* ── O'z shakli: 24x24 qutidagi SVG path yoki qisqa so'z (kontur).
+     inside = true: path'ning ichi (even-odd) — shape.fill bo'lgan logotiplar uchun ── */
+  function drawCustom(g, shape, inside) {
     var cx = SF_GRID * 0.5,
       cy = SF_GRID * 0.55; // proj() shu nuqtani ekran markaziga qo'yadi
     if (shape.d) {
@@ -331,8 +346,12 @@
       g.save();
       g.translate(cx - 12 * k, cy - 12 * k);
       g.scale(k, k);
-      g.lineWidth = 3.4 / k;
-      g.stroke(new Path2D(shape.d));
+      if (inside) {
+        g.fill(new Path2D(shape.d), "evenodd");
+      } else {
+        g.lineWidth = 3.4 / k;
+        g.stroke(new Path2D(shape.d));
+      }
       g.restore();
       return;
     }
@@ -394,9 +413,17 @@
     if (custom) {
       // Sahifa o'z shakllarini bergan (blog posti motivlari)
       SHAPES = custom.map(function (shape) {
-        return sampleShape(function (g) {
-          drawCustom(g, shape);
-        }, N);
+        return sampleShape(
+          function (g) {
+            drawCustom(g, shape);
+          },
+          N,
+          shape.d && shape.fill
+            ? function (g) {
+                drawCustom(g, shape, true);
+              }
+            : null,
+        );
       });
       names = custom.map(function (shape) {
         return shape.name || "";
