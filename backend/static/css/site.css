@@ -1527,24 +1527,23 @@
   display: flex;
   align-items: flex-end;
   min-height: clamp(440px, 64vh, 680px);
-  /* Two scrims over the picture. From the left, where the text sits: a cover often carries its own logo
-     or lettering there, and it must not show through the back link and the title — so the left third is
-     closed (even 97% left a ghost of a bright logo) and the picture opens towards the right. And towards
-     the bottom, into the page. On a narrow screen the picture is cropped to its middle anyway, so only
-     the second one is kept. */
+  /* Two scrims over the picture: from the left, where the text sits, and towards the bottom, into the
+     page. They dim the picture, they do not hide it (owner, 2026-11-30: closed scrims left only a dark
+     band — the cover must be felt behind the title too); the text keeps a soft dark halo instead, below.
+     On a narrow screen the picture is cropped to its middle anyway, so only the second one is kept. */
   --hero-scrim-down: linear-gradient(
     to bottom,
-    color-mix(in oklab, var(--bg-0) 47%, transparent) 0%,
-    color-mix(in oklab, var(--bg-0) 73%, transparent) 55%,
+    color-mix(in oklab, var(--bg-0) 20%, transparent) 0%,
+    color-mix(in oklab, var(--bg-0) 45%, transparent) 55%,
     var(--bg-0) 100%
   );
   background-image:
     linear-gradient(
       to right,
-      var(--bg-0) 0%,
-      var(--bg-0) 36%,
-      color-mix(in oklab, var(--bg-0) 60%, transparent) 60%,
-      transparent 90%
+      color-mix(in oklab, var(--bg-0) 92%, transparent) 0%,
+      color-mix(in oklab, var(--bg-0) 84%, transparent) 30%,
+      color-mix(in oklab, var(--bg-0) 40%, transparent) 60%,
+      transparent 86%
     ),
     var(--hero-scrim-down),
     var(--hero-cover);
@@ -1554,6 +1553,13 @@
 @media (max-width: 900px) {
   .post-hero--cover,
   .case-hero--cover {
+    /* no left scrim here, and the text lies right over the picture: a little darker than on a wide screen */
+    --hero-scrim-down: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--bg-0) 32%, transparent) 0%,
+      color-mix(in oklab, var(--bg-0) 58%, transparent) 55%,
+      var(--bg-0) 100%
+    );
     background-image: var(--hero-scrim-down), var(--hero-cover);
   }
 }
@@ -1562,6 +1568,13 @@
 .case-hero--cover .back-link,
 .case-hero--cover .case-hero__sub {
   color: var(--fg-1);
+}
+/* the halo that keeps the text readable over a lighter picture */
+.post-hero--cover > .container,
+.case-hero--cover > .container {
+  text-shadow:
+    0 1px 2px color-mix(in oklab, var(--ink-deep) 60%, transparent),
+    0 0 28px color-mix(in oklab, var(--ink-deep) 65%, transparent);
 }
 .case-hero--cover > .container {
   width: 100%;
