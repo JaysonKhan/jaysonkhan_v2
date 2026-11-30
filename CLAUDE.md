@@ -122,6 +122,10 @@ jaysonkhan_v2/
   eight at once cost 400+ ms of every second and halved the page's frame rate, so don't make them loop together. The
   layer is sticky inside `<main class="gift-stage">` at z-0 (over the starfield, under `.sf-wrap`). Files stay
   self-hosted (CSP `connect-src 'self'`). How to add a gift: docs/SITE-OPERATIONS.md §13.
+- **Draft preview (owner, 2026-11-30)** — staff (a signed-in admin `User`) can open an unpublished post's page to see
+  it before publishing (`BlogRepository.get_post_by_slug(include_drafts=…)`); everyone else still gets 404, and lists,
+  the feed, the sitemap, the API and search stay published-only. The page carries a `.tag--draft` label and hides the
+  channel-share button (the share endpoint refuses a draft).
 - **Gallery frames are dated (owner, 2026-11-30)** — `GalleryImage.taken_on` sorts the wall (newest first; `order` only
   breaks a tie within a day) and is written after the caption in the page's language (`GalleryImage.caption`,
   `portfolio/gallery_dates.py`), so `hint` never holds a date and may be empty. `date_shown` = day / year / none.

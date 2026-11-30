@@ -78,6 +78,49 @@ class BlogWebViewTest(TestCase):
         response = self.client.get(reverse('blog_detail', kwargs={'slug': self.draft.slug}))
         self.assertEqual(response.status_code, 404)
 
+    # ── Draft preview: staff can open an unpublished post's page, nobody else can ──
+
+    def staff_client(self):
+        staff = get_user_model().objects.create_user(
+            username='owner2', email='owner2@example.com', password='secret123', is_staff=True)
+        self.client.force_login(staff)
+        return self.client
+
+    def test_staff_can_open_a_draft_and_it_is_marked_as_one(self):
+        response = self.staff_client().get(reverse('blog_detail', kwargs={'slug': self.draft.slug}))
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('<p>Hidden</p>', html)
+        self.assertIn('tag--draft', html)
+
+    def test_signed_in_user_who_is_not_staff_gets_404_for_a_draft(self):
+        self.client.force_login(self.author)
+        response = self.client.get(reverse('blog_detail', kwargs={'slug': self.draft.slug}))
+        self.assertEqual(response.status_code, 404)
+
+    def test_published_post_carries_no_draft_mark_even_for_staff(self):
+        response = self.staff_client().get(reverse('blog_detail', kwargs={'slug': self.published.slug}))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('tag--draft', response.content.decode())
+
+    def test_draft_stays_out_of_the_journal_list_for_staff_too(self):
+        html = self.staff_client().get(reverse('blog_list')).content.decode()
+        self.assertIn(self.published.slug, html)
+        self.assertNotIn(self.draft.slug, html)
+
+    def test_channel_share_is_offered_for_a_published_post_only(self):
+        # the share endpoint refuses an unpublished post, so its button would only fail on a draft
+        from unittest import mock
+        info = {'shared': False, 'shared_at': None, 'channel_id': '-100'}
+        target = 'interactions.notifications.channel_share.ChannelShareService.get_share_info'
+        client = self.staff_client()
+        with mock.patch(target, return_value=info):
+            live = client.get(reverse('blog_detail', kwargs={'slug': self.published.slug}))
+            draft = client.get(reverse('blog_detail', kwargs={'slug': self.draft.slug}))
+        self.assertEqual(live.context['channel_share_info'], info)
+        self.assertEqual(draft.status_code, 200)
+        self.assertNotIn('channel_share_info', draft.context)
+
 
 class PostApiPermissionsTest(TestCase):
     def setUp(self):
@@ -155,6 +198,7 @@ class PostStarfieldAndCoverTest(TestCase):
 
     def test_every_motif_is_a_path_inside_the_24_box(self):
         import re
+
         from blog.star_motifs import MOTIFS
         for key, (label, path) in MOTIFS.items():
             with self.subTest(motif=key):

@@ -65,6 +65,8 @@ scrim sit below it (z -1), so the stars shine over the picture and under the wor
                 {% if post.featured_image %}{% include 'web/partials/hero_cover_view.html' with image=post.featured_image caption=post.title %}{% endif %}
                 <a href="{% url 'blog_list' %}" class="back-link">← {% trans "Back to journal" %}</a>
                 <div class="post-hero__meta">
+                    {# Staff-only: nobody else can load an unpublished post. Untranslated, like the channel-share block #}
+                    {% if not post.is_published %}<span class="tag tag--draft">Qoralama · faqat admin ko'radi</span>{% endif %}
                     {% if post.category %}<span class="tag">{{ post.category.name }}</span>{% endif %}
                     <span class="mono post-hero__date">{{ post.created_at|date:"Y-m-d" }} · {{ post.reading_time }} {% trans "MIN" %}</span>
                 </div>

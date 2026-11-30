@@ -15,14 +15,13 @@ class BlogRepository:
         )
 
     @staticmethod
-    def get_post_by_slug(slug):
+    def get_post_by_slug(slug, include_drafts=False):
+        """The post behind a page. `include_drafts` is for the owner's preview of an unpublished post."""
+        posts = Post.objects.select_related('category', 'author').prefetch_related('tags')
+        if not include_drafts:
+            posts = posts.filter(is_published=True)
         try:
-            return (
-                Post.objects
-                .select_related('category', 'author')
-                .prefetch_related('tags')
-                .get(slug=slug, is_published=True)
-            )
+            return posts.get(slug=slug)
         except Post.DoesNotExist:
             return None
 
@@ -97,8 +96,8 @@ class BlogService:
     def get_all_published_posts(self):
         return self.repository.get_published_posts()
 
-    def get_post_details(self, slug):
-        return self.repository.get_post_by_slug(slug)
+    def get_post_details(self, slug, include_drafts=False):
+        return self.repository.get_post_by_slug(slug, include_drafts=include_drafts)
 
     def search_posts(self, query: str):
         return self.repository.search_posts(query)

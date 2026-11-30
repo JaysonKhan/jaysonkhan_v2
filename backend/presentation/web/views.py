@@ -292,7 +292,8 @@ class BlogDetailView(DetailView):
 
     def get_object(self, queryset=None):
         blog_service = BlogService(BlogRepository())
-        post = blog_service.get_post_details(self.kwargs.get('slug'))
+        # staff may open an unpublished post's page to see it before publishing; for anyone else it is a 404
+        post = blog_service.get_post_details(self.kwargs.get('slug'), include_drafts=self.request.user.is_staff)
         if post is None:
             raise Http404("Post not found")
         return post
@@ -306,8 +307,8 @@ class BlogDetailView(DetailView):
         # Related posts by shared tags
         blog_service = BlogService(BlogRepository())
         context['related_posts'] = blog_service.get_related_posts(self.object)
-        # Channel share info (admin only)
-        if self.request.user.is_staff:
+        # Channel share info (admin only; a draft cannot be shared — the share endpoint refuses it)
+        if self.request.user.is_staff and self.object.is_published:
             from interactions.notifications.channel_share import ChannelShareService
             context['channel_share_info'] = ChannelShareService().get_share_info(self.object)
         return context

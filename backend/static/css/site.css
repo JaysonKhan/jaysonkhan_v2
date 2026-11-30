@@ -2067,6 +2067,12 @@
 .tag--ai[hidden] {
   display: none;
 }
+/* Draft preview: an unpublished post opened by staff (BlogDetailView) — nobody else can load that page */
+.tag--draft {
+  border-color: color-mix(in oklab, var(--warn) 45%, transparent);
+  color: var(--warn);
+  white-space: nowrap;
+}
 .team-card__title,
 .tm-title {
   display: flex;
