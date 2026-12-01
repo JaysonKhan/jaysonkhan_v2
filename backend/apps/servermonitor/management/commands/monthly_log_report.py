@@ -190,7 +190,8 @@ def build_summary(period_label: str, host: str, err: dict, sec: dict, lang: str 
     st = err['status']
     real_5xx = st.get('500', 0)
     total_4xx = st.get('404', 0) + st.get('403', 0) + st.get('401', 0) + st.get('400', 0)
-    blocked = err['blocked'] + sec['blocked']
+    # security.log repeats the security lines of django_errors.log — take the larger count, never the sum.
+    blocked = max(err['blocked'], sec['blocked'])
     hosthdr = st.get('hosthdr', 0)
     # ERROR total minus benign Invalid-HTTP_HOST noise → real error count
     real_errors = max(0, err['levels'].get('ERROR', 0) - hosthdr)
@@ -225,7 +226,7 @@ def build_summary(period_label: str, host: str, err: dict, sec: dict, lang: str 
         for p, cnt in top_scans:
             lines.append(f'• <code>{_esc(p)}</code> ×{cnt}')
 
-    top_ips = (err['attacker_ips'] + sec['attacker_ips']).most_common(5)
+    top_ips = (err['attacker_ips'] | sec['attacker_ips']).most_common(5)
     if top_ips:
         lines.append('')
         lines.append(t('mon.scanner_ips', lang))

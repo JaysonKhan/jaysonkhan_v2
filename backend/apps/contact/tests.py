@@ -25,6 +25,31 @@ class ContactServiceTest(TestCase):
         self.assertEqual(mock_send_mail.call_count, 2)
 
 
+class ContactMultilineSubjectTest(TestCase):
+    """A message that starts with a greeting and a blank line must still reach the owner's inbox."""
+
+    def setUp(self):
+        cache.clear()
+        from core.services import SiteSettingsService
+        site = SiteSettingsService.get()
+        site.email = 'owner@example.com'
+        site.save()
+
+    def test_service_flattens_the_subject_header(self):
+        from django.core import mail
+        ContactService(ContactRepository()).send_contact_message(
+            'Ann', 'ann@example.com', 'Hi,\r\n\r\nI would like a quote', 'Hi,\r\n\r\nI would like a quote')
+        owner = [m for m in mail.outbox if m.to == ['owner@example.com']]
+        self.assertEqual(len(owner), 1)
+        self.assertEqual(owner[0].subject, '[Contact Form] Hi, I would like a quote')
+
+    def test_form_derives_a_single_line_subject(self):
+        response = self.client.post(reverse('contact'), {
+            'name': 'Ann', 'email': 'ann@example.com', 'message': 'Hello,\n\nCan we talk about a project next week?'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(ContactMessage.objects.get().subject, 'Hello, Can we talk about a project next week?')
+
+
 class ContactApiPermissionsTest(TestCase):
     def setUp(self):
         user_model = get_user_model()

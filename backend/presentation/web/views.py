@@ -387,8 +387,8 @@ class ContactView(TemplateView):
         name = request.POST.get('name', '').strip()
         email = request.POST.get('email', '').strip()
         message = request.POST.get('message', '').strip()
-        # v4 form has no subject field — derive one from the message head
-        subject = request.POST.get('subject', '').strip() or message[:80]
+        # v4 form has no subject field — derive one from the message head (one line: it becomes a mail header)
+        subject = ' '.join((request.POST.get('subject', '') or message).split())[:80]
 
         if not all([name, email, message]):
             messages.error(request, "Please fill in all required fields.")

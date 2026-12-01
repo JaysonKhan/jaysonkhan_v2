@@ -72,7 +72,8 @@ class ContactService:
                 return
 
             send_mail(
-                subject=f"[Contact Form] {subject}",
+                # A header cannot hold a line break; a multi-line subject used to fail the whole notification.
+                subject=f"[Contact Form] {' '.join(subject.split())[:150]}",
                 message=(
                     f"New contact form submission:\n\n"
                     f"Name: {name}\n"

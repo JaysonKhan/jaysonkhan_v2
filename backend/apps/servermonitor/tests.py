@@ -466,3 +466,26 @@ class CpuAlertBurstGuardTest(TestCase):
         self._run(_cpu(load=1.2), load_factor=0)
         self.assertEqual(len(self.api.sent), 1)
 
+
+class MonthlyLogReportCountTest(TestCase):
+    """security.log repeats the security lines of django_errors.log; the report must not add them up."""
+
+    def test_blocked_scans_and_ips_are_counted_once(self):
+        import os
+        import tempfile
+
+        from servermonitor.management.commands.monthly_log_report import build_summary, parse_log
+
+        line = 'security_middleware {pid}[Security] Blocked extension request from 203.0.113.9: /info.php'
+        with tempfile.TemporaryDirectory() as tmp:
+            err, sec = os.path.join(tmp, 'django_errors.log'), os.path.join(tmp, 'security.log')
+            with open(err, 'w') as fh:
+                fh.write(''.join(f'WARNING 2026-11-0{d} 10:00:00,000 {line.format(pid="1 2 ")}\n' for d in (1, 2, 3)))
+            with open(sec, 'w') as fh:
+                fh.write(''.join(f'[SECURITY] WARNING 2026-11-0{d} 10:00:00,000 {line.format(pid="")}\n' for d in (1, 2, 3)))
+            stats = parse_log(err), parse_log(sec)
+        self.assertEqual([s['blocked'] for s in stats], [3, 3])
+        summary = build_summary('Noyabr 2026', 'host', *stats, lang='uz')
+        self.assertIn('<code>203.0.113.9</code> ×3', summary)
+        self.assertNotIn('×6', summary)
+
