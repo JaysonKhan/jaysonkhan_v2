@@ -123,7 +123,8 @@ jaysonkhan_v2/
   `0930bfec…e45e28`). The gifts TAKE TURNS — two play at a time, one frame of one gift per screen frame: drawing all
   eight at once cost 400+ ms of every second and halved the page's frame rate, so don't make them loop together. The
   layer is sticky inside `<main class="gift-stage">` at z-0 (over the starfield, under `.sf-wrap`). Files stay
-  self-hosted (CSP `connect-src 'self'`). How to add a gift: docs/SITE-OPERATIONS.md §13.
+  self-hosted (CSP `connect-src 'self'`) and are fetched only after the post's cover has loaded: on a slow phone
+  connection they were taking its bandwidth (2026-12-02). How to add a gift: docs/SITE-OPERATIONS.md §13.
 - **Draft preview (owner, 2026-11-30)** — staff (a signed-in admin `User`) can open an unpublished post's page to see
   it before publishing (`BlogRepository.get_post_by_slug(include_drafts=…)`); everyone else still gets 404, and lists,
   the feed, the sitemap, the API and search stay published-only. The page carries a `.tag--draft` label and hides the

@@ -68,45 +68,60 @@
     raf = 0;
   }
 
-  Array.prototype.forEach.call(
-    sky.querySelectorAll("[data-gift-src]"),
-    function (el) {
-      fetch(el.dataset.giftSrc)
-        .then(function (response) {
-          if (!response.ok) throw new Error(response.status);
-          return response.json();
-        })
-        .then(function (data) {
-          var anim = window.lottie.loadAnimation({
-            container: el,
-            renderer: "canvas",
-            loop: false,
-            autoplay: false,
-            animationData: data,
-            rendererSettings: {
-              clearCanvas: true,
-              dpr: Math.min(window.devicePixelRatio || 1, 2),
-            },
-          });
-          anim.goToAndStop(0, true);
-          gifts.push({
-            anim: anim,
-            fps: data.fr,
-            frames: data.op - data.ip,
-            start: 0,
-            drawn: 0,
-            cost: 0,
+  function loadGift(el) {
+    fetch(el.dataset.giftSrc)
+      .then(function (response) {
+        if (!response.ok) throw new Error(response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        var anim = window.lottie.loadAnimation({
+          container: el,
+          renderer: "canvas",
+          loop: false,
+          autoplay: false,
+          animationData: data,
+          rendererSettings: {
+            clearCanvas: true,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+          },
+        });
+        anim.goToAndStop(0, true);
+        gifts.push({
+          anim: anim,
+          fps: data.fr,
+          frames: data.op - data.ip,
+          start: 0,
+          drawn: 0,
+          cost: 0,
           count: 0,
           still: false,
         });
-          el.classList.add("is-ready");
-          run();
-        })
-        .catch(function () {
-          el.remove(); // a gift that cannot load leaves no empty box
-        });
-    },
-  );
+        el.classList.add("is-ready");
+        run();
+      })
+      .catch(function () {
+        el.remove(); // a gift that cannot load leaves no empty box
+      });
+  }
+  function loadGifts() {
+    Array.prototype.forEach.call(
+      sky.querySelectorAll("[data-gift-src]"),
+      loadGift,
+    );
+  }
+
+  // The gifts are decoration, so they wait for the post's cover (the page preloads it): on a slow phone
+  // connection their ~340 KB were taking the bandwidth the cover needed. Asking for the same URL again
+  // costs nothing - the browser hands back the download already under way. No cover, or it failed: load now.
+  var cover = document.querySelector('link[rel="preload"][as="image"]');
+  if (cover) {
+    var probe = new Image();
+    probe.onload = probe.onerror = loadGifts;
+    probe.src = cover.href;
+  } else {
+    loadGifts();
+  }
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) pause();
