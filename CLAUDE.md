@@ -224,7 +224,7 @@ jaysonkhan_v2/
 
 ```bash
 cd backend
-/opt/homebrew/bin/python3.12 -m venv venv   # MUST be 3.12 (= server). Django 4.2 LTS breaks on Python 3.14: Context.__copy__ crashes every template render under the test client
+py -3.12 -m venv venv   # MUST be 3.12 (= server). Django 4.2 LTS breaks on Python 3.14: Context.__copy__ crashes every template render under the test client
 source venv/bin/activate
 pip install -r ../requirements.txt
 python manage.py migrate
