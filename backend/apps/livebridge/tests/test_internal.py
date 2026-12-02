@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import time
+from unittest import mock
 
 from core.models import SiteSettings
 from django.test import TestCase, override_settings
@@ -52,10 +53,13 @@ class InternalCallsTest(TestCase):
             '61 s old': {'timestamp': now - 61},
             '61 s ahead': {'timestamp': now + 61},
         }
-        for name, kwargs in cases.items():
-            with self.subTest(name):
-                self.assertEqual(self.send(AUTHORIZE, {'access_token': 'x'}, **kwargs).status_code, 404)
-        self.assertEqual(self.send(AUTHORIZE, {'access_token': 'x'}, timestamp=now - 59).status_code, 401)
+        # The verifier's clock stands still for the edges: on the real one `now + 61` is only 60 s ahead, and
+        # accepted, as soon as the next second starts.
+        with mock.patch('livebridge.internal.time.time', return_value=now):
+            for name, kwargs in cases.items():
+                with self.subTest(name):
+                    self.assertEqual(self.send(AUTHORIZE, {'access_token': 'x'}, **kwargs).status_code, 404)
+            self.assertEqual(self.send(AUTHORIZE, {'access_token': 'x'}, timestamp=now - 59).status_code, 401)
         no_timestamp = self.client.post(AUTHORIZE, data=b'{}', content_type='application/json',
                                         HTTP_X_LIVEBRIDGE_SIGNATURE=internal.sign(b'{}', now, SECRET))
         self.assertEqual(no_timestamp.status_code, 404)

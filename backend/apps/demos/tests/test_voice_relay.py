@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 from dataclasses import replace
 from unittest import IsolatedAsyncioTestCase
 
@@ -96,7 +97,10 @@ class VoiceRelayTest(IsolatedAsyncioTestCase):
 
         self.assertEqual([t["item_id"] for t in self.fake.truncates], [interrupt["item_id"]])
         self.assertEqual(self.fake.truncates[0]["audio_end_ms"], barge["heard_ms"])
-        self.assertTrue(800 <= barge["heard_ms"] < barge["sent_ms"], barge)
+        # The caller times playback with time.monotonic(). On Windows with Python <= 3.12 that clock ticks every
+        # 15.6 ms, so two readings 0.8 s apart can be one tick short (797); on Linux the tick is 1 ns.
+        tick_ms = time.get_clock_info("monotonic").resolution * 1000
+        self.assertTrue(800 - tick_ms <= barge["heard_ms"] < barge["sent_ms"], barge)
         self.assertLess(barge["stop_ms"], 100)  # the fake VAD fires on the first loud frame
 
     async def test_call_is_cut_at_the_time_limit(self):

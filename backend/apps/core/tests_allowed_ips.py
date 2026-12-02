@@ -5,6 +5,7 @@ integration points: AdminIPRestrictionMiddleware union + the /myip/ echo page.
 import json
 import os
 import tempfile
+from unittest import mock
 
 from core import allowed_ips
 from core.allowed_ips import (
@@ -119,6 +120,13 @@ class AllowedIpsFileTest(_TmpFileMixin, TestCase):
         self.assertLessEqual(len(load_data()['history']), allowed_ips.MAX_HISTORY)
 
     def test_file_is_world_readable(self):
+        if os.name == 'nt':
+            # Windows keeps no permission bits (os.stat reports 0o666 for any writable file), so the
+            # mode on disk proves nothing there: check the mode the writer asks for instead.
+            with mock.patch.object(os, 'chmod', wraps=os.chmod) as chmod:
+                add_ip('84.54.12.7')
+            chmod.assert_called_once_with(mock.ANY, 0o644)
+            return
         add_ip('84.54.12.7')
         mode = os.stat(self.ips_path).st_mode & 0o777
         self.assertEqual(mode, 0o644)

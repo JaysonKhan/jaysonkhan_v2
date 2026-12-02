@@ -61,8 +61,11 @@ class PolarWebhookTest(TestCase):
         good = signature(body, now, 'msg_test_1', STANDARD_KEY)
         tampered = body.replace(b'checkout', b'checkouT')
         self.assertEqual(self.deliver(event, body=tampered, sig=good, timestamp=now).status_code, 403)
-        self.assertEqual(self.deliver(event, timestamp=now - 301).status_code, 403)
-        self.assertEqual(self.deliver(event, timestamp=now + 301).status_code, 403)
+        # The verifier's clock stands still for the two edges: on the real one `now + 301` is only 300 s ahead,
+        # and accepted, as soon as the next second starts.
+        with mock.patch('livebridge.polar.time.time', return_value=now):
+            self.assertEqual(self.deliver(event, timestamp=now - 301).status_code, 403)
+            self.assertEqual(self.deliver(event, timestamp=now + 301).status_code, 403)
         two = 'v1,' + base64.b64encode(b'x' * 32).decode() + ' ' + good
         self.assertEqual(self.deliver(event, sig=two, timestamp=now).status_code, 202)
         self.assertEqual(self.deliver(event, sig='v2,' + good[3:], timestamp=now).status_code, 403)

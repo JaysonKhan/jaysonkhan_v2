@@ -3,6 +3,7 @@ import json
 import os
 import stat
 import tempfile
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -108,6 +109,13 @@ class ExportTest(_PoolFileMixin, TestCase):
         self.assertEqual(data['proxies'], ['http://user1:secret@216.26.239.92:3129'])
 
     def test_file_is_private(self):
+        if os.name == 'nt':
+            # Windows keeps no permission bits (os.stat reports 0o666 for any writable file), so the
+            # mode on disk proves nothing there: check the mode the writer asks for instead.
+            with mock.patch.object(os, 'chmod', wraps=os.chmod) as chmod:
+                export_shared()
+            chmod.assert_called_once_with(mock.ANY, 0o600)
+            return
         export_shared()
         self.assertEqual(stat.S_IMODE(os.stat(self.pool_path).st_mode), 0o600)
 

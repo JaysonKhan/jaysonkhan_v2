@@ -154,6 +154,8 @@ def export_shared() -> tuple[bool, str]:
 
 
 def _hand_to_directory_owner(path: str, directory: str) -> None:
+    if not hasattr(os, 'chown'):  # Windows (local development): no POSIX file owners, nothing to hand over
+        return
     owner = os.stat(directory)
     if (owner.st_uid, owner.st_gid) == (os.geteuid(), os.getegid()):
         return
