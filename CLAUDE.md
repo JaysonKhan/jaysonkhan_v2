@@ -264,6 +264,21 @@ backend/venv/bin/python backend/manage.py test portfolio.tests.SkillModelTest
 - deploy.sh re-runs `apply_edtech_founder_copy` + `apply_edtech_projects` on EVERY deploy — hand-edits (admin) to the SiteSettings/Project fields these seeders own are overwritten. Change the seeder command or add a data migration instead.
 - deploy.sh does NOT run `compilemessages` — after editing `.po`, compile locally and **commit the `.mo`**.
 
+#### Deploying from the Windows workstation: use the WSL clone (since 2026-12-02)
+
+The owner's machine is Windows; every deploy runs from a Linux clone inside WSL2 Ubuntu-24.04 (distro details: `D:/Work/_setup/README.md`), the same way as uzexam and edustats: `/root/deploy/jaysonkhan_v2`, remotes `win` = `/mnt/d/Work/JaysonServer/jaysonkhan_v2` (this checkout) and `origin` = GitHub, SSH key + `jaysonkhan` alias in `/root/.ssh`.
+
+```bash
+# 1. Commit on Windows first: uncommitted edits are NOT deployed. Then, from PowerShell or Git Bash:
+wsl -d Ubuntu-24.04 -u root -- bash -lc "cd /root/deploy/jaysonkhan_v2 && git pull --ff-only win main && ./deploy.sh"   # or ./deploy.sh --mail
+# 2. Afterwards, in the Windows checkout (so main == origin/main again):
+git fetch origin
+```
+
+- The default deploy has no local test gate (everything after the push runs on the server); `--mail` runs `python3 -m unittest discover -s ops/mail/tests`, `php -l`, `node --check` and `bash -n` locally. All four exist in the WSL distro (`php-cli` 8.3 installed for this on 2026-12-02); baseline that day: mail tests OK, 8 PHP files clean.
+- The WSL clone is deploy-only: never edit or commit there (`deploy.sh` runs `git add -A`). Never run `deploy.sh` from WSL inside `/mnt/d/...`.
+- Rebuilding the clone (new PC / WSL reinstall): `git clone --origin win /mnt/d/Work/JaysonServer/jaysonkhan_v2 /root/deploy/jaysonkhan_v2` → `git remote add origin git@github.com:JaysonKhan/jaysonkhan_v2.git` → `git fetch origin && git branch --set-upstream-to=origin/main main` → `apt install php-cli nodejs` → SSH files in `/root/.ssh` (key `chmod 600`).
+
 ### Server monitor (Telegram bot commands — owner-only)
 
 ```
