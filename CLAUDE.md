@@ -132,6 +132,10 @@ jaysonkhan_v2/
 - **Copyable text in a post (owner, 2026-11-30)** — `<code class="copy">…</code>` in a post's text (a wallet address, a
   key) gets a copy button from the script at the bottom of `blog_detail.html`; the button's label is the `Copy` string
   (four languages). Without clipboard access the text is selected instead, so it can be copied by hand.
+- **Pictures in a post (2026-12-07)** — `<figure><a href="FILE"><img src="FILE" alt width height loading="lazy"></a>
+  <figcaption>…</figcaption></figure>` in a post's text: the same script marks the link for lightbox.js (it shows the
+  picture's `alt` under it; without the script the link opens the file). The mark cannot be written in the text itself:
+  the sanitizer drops `data-*`. Styles: `.post-body figure…` in site.css.
 - **Gallery frames are dated (owner, 2026-11-30)** — `GalleryImage.taken_on` sorts the wall (newest first; `order` only
   breaks a tie within a day) and is written after the caption in the page's language (`GalleryImage.caption`,
   `portfolio/gallery_dates.py`), so `hint` never holds a date and may be empty. `date_shown` = day / year / none.

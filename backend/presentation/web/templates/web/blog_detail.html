@@ -92,8 +92,9 @@ scrim sit below it (z -1), so the stars shine over the picture and under the wor
     <section class="section" style="padding-top: 56px;">
         <div class="container">
             {% comment %}A `<code class="copy">` in the text (a wallet address, a key) gets a copy button from the
-            script at the bottom of this page; the button's label comes from here.{% endcomment %}
-            <article class="post-body reveal" data-copy-label="{% trans 'Copy' %}">
+            script at the bottom of this page; the button's label comes from here. The same script makes a
+            picture in a `<figure>` open in the lightbox.{% endcomment %}
+            <article class="post-body reveal" data-copy-label="{% trans 'Copy' %}" data-close-label="{% trans 'Close' %}">
                 {{ post.content_rich|safe }}
             </article>
 
@@ -207,6 +208,13 @@ window.XIVA_STARFIELD = {
 (function () {
     var body = document.querySelector(".post-body");
     if (!body) return;
+    // A picture in the text, `<figure><a href="FILE"><img …></a>…`, opens in the lightbox (lightbox.js, which shows
+    // the picture's alt text under it); without this script the link opens the file.
+    Array.prototype.forEach.call(body.querySelectorAll("figure > a"), function (link) {
+        if (!link.querySelector("img")) return;
+        link.setAttribute("data-lightbox", "");
+        link.setAttribute("data-close-label", body.dataset.closeLabel || "Close");
+    });
     var label = body.dataset.copyLabel || "Copy";
     Array.prototype.forEach.call(body.querySelectorAll("code.copy"), function (code) {
         var btn = document.createElement("button");

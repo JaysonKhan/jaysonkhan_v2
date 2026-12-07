@@ -1821,6 +1821,28 @@
   border: 1px solid var(--line-1);
   margin: 8px 0;
 }
+/* A picture with a caption: `<figure><a href="FILE"><img …></a><figcaption>…</figcaption></figure>`;
+   blog_detail.html makes the link open the picture in the lightbox */
+.post-body figure {
+  margin: 36px 0;
+}
+.post-body figure a {
+  display: block;
+  border-bottom: none;
+  cursor: zoom-in;
+}
+.post-body figure img {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+.post-body figcaption {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--fg-2);
+}
 .post-body pre {
   background: var(--ink-deep);
   border: 1px solid var(--line-1);

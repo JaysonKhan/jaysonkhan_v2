@@ -226,6 +226,19 @@ class PostStarfieldAndCoverTest(TestCase):
                 self.assertIn(f'data-copy-label="{label}"', html)
                 self.assertIn('querySelectorAll("code.copy")', html)  # the script that adds the copy buttons
 
+    def test_a_picture_with_a_caption_keeps_its_markup_and_opens_in_the_lightbox(self):
+        from django.utils import translation
+        figure = ('<figure><a href="/media/blog/x/shot.webp"><img src="/media/blog/x/shot.webp" alt="The app" '
+                  'width="2200" height="1375" loading="lazy"></a><figcaption>What it shows.</figcaption></figure>')
+        post = self.post(content_rich=figure)
+        for lang, label in (('xo', 'Yopish'), ('uz', 'Yopish'), ('ru', 'Закрыть'), ('en', 'Close')):
+            with self.subTest(lang=lang), translation.override(lang):
+                html = self.client.get(reverse('blog_detail', args=[post.slug])).content.decode()
+                self.assertIn(figure, html)  # the sanitizer keeps the link, the picture's size and the caption
+                self.assertIn(f'data-close-label="{label}">', html)  # on the article: the lightbox's close button
+                self.assertIn('querySelectorAll("figure > a")', html)  # the script that marks the links
+                self.assertIn('js/lightbox.js', html)
+
     def test_the_cover_is_the_hero_backdrop_not_a_separate_picture(self):
         from django.core.files.uploadedfile import SimpleUploadedFile
         gif = (b'GIF87a\x01\x00\x01\x00\x80\x01\x00\x00\x00\x00ccc,\x00\x00'
