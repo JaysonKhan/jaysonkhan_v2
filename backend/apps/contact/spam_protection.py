@@ -93,8 +93,16 @@ def is_valid_contact(value: str) -> bool:
     return True
 
 
-def is_spam_content(request, message: str) -> bool:
-    """Return True if the message body matches a known bulk-spam signature."""
+def is_spam_content(request, message: str, name: str = '') -> bool:
+    """Return True if the message matches a known bulk-spam signature.
+
+    A link in the name is one: no person types one there, while the 2026-12-03/06 wave ("@sofia_moon texted you:
+    https://share.google/…") put it in the name, the subject and the message alike.
+    """
+    if URL_RE.search(name):
+        logger.warning("Link in the name field from IP %s", _get_client_ip(request))
+        return True
+
     if len(URL_RE.findall(message)) > MAX_URLS:
         logger.warning("Link-blast spam from IP %s (%d urls)",
                        _get_client_ip(request), len(URL_RE.findall(message)))

@@ -405,7 +405,7 @@ class ContactView(TemplateView):
             return self.render_to_response(self.get_context_data(form_data=request.POST))
 
         # Silently pretend it worked: an error tells the sender to retune.
-        if is_spam_content(request, message):
+        if is_spam_content(request, message, name):
             return self.render_to_response(self.get_context_data(success=True))
 
         try:

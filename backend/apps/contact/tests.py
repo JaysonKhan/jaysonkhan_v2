@@ -11,7 +11,7 @@ from django.urls import reverse
 
 class ContactServiceTest(TestCase):
     @patch('contact.services.send_mail')
-    def test_send_contact_message_saves_and_sends_notifications(self, mock_send_mail):
+    def test_send_contact_message_saves_and_notifies_only_the_owner(self, mock_send_mail):
         service = ContactService(ContactRepository())
         message = service.send_contact_message(
             name='Alice',
@@ -22,7 +22,9 @@ class ContactServiceTest(TestCase):
 
         self.assertEqual(ContactMessage.objects.count(), 1)
         self.assertEqual(message.email, 'alice@example.com')
-        self.assertEqual(mock_send_mail.call_count, 2)
+        # 2026-12-07: no reply to the typed address — bots used it to mail their links to strangers.
+        self.assertEqual(mock_send_mail.call_count, 1)
+        self.assertNotIn('alice@example.com', mock_send_mail.call_args.kwargs['recipient_list'])
 
 
 class ContactMultilineSubjectTest(TestCase):
@@ -125,7 +127,7 @@ class ContactFormSpamTest(TestCase):
                               message="bu platforma nechanchi yilgi ma'lumot")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(ContactMessage.objects.count(), 1)
-        self.assertEqual(mock_send_mail.call_count, 2)
+        self.assertEqual(mock_send_mail.call_count, 1)
 
     @patch('contact.services.send_mail')
     def test_garbage_contact_is_rejected_and_not_stored(self, mock_send_mail):
@@ -149,6 +151,24 @@ class ContactFormSpamTest(TestCase):
     @patch('contact.services.send_mail')
     def test_spam_phrase_is_dropped_silently(self, mock_send_mail):
         self._post(message='The $27,000,000 Jackpot Is a Whisper from Destiny')
+        self.assertEqual(ContactMessage.objects.count(), 0)
+        self.assertEqual(mock_send_mail.call_count, 0)
+
+    @patch('contact.services.send_mail')
+    def test_link_in_the_name_is_dropped_silently(self, mock_send_mail):
+        # The 2026-12-03/06 wave: the same link in name, subject and message, a stranger's address as the contact.
+        spam = '@sofia_moon texted you: https://share.google/xxxxxxxxxxxx'
+        response = self._post(name=spam, email='stranger@gmail.com', message=spam)
+        self.assertTrue(response.context['success'])
+        self.assertEqual(ContactMessage.objects.count(), 0)
+        self.assertEqual(mock_send_mail.call_count, 0)
+
+    @patch('contact.services.send_mail')
+    def test_link_in_the_name_is_dropped_by_the_api_too(self, mock_send_mail):
+        response = self.client.post('/api/contact/', {
+            'name': 'Sofia_line: Hey https://share.google/xxxxxxxxxxxx', 'email': 'stranger@gmail.com',
+            'subject': 'Hey', 'message': 'Hey'})
+        self.assertEqual(response.status_code, 201)
         self.assertEqual(ContactMessage.objects.count(), 0)
         self.assertEqual(mock_send_mail.call_count, 0)
 

@@ -27,38 +27,15 @@ class ContactService:
     def send_contact_message(self, name, email, subject, message, sender=None):
         """
         1. Save message to DB (linked to `sender`, the signed-in visitor, when there is one)
-        2. Send confirmation email to user
-        3. Send notification to site owner
+        2. Send notification to site owner
+
+        Nothing is mailed to the address the visitor typed (owner, 2026-12-07): the old "Thanks for reaching out,
+        {name}" reply let bots put a link in the name and a stranger's address in the e-mail field, so this server
+        mailed their spam to 13 strangers (2026-12-03/06) from the IP that also sends UzExam's sign-up codes.
         """
         msg = self.repository.create_message(name, email, subject, message, sender=sender)
-
-        # Send confirmation to the person who submitted the form
-        self._send_confirmation_email(name, email)
-
-        # Notify site owner
         self._send_notification_email(name, email, subject, message)
-
         return msg
-
-    @staticmethod
-    def _send_confirmation_email(name, email):
-        """Send a confirmation email to the person who submitted the form."""
-        try:
-            send_mail(
-                subject="Thanks for reaching out!",
-                message=(
-                    f"Hi {name},\n\n"
-                    "Thank you for your message! I've received it and will "
-                    "get back to you as soon as possible.\n\n"
-                    "Best regards,\n"
-                    "Jahongir Kuziboev"
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
-                fail_silently=True,
-            )
-        except Exception as exc:
-            logger.warning("Failed to send confirmation email to %s: %s", email, exc)
 
     @staticmethod
     def _send_notification_email(name, email, subject, message):

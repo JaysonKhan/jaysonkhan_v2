@@ -122,8 +122,8 @@ class ContactMessageViewSet(
     exposed here (managed via the Django admin panel), which also avoids
     leaking message-ID existence through 403-vs-404 on those verbs.
 
-    create() delegates to ContactService (so confirmation + owner-notification
-    emails fire, matching the SSR ContactView) and applies the same per-IP
+    create() delegates to ContactService (so the owner-notification email
+    fires, matching the SSR ContactView) and applies the same per-IP
     rate limit. The honeypot check is form-only (reads request.POST) and is
     therefore not applicable to this JSON endpoint.
     """
@@ -141,7 +141,7 @@ class ContactMessageViewSet(
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        if is_spam_content(request, data['message']):
+        if is_spam_content(request, data['message'], data['name']):
             # Mirror the SSR form: report success, store nothing, mail nobody.
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         # ContactService.repository.create_message() performs the DB write,
