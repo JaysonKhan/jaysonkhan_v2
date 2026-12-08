@@ -1,0 +1,33 @@
+# New mail of admin@jaysonkhan.com -> a note in the Telegram admin group ("Serverjon").
+# Reads the Maildir, never writes it; the rules live in backend/apps/servermonitor/mailwatch.py.
+# Started by jaysonkhan-mailnotify.path (a delivery) and jaysonkhan-mailnotify.timer (every 5 min).
+# Installed by deploy.sh. Runs: ops.CronRun in the admin, or journalctl -u jaysonkhan-mailnotify
+[Unit]
+Description=jaysonkhan mail notifier (new mail of admin@jaysonkhan.com to Telegram)
+After=network.target
+# A burst of deliveries must never trip the start limit: that would fail the .path unit.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# Same identity as the site crons. The Maildir is vmail-only (2700), so the one extra
+# right is CAP_DAC_READ_SEARCH: it reads any file, it cannot write or delete one.
+User=deploy
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+WorkingDirectory=/var/www/jaysonkhan/backend
+# Read by systemd as root (the file is 600 deploy): DATABASE_URL, TELEGRAM_BOT_TOKEN, REDIS_URL
+EnvironmentFile=/var/www/jaysonkhan/.env
+Environment="PATH=/var/www/jaysonkhan/backend/venv/bin" "PYTHONUNBUFFERED=1" "PYTHONDONTWRITEBYTECODE=1"
+Environment="DJANGO_SETTINGS_MODULE=config.settings.prod"
+# /var/lib/jaysonkhan-mailnotify/state.json: which messages were already announced
+StateDirectory=jaysonkhan-mailnotify
+StateDirectoryMode=0700
+ExecStart=/var/www/jaysonkhan/backend/venv/bin/python manage.py cron_run mail_notify
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+# "full", not "strict": Django appends to backend/logs/*.log
+ProtectSystem=full
+ReadOnlyPaths=/var/mail

@@ -703,6 +703,20 @@ TEXTS: dict[str, dict[str, str]] = {
         'ru': "{icon} LiveBridge: запрошено удаление аккаунта (аккаунт #{account}). Удалите в админке в течение 30 дней.",
     },
 
+    # ── New mail in admin@jaysonkhan.com (servermonitor/mailwatch.py) ────────
+    'mail.new': {'uz': "📬 <b>Yangi xat</b>", 'ru': "📬 <b>Новое письмо</b>"},
+    'mail.invite': {'uz': "📅 <b>TAKLIFNOMA</b>", 'ru': "📅 <b>ПРИГЛАШЕНИЕ</b>"},
+    'mail.invite_updated': {'uz': "📅 <b>TAKLIFNOMA YANGILANDI</b>", 'ru': "📅 <b>ПРИГЛАШЕНИЕ ОБНОВЛЕНО</b>"},
+    'mail.invite_cancelled': {'uz': "🚫 <b>UCHRASHUV BEKOR QILINDI</b>", 'ru': "🚫 <b>ВСТРЕЧА ОТМЕНЕНА</b>"},
+    'mail.starts': {'uz': "<b>Boshlanishi:</b> {when}", 'ru': "<b>Начало:</b> {when}"},
+    'mail.from': {'uz': "<b>Kimdan:</b> {sender}", 'ru': "<b>От:</b> {sender}"},
+    'mail.subject': {'uz': "<b>Mavzu:</b> {subject}", 'ru': "<b>Тема:</b> {subject}"},
+    'mail.received': {'uz': "<b>Kelgan vaqti:</b> {when}", 'ru': "<b>Получено:</b> {when}"},
+    'mail.tashkent': {'uz': "Toshkent vaqti", 'ru': "по Ташкенту"},
+    'mail.no_subject': {'uz': "(mavzusiz)", 'ru': "(без темы)"},
+    'mail.open': {'uz': "Pochtani ochish", 'ru': "Открыть почту"},
+    'mail.meet': {'uz': "Google Meet'ga kirish", 'ru': "Войти в Google Meet"},
+
     # ── /lang ───────────────────────────────────────────────────────────────
     'lang.choose': {
         'uz': "🌐 Til tanlang / Выберите язык:",

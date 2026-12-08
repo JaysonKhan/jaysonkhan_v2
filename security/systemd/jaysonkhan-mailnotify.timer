@@ -1,0 +1,12 @@
+# Safety net for jaysonkhan-mailnotify.path: a delivery that lands while a run is
+# in progress starts nothing, so the mailbox is also checked every 5 minutes
+# (minutes 4, 9, 14...: clear of :00 and of the crontab block's :02 and :03).
+[Unit]
+Description=jaysonkhan mail notifier: periodic check
+
+[Timer]
+OnCalendar=*:4/5
+Unit=jaysonkhan-mailnotify.service
+
+[Install]
+WantedBy=timers.target

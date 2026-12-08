@@ -183,6 +183,21 @@ if $DEPLOY_JK; then
         && ok "  jaysonkhan-voice restarted" \
         || { warn "  jaysonkhan-voice failed — sudo journalctl -u jaysonkhan-voice -n 50"; ALL_OK=false; }
 
+    # ── Mail notifier (new mail of admin@jaysonkhan.com → Telegram admin group) ──
+    # A .path unit starts the oneshot on every delivery, a .timer every 5 minutes.
+    # The closing `start` is one run now: on the first deploy it only records what
+    # is already in the mailbox (announces nothing) and gives cron_health_check
+    # its first CronRun.
+    info "  Mail notifier (jaysonkhan-mailnotify)..."
+    remote "cd $JK_DIR/security/systemd && \
+        sudo install -m 644 jaysonkhan-mailnotify.service jaysonkhan-mailnotify.path jaysonkhan-mailnotify.timer /etc/systemd/system/ && \
+        sudo systemctl daemon-reload && \
+        sudo systemctl enable --quiet jaysonkhan-mailnotify.path jaysonkhan-mailnotify.timer && \
+        sudo systemctl restart jaysonkhan-mailnotify.path jaysonkhan-mailnotify.timer && \
+        sudo systemctl start jaysonkhan-mailnotify.service" \
+        && ok "  jaysonkhan-mailnotify: path + timer active, run OK" \
+        || { warn "  jaysonkhan-mailnotify failed: sudo journalctl -u jaysonkhan-mailnotify -n 50"; ALL_OK=false; }
+
     # ── Server Monitor setup ─────────────────────────────────────────────────
     info "  Server Monitor: register bot commands..."
     remote "source $JK_VENV && \

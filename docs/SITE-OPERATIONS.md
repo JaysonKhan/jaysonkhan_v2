@@ -113,6 +113,16 @@ check_cpu_alert · service_health_check · cron_health_check · server_health_re
 indexnow · purge_service_telemetry (My Services: 180 kundan eski xom telemetriya yozuvlarini o'chiradi, 04:27).
 Crontab — `security/install-servermonitor-cron.sh` o'rnatadigan marker-blok; qo'lda qator QO'SHMANG.
 
+**Yangi xat xabarnomasi (`mail_notify`, crontab'da emas):** `admin@jaysonkhan.com` qutisiga xat tushishi
+bilan Telegram admin guruhiga (Serverjon) xabar boradi: kimdan, mavzu, kelgan vaqti (Toshkent), pochtani
+ochish tugmasi; taklifnomada uchrashuv boshlanishi. Xat matni yuborilmaydi. DMARC hisobotlari, root
+xatlari va ommaviy tarqatmalar jim o'tadi. Ishga tushiruvchi: systemd `jaysonkhan-mailnotify.path`
+(xat tushganda) va `.timer` (har 5 daqiqada), deploy.sh o'rnatadi. Tarixi `ops.CronRun` da.
+```bash
+ssh jaysonkhan "systemctl list-units 'jaysonkhan-mailnotify*' --all --no-pager"   # holat
+ssh jaysonkhan "sudo journalctl -u jaysonkhan-mailnotify -n 30 --no-pager"        # oxirgi yurishlar
+```
+
 **Loglarni ko'rish:**
 ```bash
 ssh jaysonkhan "sudo journalctl -u jaysonkhan -n 100 --no-pager"      # Django/Gunicorn

@@ -1,0 +1,11 @@
+# Starts jaysonkhan-mailnotify.service the moment Dovecot delivers a message
+# (LMTP moves it from tmp/ into new/).
+[Unit]
+Description=jaysonkhan mail notifier: watch the admin@jaysonkhan.com Maildir
+
+[Path]
+PathChanged=/var/mail/vhosts/jaysonkhan.com/admin/new
+Unit=jaysonkhan-mailnotify.service
+
+[Install]
+WantedBy=paths.target
