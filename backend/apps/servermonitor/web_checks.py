@@ -30,11 +30,9 @@ PUBLIC_SITES: list[tuple[str, str]] = [
     ('jaysonkhan.com', 'https://jaysonkhan.com/health/'),
     ('uzexam.uz', 'https://uzexam.uz/'),
     ('edustats.uz', 'https://edustats.uz/'),
-    ('vaygo.uz', 'https://vaygo.uz/'),
 ]
 INTERNAL_APIS: list[tuple[str, str]] = [
     ('edustats bot API', 'http://127.0.0.1:8433/api/v1/health'),
-    ('vaygo API', 'http://127.0.0.1:8101/api/v1/health/'),
 ]
 
 SSL_DOMAINS = ['jaysonkhan.com', 'uzexam.uz', 'edustats.uz', 'vaygo.uz']
@@ -44,7 +42,7 @@ SSL_DOMAINS = ['jaysonkhan.com', 'uzexam.uz', 'edustats.uz', 'vaygo.uz']
 ERROR_SCAN_UNITS = [
     'jaysonkhan', 'uzexam', 'uzexam-bot',
     'edustats-web', 'edustats-bot',
-    'vaygo-web', 'vaygo-bot', 'nginx',
+    'nginx',
 ]
 _ERROR_RE = re.compile(r'error|critical|traceback|exception', re.IGNORECASE)
 

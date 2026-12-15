@@ -282,8 +282,6 @@ MONITORED_SERVICES: list[dict] = [
     {'unit': 'edustats-bot',       'group': 'apps',     'display': 'EduStats Bot',          'critical': True},
     {'unit': 'uzexam',             'group': 'apps',     'display': 'UzExam Web',            'critical': True},
     {'unit': 'uzexam-bot',         'group': 'apps',     'display': 'UzExam Bot',            'critical': True},
-    {'unit': 'vaygo-web',          'group': 'apps',     'display': 'Vaygo Web',             'critical': True},
-    {'unit': 'vaygo-bot',          'group': 'apps',     'display': 'Vaygo Bot',             'critical': True},
     # ── Infrastructure (everyone depends on these) ──
     {'unit': 'nginx',              'group': 'infra',    'display': 'Nginx',                 'critical': True},
     {'unit': 'postgresql@16-main', 'group': 'infra',    'display': 'PostgreSQL 16',         'critical': True},

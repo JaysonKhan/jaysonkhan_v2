@@ -203,10 +203,11 @@ class PanelAndRestartTest(_TmpFileMixin, TestCase):
 
 
 class InventoryTest(TestCase):
-    def test_vaygo_monitored(self):
+    def test_paused_vaygo_not_monitored(self):
+        # Vaygo pauzada (2026-12-15): servislar serverdan olib tashlangan.
         units = {c['unit'] for c in MONITORED_SERVICES}
-        self.assertIn('vaygo-web', units)
-        self.assertIn('vaygo-bot', units)
+        self.assertNotIn('vaygo-web', units)
+        self.assertNotIn('vaygo-bot', units)
 
     def test_restartable_is_apps_plus_nginx(self):
         self.assertIn('nginx', _RESTARTABLE_UNITS)
