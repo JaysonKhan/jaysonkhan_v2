@@ -9,7 +9,6 @@ both identities. Tokens and e-mail addresses are never logged.
 import json
 
 from apptelemetry import ratelimit
-from django.conf import settings
 from django.http import HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -21,7 +20,7 @@ from interactions.views import _is_same_origin
 from livebridge import google
 from livebridge.session import sign_in, sign_out
 
-from .account_views import GOOGLE_FAILURES
+from .account_views import GOOGLE_FAILURES, google_sign_in_ready
 
 
 def _next_url(request, value: str | None) -> str:
@@ -40,7 +39,7 @@ def sign_in_page(request):
         return redirect(next_url)
     return render(request, 'web/signin.html', {
         'next_url': next_url,
-        'google_ready': bool(settings.GOOGLE_OAUTH_CLIENT_ID and settings.GOOGLE_OAUTH_CLIENT_SECRET),
+        'google_ready': google_sign_in_ready(),
     })
 
 

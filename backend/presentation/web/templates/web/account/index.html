@@ -10,6 +10,9 @@ every service that needs an account. This page is the shell — who is signed in
 deleting the account — and each service adds its own block as a partial (today: _livebridge.html).{% endcomment %}
 <main class="svc lb-account{% if account %} acct-overview{% endif %}">
     {# ========================== PAGE HERO ========================== #}
+    {% if not account %}
+    {% include 'web/partials/account_entry.html' with account_only=True next_url=request.path %}
+    {% else %}
     <section class="page-hero">
         <div class="aurora aurora--page" aria-hidden="true">
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
@@ -19,7 +22,6 @@ deleting the account — and each service adds its own block as a partial (today
                 <a href="{% url 'home' %}" class="eyebrow page-hero__eyebrow fade-up">{{ site_settings.site_author }}</a>
                 <h1 class="display-lg fade-up" style="animation-delay: .1s;">{% trans "Your account" %}</h1>
             </div>
-            {% if account %}
             <div class="acct-id fade-up" style="animation-delay: .2s;">
                 {% if account.picture_url %}
                 <img src="{{ account.picture_url }}" alt="" class="acct-id__avatar" width="48" height="48" referrerpolicy="no-referrer">
@@ -31,17 +33,9 @@ deleting the account — and each service adds its own block as a partial (today
                     <span class="acct-id__email">{% blocktrans with email=account.email %}Signed in as {{ email }}{% endblocktrans %}</span>
                 </div>
             </div>
-            {% else %}
-            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "One account for the whole site: comments, the photo gallery and my services." %}</p>
-            <div class="svc-actions fade-up" style="animation-delay: .3s;">
-                <a href="{% url 'livebridge_google_start' %}?next={{ request.path|urlencode }}" class="btn btn-primary">
-                    {% trans "Sign in with Google" %}
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-            </div>
-            {% endif %}
         </div>
     </section>
+    {% endif %}
 
     {% if messages %}
     <section class="lb-messages">

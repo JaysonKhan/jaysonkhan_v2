@@ -221,23 +221,70 @@
   margin-bottom: 16px;
 }
 
-/* Sign-in page: the two ways in, side by side */
+/* Visitors can use Telegram or Google. Service accounts require Google. */
+.account-entry .page-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 76px);
+}
+.account-entry__copy { min-width: 0; overflow-wrap: anywhere; }
+.account-entry__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 22px;
+  max-width: 54ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--fg-1);
+}
+.account-entry__hint svg { flex-shrink: 0; color: var(--accent-2); margin-top: 3px; }
+.account-entry__art {
+  position: relative;
+  width: min(80%, 342px);
+  justify-self: center;
+  border-radius: 50%;
+  background: var(--bg-1);
+  border: 1px solid var(--line-2);
+}
+.account-entry__art img { display: block; width: 100%; height: auto; border-radius: 50%; }
+.account-entry__art::before, .account-entry__art::after {
+  content: "";
+  position: absolute;
+  inset: -7%;
+  border: 1px solid var(--line-2);
+  border-radius: inherit;
+  z-index: -1;
+}
+.account-entry__art::after {
+  border-style: dashed;
+  inset: -12%;
+  transform: rotate(34deg) scaleY(0.7);
+}
 .signin__ways {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  margin-top: 36px;
+  margin-top: 28px;
 }
-.signin__telegram {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
+.signin__ways .btn { max-width: 100%; white-space: normal; }
+.signin__ways .btn:disabled {
+  background: var(--bg-1);
+  border-color: var(--line-1);
+  color: var(--fg-2);
+  cursor: not-allowed;
 }
-.signin__status {
-  margin-top: 20px;
-  color: var(--bad);
-  font-size: 14.5px;
+.signin__ways .btn svg { flex-shrink: 0; }
+.signin__telegram:not([hidden]) { display: flex; align-items: center; min-height: 44px; }
+.signin__status { margin-top: 20px; color: var(--accent); font-size: 15px; }
+@media (max-width: 760px) {
+  .account-entry .page-hero__inner { display: block; padding-block: 44px; }
+  .account-entry .page-hero__eyebrow { min-height: 48px; margin-bottom: 14px; max-width: calc(100% - 76px); }
+  .account-entry .page-hero__sub { margin-top: 16px; font-size: 16px; }
+  .account-entry__art { position: absolute; top: 38px; right: clamp(24px, 6vw, 48px); width: 58px; }
+  .account-entry__hint { font-size: 15px; }
 }
 
 .site-nav {

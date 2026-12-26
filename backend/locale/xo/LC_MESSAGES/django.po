@@ -1591,3 +1591,11 @@ msgstr "Oxirgi faollik"
 #: presentation/web/templates/admin/index.html apps/core/dashboard.py
 msgid "All sections"
 msgstr "Hamma bo‘limlar"
+
+#: presentation/web/templates/web/partials/account_entry.html
+msgid "Use Google to manage your balance, purchases and connected apps."
+msgstr "Balans, xaridlar va ulangan ilovalarni boshqarish uchun Google orqali kiring."
+
+#: presentation/web/templates/web/partials/account_entry.html
+msgid "Telegram sign-in could not load. Refresh the page to try again."
+msgstr "Telegram tugmasi yuklanmadi. Sahifani yangilab ko‘ring."

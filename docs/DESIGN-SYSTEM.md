@@ -184,6 +184,7 @@ buttons get a trailing arrow SVG. One primary per view region.
 
 ## 8. Admin Panel Patterns (Unfold overlay)
 
+- Guest sign-in and account entry share a portrait and actions. Only Google opens a service account. Keep Telegram available for the site's social features and always give the visitor a way back when sign-in is unavailable.
 - The admin overlay mirrors the public radius tokens and keeps Unfold's own input and checkbox states intact. Auth uses a compact form and a decorative portrait. Chart grids and preview panels stack at 900px.
 - Admin home shows only the sections the staff member can view. Visitor bars count first visits by local date. The sources panel ranks the top five against all known sources over 30 days. Purchases count ledger entries of kind `purchase`. The account tile counts enabled site accounts. Keep empty states and zero days truthful.
 - Single dark-ink scheme, forced via `UNFOLD["THEME"] = "dark"` + theme-bootstrap.js.

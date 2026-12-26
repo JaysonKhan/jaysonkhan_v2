@@ -1592,3 +1592,11 @@ msgstr "Последняя активность"
 #: presentation/web/templates/admin/index.html apps/core/dashboard.py
 msgid "All sections"
 msgstr "Все разделы"
+
+#: presentation/web/templates/web/partials/account_entry.html
+msgid "Use Google to manage your balance, purchases and connected apps."
+msgstr "Войдите через Google, чтобы управлять балансом, покупками и подключёнными приложениями."
+
+#: presentation/web/templates/web/partials/account_entry.html
+msgid "Telegram sign-in could not load. Refresh the page to try again."
+msgstr "Не удалось загрузить кнопку входа через Telegram. Обновите страницу и попробуйте ещё раз."

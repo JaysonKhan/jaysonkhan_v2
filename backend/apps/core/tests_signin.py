@@ -1,6 +1,7 @@
 """Signing in to the site: the page with both ways in, Google One Tap, the header, signing out."""
 import json
 from unittest import mock
+from urllib.parse import quote
 
 from core.models import SiteSettings
 from django.core.cache import cache
@@ -16,6 +17,7 @@ INFO = {'sub': 'g-77', 'email': 'private@example.com', 'name': 'Gulnora Karimova
         'picture': 'https://lh3.googleusercontent.com/a/face'}
 
 
+@override_settings(TELEGRAM_BOT_USERNAME='site_test_bot', GOOGLE_OAUTH_CLIENT_ID='', GOOGLE_OAUTH_CLIENT_SECRET='')
 class SiteSignInTest(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -51,6 +53,26 @@ class SiteSignInTest(TestCase):
         html = self.client.get(reverse('sign_in')).content.decode()
         self.assertNotIn(reverse('livebridge_google_start'), html)
         self.assertIn('id="signin-telegram"', html)
+
+    @override_settings(TELEGRAM_BOT_USERNAME='')
+    def test_unconfigured_sign_in_offers_services_instead_of_a_dead_button(self):
+        for name in ('sign_in', 'account'):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, 'class="account-entry__hint" role="status"')
+                self.assertContains(response, f'class="btn" href="{reverse("services")}"')
+                self.assertNotContains(response, reverse('livebridge_google_start'))
+                self.assertNotContains(response, 'id="signin-telegram"')
+                if name == 'account':
+                    self.assertContains(response, '<button type="button" class="btn" disabled>')
+
+    @GOOGLE_ON
+    def test_guest_account_uses_google_and_returns_to_the_account(self):
+        url = reverse('account')
+        response = self.client.get(url)
+        self.assertContains(response, 'images/agents/mira')
+        self.assertContains(response, reverse('livebridge_google_start') + '?next=' + quote(url, safe=''))
+        self.assertNotContains(response, 'id="signin-telegram"')
 
     def test_a_foreign_next_falls_back_to_home_and_a_signed_in_visitor_is_sent_on(self):
         html = self.client.get(reverse('sign_in'), {'next': 'https://evil.example/'}).content.decode()

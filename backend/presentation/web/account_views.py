@@ -59,11 +59,15 @@ def _language_of(path: str) -> str | None:
     return code if code in dict(settings.LANGUAGES) else None
 
 
+def google_sign_in_ready():
+    return bool(settings.GOOGLE_OAUTH_CLIENT_ID and settings.GOOGLE_OAUTH_CLIENT_SECRET)
+
+
 @require_GET
 def google_start(request):
     next_url = _safe_next(request, request.GET.get('next'))
     with translation.override(_language_of(next_url) or translation.get_language()):
-        if not settings.GOOGLE_OAUTH_CLIENT_ID or not settings.GOOGLE_OAUTH_CLIENT_SECRET:
+        if not google_sign_in_ready():
             messages.error(request, _('Sign-in is not configured yet. Please try again later.'))
             return redirect('account')
         state = secrets.token_urlsafe(32)
@@ -181,7 +185,7 @@ def account_page(request):
     """The site account. The page itself is general (who is signed in, signing out, deleting); every
     service that uses the account adds a block: a partial under web/account/ and its context here."""
     account = current_account(request)
-    context = {'account': account}
+    context = {'account': account, 'google_ready': google_sign_in_ready()}
     if account is not None:
         context.update(_livebridge_context(account))
     return render(request, 'web/account/index.html', context)

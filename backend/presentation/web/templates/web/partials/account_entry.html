@@ -1,0 +1,53 @@
+{% load i18n static %}
+<section class="page-hero account-entry">
+    <div class="aurora aurora--page" aria-hidden="true">
+        <div class="blob"></div><div class="blob"></div><div class="blob"></div>
+    </div>
+    <div class="container page-hero__inner">
+        <div class="account-entry__copy fade-up">
+            <a href="{% url 'home' %}" class="eyebrow page-hero__eyebrow">{{ site_settings.site_author }}</a>
+            <h1 class="display-lg">{% if account_only %}{% trans "Your account" %}{% else %}{% trans "Sign in" %}{% endif %}</h1>
+            <p class="page-hero__sub">
+                {% if account_only %}
+                    {% trans "One account for the whole site: comments, the photo gallery and my services." %}
+                {% else %}
+                    {% trans "Sign in to comment, react and see the photo gallery. Your name and profile picture appear next to what you post." %}
+                {% endif %}
+            </p>
+            {% if google_ready %}
+            <p class="account-entry__hint">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20 10V7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15v-5m-2-6h4v6h-4a3 3 0 0 1 0-6Z"/><circle cx="18" cy="13" r=".5"/></svg>
+                {% trans "Use Google to manage your balance, purchases and connected apps." %}
+            </p>
+            {% elif account_only or not telegram_bot_username %}
+            <p class="account-entry__hint" role="status">{% trans "Sign-in is not configured yet. Please try again later." %}</p>
+            {% endif %}
+            <div class="signin__ways">
+                {% if google_ready %}
+                <a href="{% url 'livebridge_google_start' %}?next={{ next_url|urlencode:'' }}" class="btn btn-primary">
+                    {% if account_only %}{% trans "Sign in with Google" %}{% else %}{% trans "Continue with Google" %}{% endif %}
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+                {% elif account_only %}
+                <button type="button" class="btn" disabled>{% trans "Sign in with Google" %}</button>
+                {% endif %}
+                {% if not account_only and telegram_bot_username %}
+                {% get_current_language as LANGUAGE_CODE %}
+                <div class="signin__telegram" id="signin-telegram"
+                     data-bot="{{ telegram_bot_username }}"
+                     data-login-url="{% url 'interactions:telegram_login' %}"
+                     data-next="{{ next_url }}"
+                     data-lang="{{ LANGUAGE_CODE }}"
+                     data-failed="{% trans 'Sign-in failed. Please try again.' %}"
+                     data-unavailable="{% trans 'Telegram sign-in could not load. Refresh the page to try again.' %}"></div>
+                {% elif not google_ready %}
+                <a class="btn" href="{% url 'services' %}">{% trans "My Services" %}</a>
+                {% endif %}
+            </div>
+            {% if not account_only %}<p class="signin__status" id="signin-status" role="alert" hidden></p>{% endif %}
+        </div>
+        <div class="account-entry__art fade-up" aria-hidden="true">
+            <img src="{% static 'images/agents/mira.webp' %}" alt="" width="720" height="720">
+        </div>
+    </div>
+</section>
