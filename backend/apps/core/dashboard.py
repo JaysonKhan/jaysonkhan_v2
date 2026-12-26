@@ -137,17 +137,16 @@ def _humanize(td):
 
 
 # ── Sidebar badge counters ────────────────────────────────────────────────────
-# Called on every admin page render — keep cheap. Return None if zero so
-# Unfold hides the badge instead of showing "0".
+# Unfold stringifies lazy badge results. Return empty text for a hidden badge.
 
 def unread_messages_badge(request):
     """Count of unread Contact Messages — shown on Aloqa → Xabarlar."""
     try:
         from contact.models import ContactMessage
         n = ContactMessage.objects.filter(is_read=False).count()
-        return str(n) if n else None
+        return str(n) if n else ''
     except Exception:
-        return None
+        return ''
 
 
 def pending_comments_badge(request):
@@ -155,6 +154,6 @@ def pending_comments_badge(request):
     try:
         from interactions.models import Comment
         n = Comment.objects.filter(is_approved=False).count()
-        return str(n) if n else None
+        return str(n) if n else ''
     except Exception:
-        return None
+        return ''

@@ -184,6 +184,7 @@ buttons get a trailing arrow SVG. One primary per view region.
 
 ## 8. Admin Panel Patterns (Unfold overlay)
 
+- The admin overlay mirrors the public radius tokens and keeps Unfold's own input and checkbox states intact. Auth uses a compact form and a decorative portrait. Chart grids and preview panels stack at 900px.
 - Single dark-ink scheme, forced via `UNFOLD["THEME"] = "dark"` + theme-bootstrap.js.
 - Sidebar: `--bg-0` (ink-deep), active item = `--bg-3` bg + `inset 2px 0 0 var(--accent)` + accent icon.
 - Page anatomy: `.page-title` (grotesk 700) + actions right → KPI/`card` grid → content.

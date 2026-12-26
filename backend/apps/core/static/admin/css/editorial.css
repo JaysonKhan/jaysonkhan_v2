@@ -21,6 +21,10 @@
   --fraunces-soft: normal;
   --fraunces-headline: normal;
 
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+
   /* Easings */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -106,8 +110,7 @@ body.antialiased {
    `html.dark` selector above, but Unfold's utility specificity can win in some
    cases. Force our tokens to apply across both themes. */
 html.dark .dark\:bg-base-900,
-html.dark .dark\:bg-base-800,
-html.dark [class*="dark:bg-base"] {
+html.dark .dark\:bg-base-800 {
   background: var(--bg-2) !important;
 }
 html.dark .dark\:bg-base-950 {
@@ -119,11 +122,10 @@ html.dark .dark\:text-font-important-dark {
 }
 html.dark .dark\:text-font-subtle-dark,
 html.dark .dark\:text-font-muted-dark {
-  color: var(--fg-3) !important;
+  color: var(--fg-2) !important;
 }
 html.dark .dark\:border-base-700,
-html.dark .dark\:border-base-800,
-html.dark [class*="dark:border-base"] {
+html.dark .dark\:border-base-800 {
   border-color: var(--line-1) !important;
 }
 html.dark .dark\:bg-primary-50,
@@ -145,7 +147,7 @@ html.dark .dark\:text-primary-400 {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--line-2);
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   border: 2px solid var(--bg-1);
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -175,7 +177,7 @@ html.dark .dark\:text-primary-400 {
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: var(--fg-2);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -193,7 +195,7 @@ html.dark .dark\:text-primary-400 {
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 
 .numeral {
@@ -218,7 +220,7 @@ html.dark .dark\:text-primary-400 {
   font-size: 10px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 .page-eyebrow .pe-num {
   display: inline-flex;
@@ -250,7 +252,7 @@ html.dark .dark\:text-primary-400 {
 }
 .page-sub {
   font-size: 14.5px;
-  color: var(--fg-3);
+  color: var(--fg-2);
   max-width: 560px;
   line-height: 1.55;
 }
@@ -258,12 +260,15 @@ html.dark .dark\:text-primary-400 {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 32px;
-  margin-bottom: 28px;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--line-1);
 }
 .page-title-wrap {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -273,20 +278,20 @@ html.dark .dark\:text-primary-400 {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 /* ============ BUTTONS ============ */
 .btn {
+  min-height: 44px;
+  justify-content: center;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: 600 14px/1.35 var(--font-sans);
+  text-decoration: none;
   border: 1px solid var(--line-2);
   background: transparent;
   color: var(--fg-1);
@@ -340,7 +345,7 @@ html.dark .dark\:text-primary-400 {
 }
 .btn-sm {
   padding: 7px 12px;
-  font-size: 10px;
+  font-size: 13px;
   gap: 7px;
 }
 
@@ -378,12 +383,15 @@ button.bg-primary-600:hover,
 
 /* ============ CARDS ============ */
 .card {
+  min-width: 0;
   background: var(--bg-2);
   border: 1px solid var(--line-1);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   position: relative;
 }
 .card-head {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   padding: 18px 22px 14px;
   display: flex;
   align-items: center;
@@ -400,6 +408,7 @@ button.bg-primary-600:hover,
   margin: 0;
 }
 .card-body {
+  min-width: 0;
   padding: 22px;
 }
 .card-foot {
@@ -413,7 +422,7 @@ button.bg-primary-600:hover,
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 
 /* Unfold card overrides */
@@ -436,9 +445,10 @@ button.bg-primary-600:hover,
 
 /* ============ KPI CARD ============ */
 .kpi {
+  min-width: 0;
   background: var(--bg-2);
   border: 1px solid var(--line-1);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 20px 22px 22px;
   position: relative;
   overflow: hidden;
@@ -452,37 +462,15 @@ button.bg-primary-600:hover,
   color: var(--fg-on-ink);
   border-color: var(--bg-ink);
 }
-.kpi.kpi-ink .label-mono {
-  color: rgba(243, 239, 230, 0.6);
-}
-.kpi.kpi-ink .numeral,
-.kpi.kpi-ink .kpi-num {
-  color: var(--fg-on-ink);
-}
-.kpi.kpi-ink .kpi-foot {
-  color: rgba(243, 239, 230, 0.7);
-}
-.kpi.kpi-ink .kpi-trend.up {
-  color: var(--success);
-}
-.kpi.kpi-ink .kpi-spark path {
-  stroke: rgba(243, 239, 230, 0.85);
-}
 .kpi-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 .kpi-num {
-  font-family: var(--font-display);
-  font-variation-settings:
-    "opsz" 144,
-    "SOFT" 0,
-    "WONK" 1;
-  font-weight: 400;
-  font-size: 56px;
-  line-height: 0.85;
+  font: 500 clamp(28px, 3vw, 44px)/1.12 var(--font-mono);
+  overflow-wrap: anywhere;
   letter-spacing: -0.04em;
   font-feature-settings: "lnum", "tnum";
   color: var(--fg-0);
@@ -490,13 +478,14 @@ button.bg-primary-600:hover,
 .kpi-num .unit {
   font-size: 24px;
   margin-left: 4px;
-  color: var(--fg-3);
+  color: var(--fg-2);
   font-variation-settings: var(--fraunces-soft);
 }
 .kpi.kpi-ink .kpi-num .unit {
   color: rgba(243, 239, 230, 0.55);
 }
 .kpi-foot {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -505,7 +494,7 @@ button.bg-primary-600:hover,
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 .kpi-trend {
   display: inline-flex;
@@ -543,28 +532,26 @@ table.editorial-table {
   border-collapse: collapse;
   font-size: 13.5px;
 }
-table thead th {
-  text-align: left !important;
-  font-family: var(--font-mono) !important;
-  font-size: 10px !important;
-  letter-spacing: 0.18em !important;
-  text-transform: uppercase !important;
-  color: var(--fg-3) !important;
-  padding: 14px 18px !important;
-  border-bottom: 1px solid var(--line-2) !important;
-  background: var(--bg-2) !important;
-  font-weight: 500 !important;
-  white-space: nowrap;
+/* Keep the framework's stacking and column sizing on model lists. */
+.editorial-table th, #result_list thead th {
+  font: 500 12px/1.45 var(--font-sans);
+  color: var(--fg-2);
+  background: var(--bg-3);
 }
-table tbody td {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--line-1) !important;
-  color: var(--fg-1);
+.editorial-table th, .editorial-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line-1);
+  text-align: left;
+}
+#result_list :is(th, td) {
   vertical-align: middle;
+  padding-block: 12px;
 }
-table tbody tr:hover {
-  background: var(--bg-3) !important;
-}
+#result_list tbody tr:hover, .editorial-table tbody tr:hover { background: var(--bg-3); }
+#result_list input[type="number"] { font-family: var(--font-mono) !important; }
+#result_list .field-thumbnail { width: auto; }
+#result_list .field-title a, #result_list .field-name a { color: var(--fg-0); font-weight: 600; }
+#result_list .field-title a:hover, #result_list .field-name a:hover { color: var(--accent); }
 
 /* ============ STATUS PILL ============ */
 .pill {
@@ -609,7 +596,7 @@ table tbody tr:hover {
   background: rgba(44, 110, 156, 0.06);
 }
 .pill.neutral {
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 .pill.solid {
   background: var(--bg-ink);
@@ -688,7 +675,7 @@ table tbody tr:hover {
 }
 .chip .count {
   background: var(--bg-3);
-  color: var(--fg-3);
+  color: var(--fg-2);
   padding: 1px 6px;
   border-radius: 999px;
   font-size: 10px;
@@ -701,9 +688,10 @@ table tbody tr:hover {
 /* ============ INPUTS ============ */
 .input-block {
   width: 100%;
+  min-width: 0;
   background: var(--bg-2);
   border: 1px solid var(--line-2);
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   padding: 11px 14px;
   font-size: 13.5px;
   color: var(--fg-0);
@@ -752,12 +740,30 @@ select:focus {
 }
 
 label {
-  font-family: var(--font-mono) !important;
-  font-size: 10px !important;
-  letter-spacing: 0.18em !important;
-  text-transform: uppercase !important;
-  color: var(--fg-3) !important;
-  font-weight: 500 !important;
+  font: 500 14px/1.5 var(--font-sans);
+  color: var(--fg-1);
+}
+/* Unfold puts the search input in a bordered wrapper. */
+#nav-filter, #changelist-search input[type="text"], #changelist-search input[type="search"] {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#nav-sidebar :has(> #nav-filter:focus),
+#changelist-search :has(> input:focus) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+input[type="checkbox"].rounded-full {
+  background-color: var(--fg-4);
+}
+input[type="checkbox"].rounded-full:checked {
+  background-color: var(--success);
+}
+input[type="checkbox"].rounded-full:checked::after { background-color: var(--bg-0); }
+:is(a, button, summary, input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 3px;
 }
 
 /* ============ BRACKETS ============ */
@@ -799,7 +805,7 @@ label {
   align-items: stretch;
   background: var(--bg-2);
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 .ribbon-cell {
   flex: 1;
@@ -848,7 +854,7 @@ label {
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: var(--fg-2);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -875,7 +881,7 @@ label {
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 
 /* ============ GRID HELPERS ============ */
@@ -883,26 +889,19 @@ label {
   display: grid;
   gap: 18px;
 }
-.jk-grid-4 {
-  grid-template-columns: repeat(4, 1fr);
-}
-.jk-grid-3 {
-  grid-template-columns: repeat(3, 1fr);
-}
-.jk-grid-2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-.jk-grid-2-3 {
-  grid-template-columns: 2fr 1fr;
-}
+.jk-grid > * { min-width: 0; }
+.jk-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.jk-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.jk-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.jk-grid-2-3 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 
 /* ============ EMPTY STATE ============ */
 .empty {
   border: 1px dashed var(--line-2);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 60px 24px;
   text-align: center;
-  color: var(--fg-3);
+  color: var(--fg-2);
   background: var(--bg-2);
 }
 
@@ -910,7 +909,7 @@ label {
 .banner {
   background: var(--bg-ink);
   color: var(--fg-on-ink);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 28px 32px;
   position: relative;
   overflow: hidden;
@@ -991,44 +990,34 @@ label {
 }
 
 /* ============ UNFOLD CHROME OVERRIDES ============ */
-/* Sidebar */
-aside,
-[data-name="sidebar"] {
-  background: var(--bg-0) !important;
-  border-right: 1px solid var(--line-1) !important;
-}
-aside a,
-[data-name="sidebar"] a {
-  font-family: var(--font-sans) !important;
+#nav-sidebar, #nav-sidebar-inner { background: var(--bg-0) !important; }
+#nav-sidebar-apps h2 {
+  font: 500 11px/1.5 var(--font-mono) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   color: var(--fg-2) !important;
-  transition: all 0.25s var(--ease-out);
 }
-aside a:hover,
-[data-name="sidebar"] a:hover {
+#nav-sidebar-apps ol a {
+  color: var(--fg-1);
+  min-height: 40px;
+  border-radius: var(--r-md);
+  transition: background 0.2s var(--ease-out);
+}
+#nav-sidebar-apps ol a .material-symbols-outlined { color: var(--fg-2); }
+#nav-sidebar-apps ol a:hover { background: var(--bg-2); }
+#nav-sidebar-apps ol a.active {
   background: var(--bg-3) !important;
   color: var(--fg-0) !important;
-}
-aside a.bg-primary-50,
-aside a[aria-current="page"],
-aside a.active {
-  background: var(--bg-3) !important;
-  color: var(--fg-0) !important;
-  border-radius: 6px;
   box-shadow: inset 2px 0 0 var(--accent);
 }
-aside a.bg-primary-50 svg,
-aside a[aria-current="page"] svg,
-aside a.active svg {
-  color: var(--accent) !important;
-}
-aside h3,
-[data-name="sidebar"] h3 {
-  font-family: var(--font-mono) !important;
-  font-size: 9px !important;
-  letter-spacing: 0.22em !important;
-  text-transform: uppercase !important;
-  color: var(--fg-4) !important;
-  font-weight: 500 !important;
+#nav-sidebar-apps ol a.active .material-symbols-outlined { color: var(--accent); }
+.nav-count {
+  margin-left: auto;
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: var(--accent-2);
+  background: var(--accent-2-soft);
+  font: 500 12px/1.4 var(--font-mono);
 }
 
 /* Topbar */
@@ -1048,7 +1037,7 @@ nav.breadcrumb,
   font-size: 11px !important;
   letter-spacing: 0.16em !important;
   text-transform: uppercase !important;
-  color: var(--fg-3) !important;
+  color: var(--fg-2) !important;
 }
 
 /* Headers — XIVA INK: display headings are always weight 700 */
@@ -1086,12 +1075,12 @@ h5 {
 .text-font-subtle-light,
 .text-font-subtle-dark,
 .dark\:text-font-subtle-dark {
-  color: var(--fg-3) !important;
+  color: var(--fg-2) !important;
 }
 .text-font-muted-light,
 .text-font-muted-dark,
 .dark\:text-font-muted-dark {
-  color: var(--fg-3) !important;
+  color: var(--fg-2) !important;
 }
 
 /* Site icon square (uses bg-primary-600 — already ink via earlier override).
@@ -1104,37 +1093,6 @@ h5 {
 }
 .bg-primary-600 .material-symbols-outlined,
 a.bg-primary-600 .material-symbols-outlined {
-  color: var(--fg-on-ink) !important;
-}
-
-/* Sidebar nav items — ensure clear contrast in both themes */
-aside nav a,
-[data-name="sidebar"] nav a,
-aside nav ul li a,
-[data-name="sidebar"] ul li a {
-  color: var(--fg-2) !important;
-}
-aside nav a:hover,
-[data-name="sidebar"] nav a:hover {
-  color: var(--fg-0) !important;
-  background: var(--bg-3) !important;
-}
-aside nav a span,
-[data-name="sidebar"] nav a span {
-  color: inherit !important;
-}
-
-/* Active item — ink solid pill */
-aside a.bg-primary-50,
-aside li.active a,
-aside a[aria-current="page"],
-.bg-primary-50,
-.dark\:bg-primary-950 {
-  background: var(--bg-ink) !important;
-  color: var(--fg-on-ink) !important;
-}
-aside a.bg-primary-50 *,
-aside a[aria-current="page"] * {
   color: var(--fg-on-ink) !important;
 }
 
@@ -1201,4 +1159,106 @@ a.text-primary-700 {
 .text-yellow-500,
 .text-yellow-600 {
   color: var(--warning) !important;
+}
+
+/* Unfold's intrinsic fieldset and upload-label sizes overflow narrow forms. */
+#content fieldset, #content .form-row .grow, #content .form-row label { min-width: 0; }
+#content .form-row :is(input:not([type="checkbox"]), textarea, select) { max-width: 100%; }
+#content .form-row :is(.help, .readonly) { overflow-wrap: anywhere; }
+#content .form-row :is(.selector, .selector-available, .selector-chosen, .related-widget-wrapper) {
+  min-width: 0;
+  max-width: 100%;
+}
+#content .form-row .selector { width: 100%; }
+#content .form-row :is(.selector-available, .selector-chosen) { flex: 1 1 0; width: 100%; }
+#content .form-row .selector .selector-filter input { min-width: 0; width: 100%; }
+#content .thumb { object-fit: cover; }
+#content .thumb.thumb-letter { color: var(--accent); background: var(--bg-3); }
+
+/* Standalone login. It does not load Unfold's layout reset. */
+.jk-login, .jk-login * { box-sizing: border-box; }
+.jk-login, .jk-login :is(p, h1) { margin: 0; }
+.jk-login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 4vw, 60px);
+}
+.login-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  width: min(100%, 960px);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.login-art { position: relative; background: var(--bg-0); }
+.login-art img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.login-body, #login-form, #login-form label {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.login-body { padding: clamp(24px, 4vw, 60px); }
+.login-body .page-title { font-size: clamp(30px, 3vw, 42px); }
+.login-body .page-title-wrap { gap: 10px; }
+.login-body a { text-decoration: none; color: var(--fg-2); justify-self: start; }
+.login-body a:hover { color: var(--accent); }
+.login-body .login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 18px var(--font-display);
+  color: var(--fg-0);
+}
+.login-brand span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
+  font-style: italic;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#login-form { gap: 18px; }
+#login-form label { gap: 6px; }
+#login-form .input-block {
+  min-height: 48px;
+  background: var(--bg-1) !important;
+  border-radius: var(--r-md) !important;
+  font-size: 16px;
+}
+#login-form .btn { min-height: 48px; cursor: pointer; }
+.login-error { color: var(--danger); overflow-wrap: anywhere; }
+.login-back { display: flex; min-height: 44px; align-items: center; }
+#lb-dashboard .card-body:has(table) { overflow-x: auto; }
+#lb-dashboard .editorial-table td:last-child { overflow-wrap: anywhere; min-width: 14ch; }
+#lb-dashboard .card-body:has(canvas) { position: relative; }
+#preview-name { overflow-wrap: anywhere; }
+#preview-close { min-height: 44px; background: var(--bg-1) !important; z-index: 1; }
+#asset-manager .toolbar .chip.active { border-color: var(--accent); color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .fade-in { animation: none; }
+}
+@media (max-width: 900px) {
+  .login-grid, .jk-grid-2, .jk-grid-3, .jk-grid-2-3 { grid-template-columns: minmax(0, 1fr); }
+  .login-grid { max-width: 460px; }
+  .login-art { display: none; }
+  .jk-grid { gap: 12px; }
+  .jk-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi { padding: 16px; gap: 12px; min-height: 0; }
+  .kpi-foot { letter-spacing: 0.04em; }
+  .page-head { align-items: flex-start; flex-direction: column; }
+  .page-title { font-size: 32px; }
+  .page-eyebrow { flex-wrap: wrap; letter-spacing: 0.1em; gap: 8px; }
+  .page-actions .btn { white-space: normal; }
+  .label-mono { letter-spacing: 0.08em; overflow-wrap: anywhere; }
+  #nav-sidebar-apps ol a, .chip { min-height: 44px; }
+  #lb-dashboard .card-body, #asset-manager .toolbar, #utm-builder .brackets { padding: 16px !important; }
+  #asset-manager .toolbar { gap: 6px; }
+  #preview-modal { padding: 12px !important; }
+  #preview-content { grid-template-columns: minmax(0, 1fr) !important; overflow-y: auto !important; }
+  #preview-content > div:last-child { padding: 18px !important; overflow: visible !important; }
+  #preview-media { width: 100%; max-height: 40vh; }
+  #preview-media img { max-height: 40vh !important; }
 }

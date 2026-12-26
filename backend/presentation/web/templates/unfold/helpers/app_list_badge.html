@@ -1,0 +1,6 @@
+{% if item.badge %}
+    {# Evaluate Unfold's lazy callback once, before deciding whether to draw a badge. #}
+    {% with label=item.badge_callback|default:item.badge|stringformat:"s" %}
+        {% if label %}<span class="nav-count">{{ label }}</span>{% endif %}
+    {% endwith %}
+{% endif %}

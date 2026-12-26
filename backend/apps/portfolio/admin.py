@@ -6,6 +6,7 @@ from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from modeltranslation.admin import TranslationAdmin
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
+from unfold.widgets import UnfoldAdminImageFieldWidget
 
 from .models import Experience, GalleryImage, Project, Skill, TeamMember
 
@@ -85,19 +86,10 @@ class ProjectAdmin(TranslationAdmin, UnfoldModelAdmin):
     )
 
     def thumbnail(self, obj):
-        if obj.image:
-            return format_html(
-                '<img src="{}" width="48" height="48" '
-                'style="border-radius:8px;object-fit:cover;'
-                'border:1px solid rgba(255,255,255,.12);" />',
-                obj.image.url,
-            )
-        return mark_safe(
-            '<div style="width:48px;height:48px;border-radius:8px;'
-            'background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);'
-            'display:flex;align-items:center;justify-content:center;'
-            'font-size:18px;">📱</div>'
-        )
+        image = obj.image or obj.logo
+        if image:
+            return format_html('<img class="thumb" src="{}" alt="" width="44" height="44">', image.url)
+        return format_html('<span class="thumb thumb-letter" aria-hidden="true">{}</span>', obj.title[:1].upper())
     thumbnail.short_description = ''
 
     def short_desc(self, obj):
@@ -125,8 +117,25 @@ class ExperienceAdmin(TranslationAdmin, UnfoldModelAdmin):
     )
 
 
+class TeamPortraitWidget(UnfoldAdminImageFieldWidget):
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        if context['widget']['is_initial'] and isinstance(getattr(value, 'instance', None), TeamMember):
+            # Unfold reads widget.value.url for the preview and download link.
+            context['widget']['value'] = {'url': value.instance.portrait_url}
+        return context
+
+
+class TeamMemberAdminForm(forms.ModelForm):
+    class Meta:
+        model = TeamMember
+        fields = '__all__'
+        widgets = {'photo': TeamPortraitWidget()}
+
+
 @admin.register(TeamMember)
 class TeamMemberAdmin(TranslationAdmin, UnfoldModelAdmin):
+    form = TeamMemberAdminForm
     list_per_page = 20
     list_display = ('thumbnail', 'name', 'role', 'is_ai_agent', 'years_experience', 'order', 'is_visible')
     list_display_links = ('thumbnail', 'name')

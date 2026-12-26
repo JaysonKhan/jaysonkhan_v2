@@ -20,7 +20,7 @@
             </div>
             <h1 class="page-title">UTM <em>linklar.</em></h1>
             <p class="page-sub">
-                Share linklarga UTM teg qo'shing — <a href="{{ default_base }}jk-dinadmin/core/pageview/" style="color: var(--accent);">Tashriflar</a>da manba aniq ko'rinadi.
+                Share linklarga UTM teg qo'shing — <a href="{% url 'admin:core_pageview_changelist' %}" style="color: var(--accent);">Tashriflar</a>da manba aniq ko'rinadi.
                 ChatGPT / Google / Instagram referrer'lari avtomatik aniqlanadi; bu sahifa qo'lda kampaniya teglash uchun.
             </p>
         </div>
@@ -51,7 +51,7 @@
         </div>
 
         {# UTM inputs #}
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="jk-grid jk-grid-2">
             <div>
                 <label class="label-mono" for="utm-source">utm_source <span style="color: var(--accent);">*</span></label>
                 <input id="utm-source" class="input-block utm-field" placeholder="instagram" style="margin-top: 8px;">

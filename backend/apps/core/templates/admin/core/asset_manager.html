@@ -40,7 +40,7 @@
     <form id="upload-form" enctype="multipart/form-data" style="margin-bottom: 24px;">
         {% csrf_token %}
         <div id="dropzone" class="brackets" style="
-            padding: 56px;
+            padding: clamp(20px, 4vw, 48px);
             border: 1.5px dashed var(--line-3);
             background: var(--bg-2);
             text-align: center;
@@ -53,7 +53,7 @@
             border-radius: 10px;
         ">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--fg-3);"><path d="M12 16 V4"/><path d="M6 10 L12 4 L18 10"/><path d="M4 20 H20"/></svg>
-            <div style="font-family: var(--font-display); font-size: 28px; line-height: 1; color: var(--fg-0); letter-spacing: -0.015em;">Drop files here</div>
+            <div style="font-family: var(--font-display); font-size: 28px; line-height: 1; color: var(--fg-0); letter-spacing: -0.015em;">{% trans "Drop files here" %}</div>
             <span class="label-mono">JPG · PNG · SVG · WEBP · MP4 · PDF · MAX 50 MB</span>
             <select id="upload-folder" class="input-block" style="max-width: 240px; margin-top: 8px;">
                 {% for f in folders %}{% if f.key != 'all' %}<option value="{{ f.key }}">→ {{ f.label }}</option>{% endif %}{% endfor %}
@@ -124,7 +124,7 @@
 
     {# ========================== PREVIEW MODAL ========================== #}
     <div id="preview-modal" style="display: none; position: fixed; inset: 0; background: rgba(20,18,14,0.7); backdrop-filter: blur(12px); z-index: 1000; align-items: center; justify-content: center; padding: 32px;">
-        <div id="preview-content" class="brackets" style="background: var(--bg-2); border: 1px solid var(--line-2); max-width: 1100px; width: 100%; display: grid; grid-template-columns: 1fr 360px; max-height: 90vh; overflow: hidden; border-radius: 10px; padding: 0;">
+        <div id="preview-content" class="brackets" style="background: var(--bg-2); border: 1px solid var(--line-2); max-width: 1100px; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; max-height: 90vh; overflow: hidden; border-radius: 10px; padding: 0;">
             <div id="preview-media" style="aspect-ratio: 4/3; background: var(--bg-3); position: relative; border-right: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center;">
                 <button type="button" id="preview-close" class="label-mono" style="position: absolute; top: 16px; right: 16px; cursor: pointer; background: transparent; border: 1px solid var(--line-2); padding: 6px 12px; border-radius: 4px;">✕ CLOSE</button>
             </div>

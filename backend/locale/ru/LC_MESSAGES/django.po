@@ -1452,3 +1452,27 @@ msgstr "Разговор с ИИ"
 #: presentation/web/templates/web
 msgid "Translate a call on your computer or talk to an AI agent in your browser."
 msgstr "Переводите звонки на компьютере или поговорите с голосовым ИИ в браузере."
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Admin panel"
+msgstr "Панель управления"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Email address"
+msgstr "Электронная почта"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Password"
+msgstr "Пароль"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Back to site"
+msgstr "Вернуться на сайт"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Drop files here"
+msgstr "Перетащите файлы сюда"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Admin sign-in is restricted to staff."
+msgstr "Вход только для сотрудников."

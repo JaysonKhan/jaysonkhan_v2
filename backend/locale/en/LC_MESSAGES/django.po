@@ -1257,3 +1257,27 @@ msgstr "Talk to a voice agent"
 #: presentation/web/templates/web
 msgid "Translate a call on your computer or talk to an AI agent in your browser."
 msgstr "Translate a call on your computer or talk to an AI agent in your browser."
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Admin panel"
+msgstr "Admin panel"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Email address"
+msgstr "Email address"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Password"
+msgstr "Password"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Back to site"
+msgstr "Back to site"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Drop files here"
+msgstr "Drop files here"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Admin sign-in is restricted to staff."
+msgstr "Admin sign-in is restricted to staff."

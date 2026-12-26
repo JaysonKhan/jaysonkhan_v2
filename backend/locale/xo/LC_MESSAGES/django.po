@@ -1451,3 +1451,27 @@ msgstr "AI bilan gaplashib ko‘r"
 #: presentation/web/templates/web
 msgid "Translate a call on your computer or talk to an AI agent in your browser."
 msgstr "Kompyuterda qo‘ng‘iroqni tarjima qildir yoki brauzerda AI bilan gaplashib ko‘r."
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Admin panel"
+msgstr "Boshqaruv paneli"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Email address"
+msgstr "Elektron pochta"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Password"
+msgstr "Parol"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Back to site"
+msgstr "Saytga qaytish"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Drop files here"
+msgstr "Fayllani shu yerga tashlang"
+
+#: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
+msgid "Admin sign-in is restricted to staff."
+msgstr "Bu yerga faqat adminla kira oladi."

@@ -127,11 +127,12 @@
         return "rgba(" + px[0] + "," + px[1] + "," + px[2] + "," + (alpha === undefined ? 1 : alpha) + ")";
     }
     var data2 = token("--accent-2"), data2Soft = token("--accent-2", 0.35), accent = token("--accent");
-    var muted = token("--fg-3"), grid = token("--fg-4", 0.25);
+    var muted = token("--fg-2"), grid = token("--fg-4", 0.25);
     Chart.defaults.color = muted;
     Chart.defaults.borderColor = grid;
     Chart.defaults.font.family = getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() || "monospace";
     Chart.defaults.maintainAspectRatio = false;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) Chart.defaults.animation = false;
 
     function latencyBars(id, rows) {
         new Chart(document.getElementById(id), {
