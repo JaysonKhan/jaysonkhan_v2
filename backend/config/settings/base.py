@@ -364,9 +364,9 @@ _ADMIN_URL = env('ADMIN_URL', default='admin/')
 _A = '/' + _ADMIN_URL  # e.g. '/jk-dinadmin/'
 
 UNFOLD = {
-    "SITE_TITLE": env("UNFOLD_SITE_TITLE", default="JK-DinAdmin"),
-    "SITE_HEADER": env("UNFOLD_SITE_HEADER", default="JK-DinAdmin"),
-    "SITE_SUBHEADER": "v4 · XIVA INK · OWNER",
+    "SITE_TITLE": env("UNFOLD_SITE_TITLE", default="Jayson Khan"),
+    "SITE_HEADER": env("UNFOLD_SITE_HEADER", default="Jayson Khan"),
+    "SITE_SUBHEADER": "jaysonkhan.com",
     "SITE_URL": "/",
     "SITE_SYMBOL": "auto_awesome",
     "SHOW_HISTORY": True,
@@ -383,7 +383,7 @@ UNFOLD = {
     ],
     "DASHBOARD_CALLBACK": "core.dashboard.dashboard_callback",
     "LOGIN": {
-        "image": lambda r: static("images/hero.jpg"),
+        "image": lambda r: static("images/agents/sage.webp"),
         "redirect_after": lambda r: "/" + env('ADMIN_URL', default='admin/'),
     },
     # XIVA INK palette — Khiva terracotta oklch(0.71 0.135 45) as primary.

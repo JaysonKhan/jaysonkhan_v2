@@ -1476,3 +1476,119 @@ msgstr "Перетащите файлы сюда"
 #: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
 msgid "Admin sign-in is restricted to staff."
 msgstr "Вход только для сотрудников."
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "New visitors"
+msgstr "Новые посетители"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Last 30 days"
+msgstr "За 30 дней"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Active accounts"
+msgstr "Активные аккаунты"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Site accounts"
+msgstr "На сайте"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Purchases"
+msgstr "Покупки"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Unread messages"
+msgstr "Непрочитанные сообщения"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Inbox"
+msgstr "Входящие"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Usage statistics"
+msgstr "Статистика использования"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Active packages"
+msgstr "Активные пакеты"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Feedback"
+msgstr "Отзывы"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Bug reports"
+msgstr "Отчёты об ошибках"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Balance history"
+msgstr "История баланса"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Published posts"
+msgstr "Опубликованные статьи"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Visible projects"
+msgstr "Видимые проекты"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Visible team members"
+msgstr "Участники на сайте"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Media library"
+msgstr "Медиатека"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Blog post"
+msgstr "Статья"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Project"
+msgstr "Проект"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Message"
+msgstr "Сообщение"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Site content"
+msgstr "Содержимое сайта"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "View site"
+msgstr "Открыть сайт"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "New post"
+msgstr "Новая статья"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Last 14 days"
+msgstr "За 14 дней"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Today"
+msgstr "Сегодня"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "No visits recorded in this period."
+msgstr "За этот период нет посещений."
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Traffic sources"
+msgstr "Источники трафика"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "No known sources yet."
+msgstr "Источники пока неизвестны."
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Recent activity"
+msgstr "Последняя активность"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "All sections"
+msgstr "Все разделы"

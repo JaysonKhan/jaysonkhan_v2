@@ -1,127 +1,128 @@
-"""Editorial admin dashboard data — KPI tiles, traffic chart, activity feed."""
+"""Permission-scoped summaries and links for the admin home page."""
 from datetime import timedelta
+from urllib.parse import urlencode
 
-from django.db.models import Sum
+from django.db.models import Count, Q
+from django.db.models.functions import TruncDate
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
+
+
+def _traffic(now):
+    """First visits per local calendar day, including days with no visitors."""
+    from core.models import PageView
+
+    first = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=13)
+    monthly = PageView.objects.filter(created_at__range=(now - timedelta(days=30), now))
+    totals = monthly.aggregate(visitors=Count('pk'), known=Count('pk', filter=~Q(source='')))
+    rows = (
+        monthly.filter(created_at__gte=first).order_by()
+        .annotate(day=TruncDate('created_at')).values('day').annotate(n=Count('pk'))
+    )
+    counts = {row['day']: row['n'] for row in rows}
+    peak = max(counts.values(), default=1)
+    days = []
+    for offset in range(14):
+        date = first.date() + timedelta(days=offset)
+        count = counts.get(date, 0)
+        days.append({'date': date, 'count': count, 'height': round(count * 100 / peak)})
+
+    sources = list(
+        monthly.exclude(source='').values('source').annotate(count=Count('pk'))
+        .order_by('-count', 'source')[:5]
+    )
+    for row in sources:
+        row['pct'] = round(row['count'] * 100 / (totals['known'] or 1))
+    return {'visitors': totals['visitors'], 'days': days, 'sources': sources, 'total': sum(counts.values())}
 
 
 def dashboard_callback(request, context):
-    """Inject editorial KPI data into admin/index.html context."""
+    from apptelemetry.models import AppBugReport, AppFeedback
     from blog.models import Post
     from contact.models import ContactMessage
-    from core.models import Asset, PageView, SiteSettings
-    from interactions.models import Comment
+    from core.models import Asset
+    from livebridge.models import Account, LedgerEntry, Package
     from portfolio.models import Project, TeamMember
 
-    now = timezone.now()
-    last_30 = now - timedelta(days=30)
+    now = timezone.localtime()
+    user = request.user
+    tiles, services, content, activity = [], [], [], []
+    traffic = _traffic(now) if user.is_superuser else None
 
-    # ── KPI tiles ────────────────────────────────────────────────────────
-    visitors_30 = PageView.objects.filter(created_at__gte=last_30).count()
-    visitors_total = PageView.objects.count()
-    inbox_unread = ContactMessage.objects.filter(is_read=False).count()
-    inbox_total = ContactMessage.objects.count()
+    def tile(label, icon, count, period, route, **filters):
+        url = reverse('admin:' + route) + '?' + urlencode(filters)
+        tiles.append({'label': label, 'icon': icon, 'value': count, 'period': period, 'url': url})
 
-    assets_count = Asset.objects.count()
-    size_total = Asset.objects.aggregate(total=Sum('size_bytes'))['total'] or 0
-    assets_size_mb = round(size_total / 1024 / 1024, 1)
+    since = now - timedelta(days=30)
+    if traffic:
+        tile(_('New visitors'), 'group', traffic['visitors'], _('Last 30 days'),
+             'core_pageview_changelist', created_at__gte=since.isoformat())
+    if user.has_perm('livebridge.view_account'):
+        tile(_('Active accounts'), 'person_check', Account.objects.filter(is_active=True).count(),
+             _('Site accounts'), 'livebridge_account_changelist', is_active__exact=1)
+    if user.has_perm('livebridge.view_ledgerentry'):
+        purchases = LedgerEntry.objects.filter(
+            kind=LedgerEntry.PURCHASE, created_at__range=(since, now),
+        )
+        tile(_('Purchases'), 'shopping_bag', purchases.count(), _('Last 30 days'),
+             'livebridge_ledgerentry_changelist', kind__exact=LedgerEntry.PURCHASE, created_at__gte=since.isoformat())
+    if user.has_perm('contact.view_contactmessage'):
+        tile(_('Unread messages'), 'mark_email_unread', ContactMessage.objects.filter(is_read=False).count(),
+             _('Inbox'), 'contact_contactmessage_changelist', is_read__exact=0)
 
-    posts_count = Post.objects.filter(is_published=True).count()
-    projects_count = Project.objects.filter(is_visible=True).count()
-    team_count = TeamMember.objects.filter(is_visible=True).count()
-    comments_count = Comment.objects.filter(is_approved=True).count()
+    # Evaluate counts only for the models this member of staff can view.
+    def link(group, permission, route, label, icon, queryset=None):
+        if user.has_perm(permission):
+            group.append({'label': label, 'icon': icon, 'url': reverse('admin:' + route),
+                          'count': queryset.count() if queryset is not None else None})
 
-    # ── Traffic / 14d sparkline ──────────────────────────────────────────
-    traffic_buckets = []
-    for i in range(13, -1, -1):
-        day_start = (now - timedelta(days=i)).replace(hour=0, minute=0, second=0, microsecond=0)
-        day_end = day_start + timedelta(days=1)
-        count = PageView.objects.filter(created_at__gte=day_start, created_at__lt=day_end).count()
-        traffic_buckets.append({
-            'day': day_start.strftime('%d'),
-            'count': count,
-            'is_today': i == 0,
-        })
+    link(services, 'apptelemetry.view_telemetryrecord', 'apptelemetry_telemetryrecord_dashboard',
+         _('Usage statistics'), 'monitoring')
+    link(services, 'livebridge.view_package', 'livebridge_package_changelist',
+         _('Active packages'), 'sell', Package.objects.filter(is_active=True))
+    link(services, 'apptelemetry.view_appfeedback', 'apptelemetry_appfeedback_changelist',
+         _('Feedback'), 'reviews', AppFeedback.objects.all())
+    link(services, 'apptelemetry.view_appbugreport', 'apptelemetry_appbugreport_changelist',
+         _('Bug reports'), 'bug_report', AppBugReport.objects.all())
+    link(services, 'livebridge.view_ledgerentry', 'livebridge_ledgerentry_changelist',
+         _('Balance history'), 'receipt_long')
 
-    max_traffic = max((b['count'] for b in traffic_buckets), default=1) or 1
-    for b in traffic_buckets:
-        b['height'] = max(8, int((b['count'] / max_traffic) * 180)) if max_traffic else 8
+    posts = Post.objects.filter(is_published=True)
+    projects = Project.objects.filter(is_visible=True)
+    link(content, 'blog.view_post', 'blog_post_changelist', _('Published posts'), 'article', posts)
+    link(content, 'portfolio.view_project', 'portfolio_project_changelist',
+         _('Visible projects'), 'work_outline', projects)
+    link(content, 'portfolio.view_teammember', 'portfolio_teammember_changelist',
+         _('Visible team members'), 'groups', TeamMember.objects.filter(is_visible=True))
+    link(content, 'core.view_asset', 'core_asset_manager', _('Media library'), 'perm_media', Asset.objects.all())
+    link(content, 'interactions.view_comment', 'interactions_comment_changelist', _('Comments'), 'chat')
 
-    # ── Traffic sources / 30d ────────────────────────────────────────────
-    from core.tracking import source_color
-    from django.db.models import Count
-    src_rows = (
-        PageView.objects.filter(created_at__gte=last_30)
-        .exclude(source='')
-        .values('source')
-        .annotate(n=Count('id'))
-        .order_by('-n')[:7]
-    )
-    src_total = sum(r['n'] for r in src_rows) or 1
-    sources = [{
-        'source': r['source'],
-        'count': r['n'],
-        'pct': round(r['n'] / src_total * 100),
-        'color': source_color(r['source']),
-    } for r in src_rows]
+    # Keep the recent activity feed useful without exposing contact details.
+    for items, field, label in (
+        (posts, 'title', _('Blog post')),
+        (projects, 'title', _('Project')),
+        (ContactMessage.objects.all(), 'subject', _('Message')),
+    ):
+        opts = items.model._meta
+        if not user.has_perm(f'{opts.app_label}.view_{opts.model_name}'):
+            continue
+        for item in items.only(field, 'created_at').order_by('-created_at')[:3]:
+            activity.append({
+                'label': label, 'title': getattr(item, field) or label, 'date': item.created_at,
+                'url': reverse(f'admin:{opts.app_label}_{opts.model_name}_change', args=[item.pk]),
+            })
+    activity.sort(key=lambda item: item['date'], reverse=True)
 
-    # ── Activity feed ────────────────────────────────────────────────────
-    activity = []
-    for msg in ContactMessage.objects.order_by('-created_at')[:3]:
-        activity.append({
-            'kind': 'Inbox',
-            'subject': msg.subject or msg.email,
-            'detail': msg.email,
-            'when': _humanize(now - msg.created_at),
-            'ts': msg.created_at,
-        })
-    for post in Post.objects.filter(is_published=True).order_by('-created_at')[:3]:
-        activity.append({
-            'kind': 'Post published',
-            'subject': post.title,
-            'detail': post.category.name if post.category else 'Journal',
-            'when': _humanize(now - post.created_at),
-            'ts': post.created_at,
-        })
-    for proj in Project.objects.filter(is_visible=True).order_by('-created_at')[:3]:
-        activity.append({
-            'kind': 'Project',
-            'subject': proj.title,
-            'detail': 'Visible' if proj.is_visible else 'Hidden',
-            'when': _humanize(now - proj.created_at),
-            'ts': proj.created_at,
-        })
-    activity.sort(key=lambda a: a['ts'], reverse=True)
-    activity = activity[:8]
-
-    # ── Inject into Unfold context ───────────────────────────────────────
+    context['title'] = _('Home')
     context['jk_dashboard'] = {
-        'tiles': [
-            {'value': _fmt(visitors_30), 'label': 'Visitors / 30d', 'delta': f"{_fmt(visitors_total)} total", 'accent': True},
-            {'value': str(assets_count), 'label': 'Assets', 'delta': f"{assets_size_mb} MB" if assets_count else 'empty', 'accent': False},
-            {'value': str(inbox_unread), 'label': 'Inbox unread', 'delta': f"{inbox_total} total", 'accent': inbox_unread > 0},
-            {'value': str(posts_count), 'label': 'Published posts', 'delta': f"{comments_count} comments", 'accent': False},
-        ],
-        'tiles_secondary': [
-            {'value': str(projects_count), 'label': 'Projects'},
-            {'value': str(team_count), 'label': 'Team members'},
-        ],
-        'traffic': traffic_buckets,
-        'traffic_max': max_traffic,
-        'sources': sources,
-        'activity': activity,
-        'site_title': SiteSettings.load().site_title,
+        'today': now.date(), 'tiles': tiles, 'traffic': traffic, 'activity': activity[:5],
+        'groups': [group for group in (
+            {'title': 'LiveBridge', 'links': services, 'art': 'images/services/livebridge.webp'},
+            {'title': _('Site content'), 'links': content, 'art': 'images/agents/dina.webp'},
+        ) if group['links']],
     }
     return context
-
-
-def _fmt(n):
-    """Compact number formatting: 14200 → 14.2k."""
-    if n >= 1_000_000:
-        return f"{n / 1_000_000:.1f}M"
-    if n >= 1_000:
-        return f"{n / 1_000:.1f}k"
-    return str(n)
 
 
 def _humanize(td):

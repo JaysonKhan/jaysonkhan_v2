@@ -185,6 +185,7 @@ buttons get a trailing arrow SVG. One primary per view region.
 ## 8. Admin Panel Patterns (Unfold overlay)
 
 - The admin overlay mirrors the public radius tokens and keeps Unfold's own input and checkbox states intact. Auth uses a compact form and a decorative portrait. Chart grids and preview panels stack at 900px.
+- Admin home shows only the sections the staff member can view. Visitor bars count first visits by local date. The sources panel ranks the top five against all known sources over 30 days. Purchases count ledger entries of kind `purchase`. The account tile counts enabled site accounts. Keep empty states and zero days truthful.
 - Single dark-ink scheme, forced via `UNFOLD["THEME"] = "dark"` + theme-bootstrap.js.
 - Sidebar: `--bg-0` (ink-deep), active item = `--bg-3` bg + `inset 2px 0 0 var(--accent)` + accent icon.
 - Page anatomy: `.page-title` (grotesk 700) + actions right → KPI/`card` grid → content.

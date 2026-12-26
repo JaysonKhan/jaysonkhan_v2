@@ -1281,3 +1281,123 @@ msgstr "Drop files here"
 #: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
 msgid "Admin sign-in is restricted to staff."
 msgstr "Admin sign-in is restricted to staff."
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "New visitors"
+msgstr "New visitors"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Last 30 days"
+msgstr "Last 30 days"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Active accounts"
+msgstr "Active accounts"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Site accounts"
+msgstr "Site accounts"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Purchases"
+msgstr "Purchases"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Unread messages"
+msgstr "Unread messages"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Inbox"
+msgstr "Inbox"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Usage statistics"
+msgstr "Usage statistics"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Active packages"
+msgstr "Active packages"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Feedback"
+msgstr "Feedback"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Bug reports"
+msgstr "Bug reports"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Balance history"
+msgstr "Balance history"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Published posts"
+msgstr "Published posts"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Visible projects"
+msgstr "Visible projects"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Visible team members"
+msgstr "Visible team members"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Media library"
+msgstr "Media library"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Comments"
+msgstr "Comments"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Blog post"
+msgstr "Blog post"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Project"
+msgstr "Project"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Message"
+msgstr "Message"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Site content"
+msgstr "Site content"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "View site"
+msgstr "View site"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "New post"
+msgstr "New post"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Last 14 days"
+msgstr "Last 14 days"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Today"
+msgstr "Today"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "No visits recorded in this period."
+msgstr "No visits recorded in this period."
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Traffic sources"
+msgstr "Traffic sources"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "No known sources yet."
+msgstr "No known sources yet."
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Recent activity"
+msgstr "Recent activity"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "All sections"
+msgstr "All sections"

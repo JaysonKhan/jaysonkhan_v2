@@ -1475,3 +1475,119 @@ msgstr "Fayllani shu yerga tashlang"
 #: presentation/web/templates/admin/login.html apps/core/templates/admin/core/asset_manager.html
 msgid "Admin sign-in is restricted to staff."
 msgstr "Bu yerga faqat adminla kira oladi."
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "New visitors"
+msgstr "Yangi tashrifchilar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Last 30 days"
+msgstr "Oxirgi 30 kun"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Active accounts"
+msgstr "Faol hisoblar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Site accounts"
+msgstr "Sayt hisoblari"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Purchases"
+msgstr "Xaridlar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Unread messages"
+msgstr "O‘qilmagan xabarlar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Inbox"
+msgstr "Kelgan xabarlar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Usage statistics"
+msgstr "Ishlatilish statistikasi"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Active packages"
+msgstr "Faol paketlar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Feedback"
+msgstr "Fikrlar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Bug reports"
+msgstr "Xato xabarlari"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Balance history"
+msgstr "Balans tarixi"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Published posts"
+msgstr "Chop etilgan yozuvlar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Visible projects"
+msgstr "Ko‘rinadigan loyihalar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Visible team members"
+msgstr "Saytdagi jamoa a’zolari"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Media library"
+msgstr "Media kutubxonasi"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Blog post"
+msgstr "Blog yozuvi"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Project"
+msgstr "Loyiha"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Message"
+msgstr "Xabar"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Site content"
+msgstr "Sayt kontenti"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "View site"
+msgstr "Saytni ko‘rish"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "New post"
+msgstr "Yangi yozuv"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Last 14 days"
+msgstr "Oxirgi 14 kun"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Today"
+msgstr "Bugun"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "No visits recorded in this period."
+msgstr "Bu davrda tashrif bo‘lmadi."
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Traffic sources"
+msgstr "Tashrif manbalari"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "No known sources yet."
+msgstr "Hali manba aniqlanmadi."
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "Recent activity"
+msgstr "Oxirgi faollik"
+
+#: presentation/web/templates/admin/index.html apps/core/dashboard.py
+msgid "All sections"
+msgstr "Hamma bo‘limlar"
