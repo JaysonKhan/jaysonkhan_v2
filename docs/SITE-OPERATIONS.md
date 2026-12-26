@@ -106,6 +106,20 @@ curl -s -o /dev/null -w '%{http_code}' https://jaysonkhan.com/xo/   # 200
 
 ## 7. Monitoring va loglar
 
+**Yandex Metrika (2026-12-26).** Ommaviy sahifalar va LiveVoice uchun Nginx
+`connect-src` qoidasi `wss://mc.yandex.ru/solid.ws` ga ruxsat beradi.
+Admin panelda bu ruxsat yo'q. Hisoblagich yoqilganda `web/base.html` faqat
+`<html>` ga bevosita qo'shilgan `https://mc.yandex.ru/metrika/match.html`
+freymini yuklanishi bilan olib tashlaydi. Bu freym chaqiradigan
+`mdd.yandex.net` sertifikat zanjirini Chrome qabul qilmadi. Shu sababli
+saytlararo identifikatorlarni moslashtirish cheklanishi mumkin.
+
+Yandex skripti o'zgarsa, Chrome'da yangi profilda bosh sahifa va LiveVoice'ni
+oching. DevTools → Network orqali `watch/` javobi 200 ekanini va `solid.ws`
+xabar olayotganini tekshiring. Mahalliy nusxada freymni olib tashlaydigan
+kodni vaqtincha o'chirib sinang. Agar yordamchi so'rovda TLS xatosi qolmagan
+bo'lsa, ushbu cheklovni va unga tegishli testni yangilang.
+
 **Telegram bot (owner-only):** `/start /notifications /status /services /disk /tariff /logs [service] [lines] /backup`
 
 **Cron'lar (7 ta, hammasi `manage.py cron_run <target>` orqali, tarixi `ops.CronRun` da):**
