@@ -3914,6 +3914,26 @@ a.bio-company:hover, a.bio-company:focus-visible { color: var(--accent); outline
 .svc-figures + .svc-figures {
   padding-top: 0;
 }
+/* LiveBridge latency includes a unit. Size it to the cell, even in the
+   two-column phone layout where four digits plus “ms” can exceed 120px. */
+.svc-figures .stat-cell {
+  min-width: 0;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.svc-figures .stat-cell__value {
+  max-width: 100%;
+  flex-wrap: wrap;
+  font-size: clamp(26px, 7.5vw, 52px);
+  font-size: clamp(26px, 27cqi, 80px);
+  gap: 0.12em;
+}
+.svc-figures .stat-cell__num {
+  font-size: inherit;
+}
+.svc-figures .stat-cell__suffix {
+  font-size: 0.48em;
+}
 .svc-list {
   display: grid;
 }
