@@ -350,7 +350,7 @@ class TeamView(TemplateView):
                 'years': m.years_experience,
                 'ai': m.is_ai_agent,
                 'initials': m.initials,
-                'photo': m.photo.url if m.photo else '',
+                'photo': m.portrait_url,
                 'skills': m.skills_list,
                 'telegram': m.telegram_url or '',
                 'github': m.github_url or '',

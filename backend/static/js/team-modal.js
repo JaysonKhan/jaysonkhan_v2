@@ -37,6 +37,7 @@
     var o = el("div", "tm-overlay");
     o.setAttribute("role", "dialog");
     o.setAttribute("aria-modal", "true");
+    o.setAttribute("aria-labelledby", "tm-name");
 
     var backdrop = el("div", "tm-backdrop");
     var panel = el("div", "tm-panel");
@@ -52,6 +53,7 @@
     var who = el("div", "tm-who");
     var title = el("div", "tm-title");
     var name = el("h3", "tm-name");
+    name.id = "tm-name";
     var ai = el("span", "tag tag--ai"); // AI agent belgisi (TeamMember.is_ai_agent)
     ai.textContent = L.labelAi || "AI agent";
     title.append(name, ai);
@@ -159,6 +161,7 @@
 
     document.documentElement.classList.add("tm-open");
     lb.root.classList.add("is-visible");
+    lb.panel.scrollTop = 0;
     lb.close.focus({ preventScroll: true });
 
     if (reduce) {
@@ -233,7 +236,7 @@
     }, OPEN_MS + 120);
   }
 
-  // Delegatsiya: karta click / Enter / Space
+  // A native button already handles Enter and Space.
   document.addEventListener("click", function (e) {
     var card = e.target.closest("[data-team-id]");
     if (card && !e.target.closest("a")) {
@@ -245,12 +248,13 @@
       closeModal();
       return;
     }
-    if (e.key === "Enter" || e.key === " ") {
-      var card = e.target.closest && e.target.closest("[data-team-id]");
-      if (card && document.activeElement === card) {
-        e.preventDefault();
-        openModal(card);
-      }
+    if (e.key !== "Tab" || !overlay || !overlay.root.classList.contains("is-open")) return;
+    var first = overlay.close;
+    var last = overlay.links.lastElementChild || first;
+    if ((e.shiftKey && document.activeElement === first) ||
+        (!e.shiftKey && document.activeElement === last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
     }
   });
 })();

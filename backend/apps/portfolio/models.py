@@ -1,5 +1,6 @@
 from core.utils import sanitize_rich_text
 from django.db import models
+from django.templatetags.static import static
 from django.utils.html import strip_tags
 from django.utils.text import slugify
 from django.utils.translation import get_language
@@ -188,6 +189,18 @@ class Experience(models.Model):
         return f"{self.position} at {self.company}"
 
 
+# Match only the original uploads. The display name is translated and editable.
+AGENT_PORTRAITS = {
+    'team/dina.png': 'dina',
+    'team/HappyMoon.png': 'happymoon',
+    'team/nova.png': 'nova',
+    'team/sage.png': 'sage',
+    'team/aria.png': 'aria',
+    'team/mira.png': 'mira',
+    'team/lucky.png': 'lucky',
+}
+
+
 class TeamMember(models.Model):
     name = models.CharField(max_length=120)
     role = models.CharField(max_length=160, help_text="e.g. Founder · Lead Mobile")
@@ -226,6 +239,13 @@ class TeamMember(models.Model):
 
     def __str__(self):
         return f"{self.name} — {self.role}"
+
+    @property
+    def portrait_url(self):
+        if not self.photo:
+            return ''
+        key = AGENT_PORTRAITS.get(self.photo.name) if self.is_ai_agent else None
+        return static(f'images/agents/{key}.webp') if key else self.photo.url
 
     @property
     def initials(self):

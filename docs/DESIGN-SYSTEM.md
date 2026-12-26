@@ -152,6 +152,7 @@ Classes (use these, don't restyle):
 | Language switch (`.lang-switch`, `site_languages` context var) | base.html | collapsed to the current language; the others slide out to the left on hover/focus (wide screens, nothing else moves) or drop down with their own names on tap (≤ 900px) |
 | Floating gifts (`.gift-sky`, `Post.floating_gifts`) | blog post | animated Telegram gifts in the free strip beside the text, behind it; they keep their own colours (the one place outside the palette — they are pictures, not UI) |
 | AI agent badge (`.tag.tag--ai`) | team cards, team modal, the legend above the cards | marks a team member that is an AI agent, not a person (`TeamMember.is_ai_agent`); turquoise = information, not an action |
+| Agent portraits (`.team-card`) | Team and admin thumbnails | Square [ceramic portraits](agents-art.md) from `TeamMember.portrait_url` for the original AI uploads. The button opens the full bio, quote, skills and links. |
 | Header visitor (`.user-chip`, `viewer` context var) | base.html | who is signed in (picture + first name + menu); a guest sees `.btn-primary.btn-sm` "Sign in". The header controls (language switch, visitor chip, "Sign in") share one height, `--header-control` (40px; 44px ≤ 900px) |
 | `.section-head` | site.css | every web section header (eyebrow + display-md + side action) |
 | `.page-hero` | site.css | every inner page top |

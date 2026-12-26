@@ -153,18 +153,10 @@ class TeamMemberAdmin(TranslationAdmin, UnfoldModelAdmin):
     def thumbnail(self, obj):
         if obj.photo:
             return format_html(
-                '<img src="{}" width="48" height="48" '
-                'style="border-radius:50%;object-fit:cover;'
-                'border:1px solid rgba(255,255,255,.12);" />',
-                obj.photo.url,
+                '<img class="thumb" src="{}" alt="" width="44" height="44" style="object-fit:cover">',
+                obj.portrait_url,
             )
-        return format_html(
-            '<div style="width:48px;height:48px;border-radius:50%;'
-            'background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);'
-            'display:flex;align-items:center;justify-content:center;'
-            'font-family:Fraunces,serif;font-style:italic;font-size:18px;">{}</div>',
-            obj.initials,
-        )
+        return format_html('<span class="thumb thumb-letter">{}</span>', obj.initials)
     thumbnail.short_description = ''
 
 

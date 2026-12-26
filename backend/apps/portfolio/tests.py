@@ -301,7 +301,8 @@ class TeamModalTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'data-team-id')
         self.assertContains(resp, 'id="team-data"')
-        self.assertContains(resp, 'team/nova.png')
+        self.assertContains(resp, 'images/agents/nova.webp', count=2)  # card and dialog
+        self.assertNotContains(resp, 'team/nova.png')
         self.assertContains(resp, 'team-modal.js')
         # the modal opens with the dust effect, so its script has to be loaded first
         html = resp.content.decode()
@@ -363,13 +364,27 @@ class TeamModalTest(TestCase):
         self.assertEqual(html.count('<span class="tag tag--ai">AI agent</span>'), 2)  # one card + the legend
         self.assertNotIn('AI agents', resp.context['meta_description'])                # not a team of agents only
 
+    def test_portrait_series_only_replaces_the_seven_original_ai_uploads(self):
+        from django.contrib.staticfiles import finders
+        from portfolio.models import AGENT_PORTRAITS, TeamMember
+
+        self.assertEqual(len(AGENT_PORTRAITS), 7)
+        for original, key in AGENT_PORTRAITS.items():
+            with self.subTest(photo=original):
+                member = TeamMember(name='Custom name', photo=original)
+                self.assertTrue(finders.find(f'images/agents/{key}.webp'))
+                self.assertEqual(member.portrait_url, f'/static/images/agents/{key}.webp')
+                member.is_ai_agent = False
+                self.assertEqual(member.portrait_url, member.photo.url)
+        self.assertEqual(TeamMember(name='Nova').portrait_url, '')
+
     def test_a_member_has_one_portrait(self):
         import json
 
         from django.urls import reverse
         from portfolio.models import TeamMember
         TeamMember.objects.create(
-            name='Aria', role='DevOps', bio='B', photo='team/aria.png',
+            name='Aria', role='DevOps', bio='B', photo='team/aria-custom.png',
         )
         resp = self.client.get(reverse('team'))
         html = resp.content.decode()
@@ -377,7 +392,7 @@ class TeamModalTest(TestCase):
         payload = html[html.index('>', start) + 1:html.index('</script>', start)]
         data = json.loads(payload)
         member = list(data.values())[0]
-        self.assertEqual(member['photo'], '/media/team/aria.png')
+        self.assertEqual(member['photo'], '/media/team/aria-custom.png')
         self.assertNotIn('photo_real', member)  # the "real person" portrait is gone: the crew are agents
         self.assertNotIn('Tap to reveal', html)
 
