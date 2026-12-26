@@ -166,11 +166,13 @@ def _livebridge_context(account) -> dict:
         package.label = PACKAGE_NAMES.get(package.code, package.code)
         package.price = f'${package.price_cents / 100:g}'
         package.minutes = wallet.minutes(package.units)
+        package.can_buy = bool(settings.POLAR_ACCESS_TOKEN and package.polar_product_id)
     return {
         'balance_minutes': wallet.minutes(account.balance_units),
         'balance_units': group_digits(account.balance_units),
         'entries': _history(account),
         'packages': packages,
+        'top_up_available': any(package.can_buy for package in packages),
         'devices': account.devices.filter(revoked_at__isnull=True).order_by('-created_at'),
     }
 

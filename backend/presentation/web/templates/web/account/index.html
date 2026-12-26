@@ -8,15 +8,17 @@
 {% comment %}The site account: one Google sign-in for the whole site (comments, the gallery) and for
 every service that needs an account. This page is the shell — who is signed in, signing out,
 deleting the account — and each service adds its own block as a partial (today: _livebridge.html).{% endcomment %}
-<main class="svc lb-account">
+<main class="svc lb-account{% if account %} acct-overview{% endif %}">
     {# ========================== PAGE HERO ========================== #}
     <section class="page-hero">
         <div class="aurora aurora--page" aria-hidden="true">
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
         <div class="container page-hero__inner">
-            <a href="{% url 'home' %}" class="eyebrow page-hero__eyebrow fade-up">{{ site_settings.site_author }}</a>
-            <h1 class="display-lg fade-up" style="animation-delay: .1s;">{% trans "Your account" %}</h1>
+            <div>
+                <a href="{% url 'home' %}" class="eyebrow page-hero__eyebrow fade-up">{{ site_settings.site_author }}</a>
+                <h1 class="display-lg fade-up" style="animation-delay: .1s;">{% trans "Your account" %}</h1>
+            </div>
             {% if account %}
             <div class="acct-id fade-up" style="animation-delay: .2s;">
                 {% if account.picture_url %}
@@ -70,13 +72,16 @@ deleting the account — and each service adds its own block as a partial (today
                     <form method="post" action="{% url 'account_sign_out' %}">{% csrf_token %}
                         <button type="submit" class="btn btn-sm">{% trans "Sign out" %}</button>
                     </form>
-                    <form method="post" action="{% url 'account_delete' %}" class="lb-delete">{% csrf_token %}
-                        <label class="lb-check">
-                            <input type="checkbox" name="confirm" required>
-                            <span>{% trans "I understand that my comments, balance and history will be deleted." %}</span>
-                        </label>
-                        <div><button type="submit" class="btn btn-sm">{% trans "Delete my account" %}</button></div>
-                    </form>
+                    <details class="acct-danger">
+                        <summary>{% trans "Delete my account" %}</summary>
+                        <form method="post" action="{% url 'account_delete' %}" class="lb-delete">{% csrf_token %}
+                            <label class="lb-check">
+                                <input type="checkbox" name="confirm" required>
+                                <span>{% trans "I understand that my comments, balance and history will be deleted." %}</span>
+                            </label>
+                            <div><button type="submit" class="btn btn-sm">{% trans "Delete my account" %}</button></div>
+                        </form>
+                    </details>
                 </div>
             </div>
         </div>

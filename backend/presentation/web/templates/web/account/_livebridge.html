@@ -1,60 +1,63 @@
-{% load i18n %}
+{% load static i18n %}
 {% comment %}JK - LiveBridge's block of the account page: balance, top-up, connected apps, history.
 Its context comes from account_views._livebridge_context. A new service gets a partial like this
 one and its own context function; index.html includes both.{% endcomment %}
             <div class="acct-service">
-                <span class="eyebrow">{% trans "My Services" %}</span>
-                <h2 class="display-md"><a href="{% url 'services_livebridge' %}">JK - LiveBridge</a></h2>
+                <img src="{% static 'images/services/livebridge.webp' %}" width="60" height="60" alt="">
+                <div>
+                    <a class="eyebrow" href="{% url 'services' %}">{% trans "My Services" %}</a>
+                    <h2 class="display-sm"><a href="{% url 'services_livebridge' %}">JK - LiveBridge</a></h2>
+                </div>
+                <nav class="account-jumps">
+                    <a href="#top-up">{% trans "Top up" %}</a>
+                    <a href="#devices">{% trans "Connected apps" %}</a>
+                    <a href="#history">{% trans "History" %}</a>
+                </nav>
             </div>
 
-            {# ---------- Balance ---------- #}
-            <div class="svc-row" id="balance">
-                <div class="svc-row__head">
+            <div class="wallet">
+                <section class="card wallet__balance" id="balance">
                     <h3 class="display-sm">{% trans "Balance" %}</h3>
-                </div>
-                <div class="svc-row__body">
-                    <p class="lb-balance">
+                    <div class="lb-balance">
                         <span class="lb-balance__minutes" data-lb-balance>{% blocktrans with n=balance_minutes %}≈ {{ n }} min{% endblocktrans %}</span>
                         <span class="mono-label">{% blocktrans with units=balance_units %}{{ units }} units{% endblocktrans %}</span>
-                    </p>
-                    <p>{% trans "Minutes are counted by real use: a minute voiced both ways is about one minute; captions only cost about a quarter." %}</p>
-                </div>
-            </div>
-
-            {# ---------- Packages ---------- #}
-            <div class="svc-row">
-                <div class="svc-row__head">
-                    <h3 class="display-sm">{% trans "Top up" %}</h3>
-                    <p class="lb-muted">{% trans "One-time payments in US dollars, processed by Polar. Sales tax or VAT is added at checkout where it applies." %}</p>
-                </div>
-                <div class="svc-row__body">
-                    <div class="svc-table-wrap">
-                        <table class="atable svc-table lb-table lb-table--packages">
-                            <thead>
-                                <tr>
-                                    <th scope="col">{% trans "Package" %}</th>
-                                    <th scope="col">{% trans "Price" %}</th>
-                                    <th scope="col">{% trans "Minutes" %}</th>
-                                    {% if not account.deletion_requested_at %}<th scope="col"><span class="lb-sr">{% trans "Buy" %}</span></th>{% endif %}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for package in packages %}
-                                <tr>
-                                    <td class="lb-table__name">{{ package.label }}</td>
-                                    <td>{{ package.price }}</td>
-                                    <td>{% blocktrans with n=package.minutes %}≈ {{ n }} min{% endblocktrans %}</td>
-                                    {% if not account.deletion_requested_at %}<td class="lb-table__action"><a href="{% url 'account_buy' package.code %}" class="btn btn-sm">{% trans "Buy" %}</a></td>{% endif %}
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
                     </div>
-                </div>
+                    <p>{% trans "Minutes are counted by real use: a minute voiced both ways is about one minute; captions only cost about a quarter." %}</p>
+                </section>
+                <section class="card wallet__offers" id="top-up">
+                    <h3 class="display-sm">{% trans "Top up" %}</h3>
+                    {% if packages %}
+                    <ul class="package-list">
+                        {% for package in packages %}
+                        <li>
+                            <div>
+                                <strong>{{ package.label }}</strong>
+                                <span class="mono">{% blocktrans with n=package.minutes %}≈ {{ n }} min{% endblocktrans %}</span>
+                            </div>
+                            <span class="package-price mono">{{ package.price }}</span>
+                            {% if not account.deletion_requested_at and top_up_available %}
+                                {% if package.can_buy %}
+                                <a href="{% url 'account_buy' package.code %}" class="btn btn-sm">
+                                    {% trans "Buy" %}<span class="lb-sr"> {{ package.label }} · {{ package.price }}</span>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                </a>
+                                {% else %}
+                                <button class="btn btn-sm" type="button" disabled>{% trans "Buy" %}</button>
+                                {% endif %}
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    <p>{% trans "One-time payments in US dollars, processed by Polar. Sales tax or VAT is added at checkout where it applies." %}</p>
+                    {% if not account.deletion_requested_at and not top_up_available %}
+                    <p>{% trans "Payment is not available right now. Please try again later." %}</p>
+                    {% endif %}
+                </section>
             </div>
 
             {# ---------- Connected apps ---------- #}
-            <div class="svc-row">
+            <div class="svc-row" id="devices">
                 <div class="svc-row__head">
                     <h3 class="display-sm">{% trans "Connected apps" %}</h3>
                 </div>
@@ -80,7 +83,7 @@ one and its own context function; index.html includes both.{% endcomment %}
             </div>
 
             {# ---------- History ---------- #}
-            <div class="svc-row">
+            <div class="svc-row" id="history">
                 <div class="svc-row__head">
                     <h3 class="display-sm">{% trans "History" %}</h3>
                     <p class="lb-muted">{% trans "Last 50 entries." %}</p>
@@ -88,7 +91,7 @@ one and its own context function; index.html includes both.{% endcomment %}
                 <div class="svc-row__body">
                     {% if entries %}
                     <div class="svc-table-wrap">
-                        <table class="atable svc-table lb-table">
+                        <table class="atable svc-table lb-table" aria-label="{% trans 'History' %}">
                             <thead>
                                 <tr>
                                     <th scope="col">{% trans "Date" %}</th>
@@ -102,7 +105,7 @@ one and its own context function; index.html includes both.{% endcomment %}
                                 <tr data-lb-entry>
                                     <td><time datetime="{{ entry.at|date:'c' }}">{{ entry.at|date:"Y-m-d H:i" }}</time></td>
                                     <td class="lb-table__name">{{ entry.label }}</td>
-                                    <td>{{ entry.minutes_delta }}</td>
+                                    <td{% if entry.units > 0 %} class="lb-credit"{% endif %}>{{ entry.minutes_delta }}</td>
                                     <td class="hide-m">{% blocktrans with n=entry.minutes_after %}≈ {{ n }} min{% endblocktrans %}</td>
                                 </tr>
                                 {% endfor %}

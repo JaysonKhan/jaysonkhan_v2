@@ -4,12 +4,12 @@ from urllib.parse import parse_qs, urlparse
 
 from core.models import SiteSettings
 from django.core.cache import cache
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
 from livebridge import devices, wallet
-from livebridge.models import Account, Device, DeviceGrant, LedgerEntry
+from livebridge.models import Account, Device, DeviceGrant, LedgerEntry, Package
 from livebridge.session import SESSION_KEY
 
 LANGS = ('xo', 'uz', 'ru', 'en')
@@ -175,6 +175,22 @@ class AccountPagesTest(TestCase):
         for code in ('Starter', 'Medium', 'Large'):
             self.assertContains(response, code)
 
+    def test_offer_checkout_only_for_configured_active_packages(self):
+        Package.objects.update(polar_product_id='')
+        Package.objects.filter(code='starter').update(polar_product_id='preview')
+        url = reverse('account')
+        with override_settings(POLAR_ACCESS_TOKEN=''):
+            response = self.client.get(url)
+            self.assertContains(response, 'Payment is not available right now.')
+            self.assertNotContains(response, reverse('account_buy', args=['starter']))
+        with override_settings(POLAR_ACCESS_TOKEN='test'):
+            response = self.client.get(url)
+            self.assertContains(response, reverse('account_buy', args=['starter']))
+            self.assertNotContains(response, reverse('account_buy', args=['medium']))
+            self.assertNotContains(response, 'Payment is not available right now.')
+            Package.objects.update(is_active=False)
+            self.assertContains(self.client.get(url), 'Payment is not available right now.')
+
     def test_history_groups_usage_by_call(self):
         wallet.credit(self.account, 360_000, LedgerEntry.PURCHASE, 'ord_1')
         for seq in range(60):  # ten minutes of reports every 10 s
@@ -192,7 +208,9 @@ class AccountPagesTest(TestCase):
         self.assertEqual(html.count('data-lb-entry'), 1)
         self.assertNotIn('+0.0', html)
 
+    @override_settings(POLAR_ACCESS_TOKEN='test')
     def test_deletion_requested_account_cannot_buy_or_connect(self):
+        Package.objects.filter(code='starter').update(polar_product_id='preview')
         self.account.deletion_requested_at = '2026-11-26T12:00Z'
         self.account.save()
         page = self.client.get(reverse('account')).content.decode()
