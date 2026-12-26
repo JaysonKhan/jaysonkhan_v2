@@ -1,5 +1,5 @@
 {% extends 'web/base.html' %}
-{% load i18n %}
+{% load static i18n %}
 
 {% block title %}{% trans "LiveBridge in numbers" %} | {{ site_settings.site_author }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
@@ -11,22 +11,25 @@
 {% block content %}
 <main class="svc">
     {# ========================== PAGE HERO ========================== #}
-    <section class="page-hero">
+    <section class="page-hero service-intro">
         <div class="aurora aurora--page" aria-hidden="true">
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
         <div class="container page-hero__inner">
-            <a href="{% url 'services' %}" class="eyebrow page-hero__eyebrow fade-up">{% trans "My Services" %}</a>
-            {% trans 'LiveBridge, <span class="serif-i">in numbers</span>.' as headline %}
-            <h1 class="display-xl fade-up" style="animation-delay: .1s;">{{ headline|safe }}</h1>
-            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "An app for macOS and Windows that interprets a call between any two of 90 languages as it happens. These figures come only from people who switched on anonymous statistics." %}</p>
-            <div class="svc-actions fade-up" style="animation-delay: .3s;">
-                <a href="{{ livebridge_github_url }}" class="btn btn-primary" target="_blank" rel="noopener">
-                    {% trans "Source code on GitHub" %}
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-                <a href="{% url 'account' %}" class="btn">{% if livebridge_signed_in %}{% trans "Your account" %}{% else %}{% trans "Sign in" %}{% endif %}</a>
+            <div>
+                <a href="{% url 'services' %}" class="eyebrow page-hero__eyebrow fade-up">{% trans "My Services" %}</a>
+                {% trans 'LiveBridge, <span class="serif-i">in numbers</span>.' as headline %}
+                <h1 class="display-lg fade-up" style="animation-delay: .1s;">{{ headline|safe }}</h1>
+                <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "An app for macOS and Windows that interprets a call between any two of 90 languages as it happens. These figures come only from people who switched on anonymous statistics." %}</p>
+                <div class="svc-actions fade-up" style="animation-delay: .3s;">
+                    <a href="{{ livebridge_github_url }}" class="btn btn-primary" target="_blank" rel="noopener">
+                        {% trans "Source code on GitHub" %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                    <a href="{% url 'account' %}" class="btn">{% if livebridge_signed_in %}{% trans "Your account" %}{% else %}{% trans "Sign in" %}{% endif %}</a>
+                </div>
             </div>
+            <img class="service-intro__art" src="{% static 'images/services/livebridge.webp' %}" alt="" width="960" height="960">
         </div>
     </section>
 

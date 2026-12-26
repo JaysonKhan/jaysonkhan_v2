@@ -275,11 +275,11 @@
                 </a>
 
                 <nav class="site-nav">
+                    <a href="{% url 'services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'services_livebridge' or request.resolver_match.url_name == 'services_livevoice' %}active{% endif %}">{% trans "My Services" %}</a>
                     <a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">{% trans "About" %}</a>
                     {% if site_settings.apps_section_visible %}
                     <a href="{% url 'projects' %}" class="nav-link {% if request.resolver_match.url_name == 'projects' or request.resolver_match.url_name == 'project_detail' %}active{% endif %}">{% trans "Work" %}</a>
                     {% endif %}
-                    <a href="{% url 'services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'services_livebridge' or request.resolver_match.url_name == 'services_livevoice' %}active{% endif %}">{% trans "My Services" %}</a>
                     <a href="{% url 'blog_list' %}" class="nav-link {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' or request.resolver_match.url_name == 'blog_search' %}active{% endif %}">{% trans "Journal" %}</a>
                     <a href="{% url 'team' %}" class="nav-link {% if request.resolver_match.url_name == 'team' %}active{% endif %}">{% trans "Team" %}</a>
                     <a href="{% url 'contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">{% trans "Contact" %}</a>
@@ -325,7 +325,7 @@
                     {% else %}
                     <a href="{% url 'sign_in' %}?next={{ request.get_full_path|urlencode:'' }}" class="btn btn-primary btn-sm" id="sign-in-link">{% trans "Sign in" %}</a>
                     {% endif %}
-                    <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" type="button">
+                    <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="{% trans 'Menu' %}" aria-expanded="false" aria-controls="mobile-nav" type="button">
                         <svg id="menu-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                             <path d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
@@ -335,11 +335,11 @@
 
             <div class="mobile-nav" id="mobile-nav">
                 <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% trans "Home" %}</a>
+                <a href="{% url 'services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'services_livebridge' or request.resolver_match.url_name == 'services_livevoice' %}active{% endif %}">{% trans "My Services" %}</a>
                 <a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">{% trans "About" %}</a>
                 {% if site_settings.apps_section_visible %}
                 <a href="{% url 'projects' %}" class="nav-link {% if request.resolver_match.url_name == 'projects' or request.resolver_match.url_name == 'project_detail' %}active{% endif %}">{% trans "Work" %}</a>
                 {% endif %}
-                <a href="{% url 'services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'services_livebridge' or request.resolver_match.url_name == 'services_livevoice' %}active{% endif %}">{% trans "My Services" %}</a>
                 <a href="{% url 'blog_list' %}" class="nav-link {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' or request.resolver_match.url_name == 'blog_search' %}active{% endif %}">{% trans "Journal" %}</a>
                 <a href="{% url 'team' %}" class="nav-link {% if request.resolver_match.url_name == 'team' %}active{% endif %}">{% trans "Team" %}</a>
                 <a href="{% url 'contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">{% trans "Contact" %}</a>
@@ -349,7 +349,7 @@
 
     {% block content %}{% endblock %}
 
-    <button id="scroll-top-btn" aria-label="Scroll to top" title="Back to top" type="button">
+    <button id="scroll-top-btn" aria-label="{% trans 'Back to top' %}" type="button">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 15l7-7 7 7"/>
         </svg>
@@ -392,6 +392,7 @@
 
                 <div class="site-footer__col">
                     <span class="mono-label">{% trans "Home" %}</span>
+                    <a href="{% url 'services' %}">{% trans "My Services" %}</a>
                     <a href="{% url 'about' %}">{% trans "About" %}</a>
                     {% if site_settings.apps_section_visible %}<a href="{% url 'projects' %}">{% trans "Work" %}</a>{% endif %}
                     <a href="{% url 'blog_list' %}">{% trans "Journal" %}</a>
@@ -479,24 +480,28 @@
         }
 
         /* Mobile menu */
-        var mBtn = document.getElementById('mobile-menu-btn');
-        var mNav = document.getElementById('mobile-nav');
-        var mIcon = document.getElementById('menu-icon');
+        var mBtn = document.getElementById("mobile-menu-btn");
+        var mNav = document.getElementById("mobile-nav");
+        var mIcon = document.getElementById("menu-icon");
         if (mBtn && mNav) {
-            mBtn.addEventListener('click', function() {
-                var open = !mNav.classList.contains('open');
-                mNav.classList.toggle('open', open);
-                mBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                if (mIcon) mIcon.innerHTML = open
-                    ? '<path d="M6 18L18 6M6 6l12 12"/>'
-                    : '<path d="M4 6h16M4 12h16M4 18h16"/>';
-            });
-            window.addEventListener('resize', function() {
-                if (window.innerWidth > 900 && mNav.classList.contains('open')) {
-                    mNav.classList.remove('open');
-                    mBtn.setAttribute('aria-expanded', 'false');
-                    if (mIcon) mIcon.innerHTML = '<path d="M4 6h16M4 12h16M4 18h16"/>';
+            function showMenu(open) {
+                mNav.classList.toggle("open", open);
+                mBtn.setAttribute("aria-expanded", String(open));
+                if (mIcon) mIcon.querySelector("path").setAttribute("d", open
+                    ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16");
+            }
+            mBtn.addEventListener("click", function() { showMenu(!mNav.classList.contains("open")); });
+            document.addEventListener("keydown", function(e) {
+                if (e.key === "Escape" && mNav.classList.contains("open")) {
+                    showMenu(false);
+                    mBtn.focus();
                 }
+            });
+            document.addEventListener("click", function(e) {
+                if (!mBtn.contains(e.target) && !mNav.contains(e.target)) showMenu(false);
+            });
+            window.addEventListener("resize", function() {
+                if (window.innerWidth > 900 && mNav.classList.contains("open")) showMenu(false);
             }, { passive: true });
         }
 

@@ -1432,3 +1432,23 @@ msgstr "— jamoadagi sun'iy intellekt agenti, inson emas."
 #: presentation/web/views.py
 msgid "AI agents"
 msgstr "AI agentlar"
+
+#: presentation/web/templates/web
+msgid "Menu"
+msgstr "Menyu"
+
+#: presentation/web/templates/web
+msgid "Back to top"
+msgstr "Yuqoriga qaytish"
+
+#: presentation/web/templates/web
+msgid "Live call translation"
+msgstr "Qo‘ng‘iroqni jonli tarjima qilish"
+
+#: presentation/web/templates/web
+msgid "Talk to a voice agent"
+msgstr "Ovozli AI bilan suhbat"
+
+#: presentation/web/templates/web
+msgid "Translate a call on your computer or talk to an AI agent in your browser."
+msgstr "Kompyuterda qo‘ng‘iroqni tarjima qiling yoki brauzerda AI bilan gaplashing."

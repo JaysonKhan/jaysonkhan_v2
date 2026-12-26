@@ -1432,3 +1432,23 @@ msgstr "— ИИ-агент в команде, а не человек."
 #: presentation/web/views.py
 msgid "AI agents"
 msgstr "ИИ-агенты"
+
+#: presentation/web/templates/web
+msgid "Menu"
+msgstr "Меню"
+
+#: presentation/web/templates/web
+msgid "Back to top"
+msgstr "Наверх"
+
+#: presentation/web/templates/web
+msgid "Live call translation"
+msgstr "Перевод звонков"
+
+#: presentation/web/templates/web
+msgid "Talk to a voice agent"
+msgstr "Разговор с ИИ"
+
+#: presentation/web/templates/web
+msgid "Translate a call on your computer or talk to an AI agent in your browser."
+msgstr "Переводите звонки на компьютере или поговорите с голосовым ИИ в браузере."

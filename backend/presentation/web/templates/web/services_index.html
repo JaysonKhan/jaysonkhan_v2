@@ -1,5 +1,5 @@
 {% extends 'web/base.html' %}
-{% load i18n %}
+{% load static i18n %}
 
 {% block title %}{% trans "My Services" %} | {{ site_settings.site_author }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
@@ -9,52 +9,58 @@
 {% block twitter_description %}{{ meta_description }}{% endblock %}
 
 {% block content %}
-<main class="svc">
-    {# ========================== PAGE HERO ========================== #}
+<main class="svc catalog">
     <section class="page-hero">
-        <div class="aurora aurora--page" aria-hidden="true">
-            <div class="blob"></div><div class="blob"></div><div class="blob"></div>
-        </div>
         <div class="container page-hero__inner">
-            <span class="eyebrow page-hero__eyebrow fade-up">{% trans "My Services" %}</span>
-            {% trans 'Apps I build and <span class="serif-i">share</span>.' as headline %}
-            <h1 class="display-xl fade-up" style="animation-delay: .1s;">{{ headline|safe }}</h1>
-            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "Open-source apps and live services I run. Each one shows real figures from real use." %}</p>
+            <div>
+                <h1 class="display-lg fade-up">{% trans "My Services" %}</h1>
+                <p class="page-hero__sub">{% trans "Translate a call on your computer or talk to an AI agent in your browser." %}</p>
+            </div>
+            <a class="btn" href="{% url 'account' %}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-5a2.5 2.5 0 0 0 0 5h5M6 5l11-3v3"/></svg>
+                {% trans "Your account" %}
+            </a>
         </div>
     </section>
 
-    {# ========================== THE APPS ========================== #}
     <section class="section">
-        <div class="container svc-list">
-            <article class="svc-row reveal">
-                <div class="svc-row__head">
-                    <h2 class="display-sm">LiveBridge</h2>
+        <div class="container catalog__grid">
+            <article class="card product">
+                <div class="product__art" aria-hidden="true">
+                    <img src="{% static 'images/services/livebridge.webp' %}" alt="" width="960" height="960">
+                </div>
+                <div class="product__head">
+                    <h2 class="display-md">LiveBridge</h2>
                     <div class="svc-tags">
                         <span class="tag">macOS</span>
                         <span class="tag">Windows</span>
                         <span class="tag">{% trans "Open source" %}</span>
                     </div>
                 </div>
-                <div class="svc-row__body">
+                <div class="product__body">
                     <p>{% trans "A real-time interpreter for calls on macOS and Windows: you speak your language, the other side hears theirs in a voice you choose, and their answers come back to you in yours. Any two of 90 languages." %}</p>
                     <div class="svc-actions">
                         <a href="{% url 'services_livebridge' %}" class="btn btn-primary">
                             {% trans "Live figures" %}
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                         </a>
-                        <a href="{{ livebridge_github_url }}" class="btn" target="_blank" rel="noopener">GitHub</a>
+                        <a href="{% url 'account' %}{% if viewer.account %}#balance{% endif %}" class="btn">{% trans "Balance" %}</a>
+                        <a href="{{ livebridge_github_url }}" class="product__source" target="_blank" rel="noopener">GitHub</a>
                     </div>
                 </div>
             </article>
-            <article class="svc-row reveal">
-                <div class="svc-row__head">
-                    <h2 class="display-sm">LiveVoice</h2>
+            <article class="card product">
+                <div class="product__art" aria-hidden="true">
+                    <img src="{% static 'images/services/livevoice.webp' %}" alt="" width="960" height="960">
+                </div>
+                <div class="product__head">
+                    <h2 class="display-md">LiveVoice</h2>
                     <div class="svc-tags">
                         <span class="tag">Web</span>
                         <span class="tag">{% trans "Live demo" %}</span>
                     </div>
                 </div>
-                <div class="svc-row__body">
+                <div class="product__body">
                     <p>{% trans "A real-time voice agent you can call from your browser. It listens, answers out loud and stops the moment you interrupt. Every answer shows how fast it came." %}</p>
                     <div class="svc-actions">
                         <a href="{% url 'services_livevoice' %}" class="btn btn-primary">

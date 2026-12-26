@@ -78,15 +78,12 @@ COPY = {
         "xo": "Man Jayson Khan (Jahongir Qo'ziboyev) — Voice AI Engineer, UzExam va EduStats "
               "asoschisiman. Bitta odam + 24/7 AI-agentla bilan test platformala, AI mentorla va ta'lim "
               "analitikasi quraman. 198k+ ochiq savol va 46k+ ro'yxatdan o'tgan foydalanuvchi — UzExam'da.",
-        "uz": ('Consort Group’da Voice AI Engineer sifatida Growz ilovasining real vaqtda ishlaydigan ovozli AI '
-               'agronomini qurganman. UzExam asoschisiman: Django platformasi, yettita mobil ilova va LLM asosidagi '
-               'AI quvurlarini rivojlantiraman. EduStats ham o‘z loyiham.'),
-        "ru": ('Voice AI Engineer в Consort Group: разработал голосового AI-агронома в Growz — живой голосовой '
-               'диалог в реальном времени. Основал UzExam: платформа на Django, семь мобильных приложений и '
-               'AI-конвейеры на LLM. Также создал EduStats.'),
-        "en": ('Voice AI Engineer at Consort Group: I built the real-time voice AI agronomist in Growz. I founded '
-               'UzExam, where I develop the Django platform, seven mobile apps and LLM-based AI pipelines, and '
-               'created EduStats.'),
+        "uz": ("UzExam va EduStats asoschisiman. LiveBridge bilan qo‘ng‘iroqlarni 90 tilda tarjima qiling "
+               "yoki shu yerda LiveVoice bilan gaplashib ko‘ring."),
+        "ru": ("Я создал UzExam и EduStats. Переводите звонки на 90 языках с LiveBridge "
+               "или поговорите с LiveVoice прямо в браузере."),
+        "en": ("I founded UzExam and EduStats. Use LiveBridge to translate calls in 90 languages "
+               "or talk to LiveVoice right here in your browser."),
     },
     "availability_badge": {
         "xo": "AI EdTech hamkorlikka ochiq",

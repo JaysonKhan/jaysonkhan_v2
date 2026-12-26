@@ -90,10 +90,20 @@ class PublicPagesTest(ServicesTestCase):
         response = self.client.get('/services/livebridge/', follow=True, HTTP_ACCEPT_LANGUAGE='ru')
         self.assertEqual(response.redirect_chain[-1][0], '/ru/services/livebridge/')
 
-    def test_menu_links_to_my_services_next_to_demo(self):
+    def test_both_tools_are_reachable_from_home_and_the_catalog(self):
+        for lang in LANGS:
+            with self.subTest(lang=lang), translation.override(lang):
+                for page in ('home', 'services'):
+                    resp = self.client.get(reverse(page))
+                    for tool in ('livebridge', 'livevoice'):
+                        self.assertContains(resp, f'href="{reverse("services_" + tool)}"')
+                        self.assertContains(resp, f'images/services/{tool}.webp')
+                self.assertContains(resp, f'href="{reverse("account")}"')
+
+    def test_desktop_mobile_and_footer_link_to_services(self):
         with translation.override('en'):
             html = self.client.get(reverse('about')).content.decode()
-        self.assertEqual(html.count('href="/en/services/"'), 2)  # desktop menu + mobile menu
+        self.assertEqual(html.count('href="/en/services/"'), 3)  # desktop, mobile and footer
 
 
 class OwnerSideTest(ServicesTestCase):

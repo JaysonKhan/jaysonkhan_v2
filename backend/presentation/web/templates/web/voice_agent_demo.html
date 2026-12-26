@@ -11,15 +11,18 @@
 {% block content %}
 <main class="voice-demo">
     {# ========================== PAGE HERO ========================== #}
-    <section class="page-hero">
+    <section class="page-hero service-intro">
         <div class="aurora aurora--page" aria-hidden="true">
             <div class="blob"></div><div class="blob"></div><div class="blob"></div>
         </div>
         <div class="container page-hero__inner">
-            <a href="{% url 'services' %}" class="eyebrow page-hero__eyebrow fade-up">{% trans "My Services" %} · LiveVoice</a>
-            {% trans 'Talk to my <span class="serif-i">voice</span> agent.' as headline %}
-            <h1 class="display-xl fade-up" style="animation-delay: .1s;">{{ headline|safe }}</h1>
-            <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "It listens, answers out loud and stops the moment you interrupt. Every answer shows how fast it came." %}</p>
+            <div>
+                <a href="{% url 'services' %}" class="eyebrow page-hero__eyebrow fade-up">{% trans "My Services" %} · LiveVoice</a>
+                {% trans 'Talk to my <span class="serif-i">voice</span> agent.' as headline %}
+                <h1 class="display-lg fade-up" style="animation-delay: .1s;">{{ headline|safe }}</h1>
+                <p class="page-hero__sub fade-up" style="animation-delay: .2s;">{% trans "It listens, answers out loud and stops the moment you interrupt. Every answer shows how fast it came." %}</p>
+            </div>
+            <img class="service-intro__art" src="{% static 'images/services/livevoice.webp' %}" alt="" width="960" height="960">
         </div>
     </section>
 

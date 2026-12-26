@@ -1237,3 +1237,23 @@ msgstr ""
 #: presentation/web/views.py
 msgid "AI agents"
 msgstr ""
+
+#: presentation/web/templates/web
+msgid "Menu"
+msgstr "Menu"
+
+#: presentation/web/templates/web
+msgid "Back to top"
+msgstr "Back to top"
+
+#: presentation/web/templates/web
+msgid "Live call translation"
+msgstr "Live call translation"
+
+#: presentation/web/templates/web
+msgid "Talk to a voice agent"
+msgstr "Talk to a voice agent"
+
+#: presentation/web/templates/web
+msgid "Translate a call on your computer or talk to an AI agent in your browser."
+msgstr "Translate a call on your computer or talk to an AI agent in your browser."

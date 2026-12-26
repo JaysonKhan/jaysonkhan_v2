@@ -20,26 +20,40 @@
             <span class="tag"><span class="dot-live"></span> {{ site_settings.availability_badge }}</span>
         </div>
         <div class="container hero__body">
-            <span class="eyebrow hero__eyebrow fade-up" style="animation-delay: .05s;">{{ site_settings.hero_eyebrow }}</span>
-            <h1 class="display-xl fade-up" style="animation-delay: .15s;">
-                {{ site_settings.hero_title|safe }}{% if site_settings.hero_title_em %}<br>
-                <em class="serif-i hero__em">
-                    {{ site_settings.hero_title_em }}
-                    <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M2,18 Q 30,2 60,16 T 98,12" stroke="var(--accent-2)" stroke-width="1.4" fill="none" stroke-linecap="round"></path>
-                    </svg>
-                </em>{% endif %}
-            </h1>
-            <div class="hero__sub-row fade-up" style="animation-delay: .3s;">
-                <p class="hero__sub">{{ site_settings.hero_subtitle }}</p>
-                <div class="hero__ctas">
-                    <a href="{% url 'contact' %}" class="btn btn-primary">{% trans "Start a project" %}
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                    </a>
-                    {% if site_settings.apps_section_visible %}
-                    <a href="{% url 'projects' %}" class="btn">{% trans "View case studies" %}</a>
-                    {% endif %}
+            <div class="hero__intro">
+                <span class="eyebrow hero__eyebrow fade-up" style="animation-delay: .05s;">{{ site_settings.hero_eyebrow }}</span>
+                <h1 class="display-lg fade-up" style="animation-delay: .15s;">
+                    {{ site_settings.hero_title|safe }}{% if site_settings.hero_title_em %}<br>
+                    <em class="serif-i hero__em">
+                        {{ site_settings.hero_title_em }}
+                        <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M2,18 Q 30,2 60,16 T 98,12" stroke="var(--accent-2)" stroke-width="1.4" fill="none" stroke-linecap="round"></path>
+                        </svg>
+                    </em>{% endif %}
+                </h1>
+                <div class="hero__sub-row fade-up" style="animation-delay: .3s;">
+                    <p class="hero__sub">{{ site_settings.hero_subtitle }}</p>
+                    <div class="hero__ctas">
+                        <a href="{% url 'services' %}" class="btn btn-primary">{% trans "My Services" %}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                        {% if site_settings.apps_section_visible %}
+                        <a href="{% url 'projects' %}" class="btn">{% trans "View case studies" %}</a>
+                        {% endif %}
+                    </div>
                 </div>
+            </div>
+            <div class="hero-services fade-up">
+                <a href="{% url 'services_livebridge' %}" class="hero-product hero-product--bridge">
+                    <img src="{% static 'images/services/livebridge.webp' %}" width="960" height="960" alt="" fetchpriority="high">
+                    <span class="hero-product__name">LiveBridge <span aria-hidden="true">↗</span></span>
+                    <span class="hero-product__purpose">{% trans "Live call translation" %}</span>
+                </a>
+                <a href="{% url 'services_livevoice' %}" class="hero-product hero-product--voice">
+                    <img src="{% static 'images/services/livevoice.webp' %}" width="960" height="960" alt="">
+                    <span class="hero-product__name">LiveVoice <span aria-hidden="true">↗</span></span>
+                    <span class="hero-product__purpose">{% trans "Talk to a voice agent" %}</span>
+                </a>
             </div>
         </div>
         <div class="container hero__foot">
