@@ -113,6 +113,9 @@ if default_db.get('ENGINE') == 'django.db.backends.sqlite3':
     db_name = default_db.get('NAME')
     if db_name and not os.path.isabs(db_name):
         default_db['NAME'] = str(BASE_DIR / db_name)
+    # Seconds a writer waits for another writer before "database is locked". SQLite's default of 5 was shorter
+    # than the server's hourly disk stall; it must stay under the Gunicorn worker timeout (30).
+    default_db.setdefault('OPTIONS', {}).setdefault('timeout', 20)
 
 DATABASES = {
     'default': default_db,
